@@ -56,9 +56,10 @@ export function createTvWallUnit(): Unit {
         topPanelThicknessMm: 18,
         bottomPanelThicknessMm: 18,
         useOuterPanels: true,
+        curveRadiusMm: 50,
         showCallout: true,
         calloutTitle: 'OVERHEAD CABINETS',
-        calloutDetail: '450 mm internal depth',
+        calloutDetail: '450 mm D · R50 right corner (minimal)',
         calloutTone: 'slate',
         bays: [
           {
@@ -86,9 +87,9 @@ export function createTvWallUnit(): Unit {
             name: 'Right Overhead',
             widthMm: 700,
             compartments: [
-              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 228, number: 3 },
-              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 228, number: 6 },
-              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 228, number: 9 },
+              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 228, number: 3, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
+              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 228, number: 6, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
+              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 228, number: 9, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
             ],
           },
         ],
@@ -163,6 +164,7 @@ export function createTvWallUnit(): Unit {
         bottomPanelThicknessMm: 35,
         bottomPanelLabel: 'PLINTH',
         useOuterPanels: true,
+        curveRadiusMm: 50,
         bays: [
           {
             id: 'bay-con-left',
@@ -201,8 +203,8 @@ export function createTvWallUnit(): Unit {
             name: 'Right Console',
             widthMm: 670,
             compartments: [
-              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17 },
-              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18 },
+              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
+              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
             ],
           },
         ],
@@ -982,7 +984,7 @@ export function createStudyAlcoveUnit(): Unit {
         name: 'Left Return Wall',
         widthMm: 1050,
         depthMm: 350,
-        curveRadiusMm: 150,
+        curveRadiusMm: 50,
         zones: [
           {
             id: 'stl-filler',
@@ -1002,9 +1004,9 @@ export function createStudyAlcoveUnit(): Unit {
             topPanelThicknessMm: 18,
             bottomPanelThicknessMm: 18,
             useOuterPanels: true,
-            curveRadiusMm: 150,
+            curveRadiusMm: 50,
             bays: [
-              { id: 'stl-b1', name: 'Left Front (Curved)', widthMm: 500, compartments: [{ id: 'stl-c1', label: 'LEFT CURVED RETURN', type: 'single-hinged', hingeSide: 'left', heightMm: 1014, number: 5, subtitle: 'R150 curved corner', curveRadiusMm: 150 }] },
+              { id: 'stl-b1', name: 'Left Front (Curved)', widthMm: 500, compartments: [{ id: 'stl-c1', label: 'LEFT CURVED RETURN', type: 'single-hinged', hingeSide: 'left', heightMm: 1014, number: 5, subtitle: 'R50 minimal corner', curveRadiusMm: 50 }] },
               { id: 'stl-b2', name: 'Left Rear', widthMm: 'auto', compartments: [{ id: 'stl-c2', label: 'LEFT OVERHEAD', type: 'single-hinged', hingeSide: 'right', heightMm: 1014, number: 6, subtitle: 'Handleless matte' }] },
             ],
           },
@@ -1040,7 +1042,7 @@ export function createStudyAlcoveUnit(): Unit {
         name: 'Right Return Wall',
         widthMm: 700,
         depthMm: 350,
-        curveRadiusMm: 150,
+        curveRadiusMm: 50,
         zones: [
           {
             id: 'str-filler',
@@ -1060,9 +1062,9 @@ export function createStudyAlcoveUnit(): Unit {
             topPanelThicknessMm: 18,
             bottomPanelThicknessMm: 18,
             useOuterPanels: true,
-            curveRadiusMm: 150,
+            curveRadiusMm: 50,
             bays: [
-              { id: 'str-b1', name: 'Right Curved Return', widthMm: 'auto', compartments: [{ id: 'str-c1', label: 'RIGHT CURVED RETURN', type: 'single-hinged', hingeSide: 'right', heightMm: 1014, number: 7, subtitle: 'R150 curved corner', curveRadiusMm: 150 }] },
+              { id: 'str-b1', name: 'Right Curved Return', widthMm: 'auto', compartments: [{ id: 'str-c1', label: 'RIGHT CURVED RETURN', type: 'single-hinged', hingeSide: 'right', heightMm: 1014, number: 7, subtitle: 'R50 minimal corner', curveRadiusMm: 50 }] },
             ],
           },
           {

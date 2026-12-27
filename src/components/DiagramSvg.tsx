@@ -486,6 +486,44 @@ export function DiagramSvg({
                 }}
               />
 
+              {/* Minimal rounded outer corner indicator on Elevation */}
+              {z.curveRadiusMm && z.curveRadiusMm > 0 && (
+                <g pointerEvents="none">
+                  <rect
+                    x={ELEV_X + unit.totalWidthMm - Math.min(z.curveRadiusMm, 70)}
+                    y={ELEV_Y + cz.y}
+                    width={Math.min(z.curveRadiusMm, 70)}
+                    height={cz.h}
+                    fill="#94a3b8"
+                    fillOpacity={0.18}
+                    stroke="#64748b"
+                    strokeWidth={1.5}
+                    strokeDasharray="8 6"
+                  />
+                  <rect
+                    x={ELEV_X + unit.totalWidthMm - 68}
+                    y={ELEV_Y + cz.y + 12}
+                    width={58}
+                    height={24}
+                    rx={4}
+                    fill="#ffffff"
+                    fillOpacity={0.95}
+                    stroke="#64748b"
+                    strokeWidth={1.5}
+                  />
+                  <text
+                    x={ELEV_X + unit.totalWidthMm - 39}
+                    y={ELEV_Y + cz.y + 29}
+                    textAnchor="middle"
+                    fontSize={14}
+                    fontWeight={800}
+                    fill="#334155"
+                  >
+                    R{z.curveRadiusMm}
+                  </text>
+                </g>
+              )}
+
               {/* Top structural panel */}
               {z.topPanelThicknessMm > 0 && (
                 <g>
