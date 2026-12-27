@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { computeCallouts, computeLayout } from './layout'
-import { createDiningUnit, createStudyAlcoveUnit, createTvWallUnit } from './seed'
-import { returnWallToUnit } from './layout'
+import { parseUnitJson, parseUnitsJson, validateUnitSchema } from './export'
+import { computeCallouts, computeLayout, returnWallToUnit } from './layout'
+import { createBlankUnit, createDiningUnit, createStudyAlcoveUnit, createTvWallUnit } from './seed'
+import { DOOR_HANDLE_STYLE, PARTITION_PANEL_MM, STRUCTURAL_PANEL_MM } from './types'
 
 describe('TV Wall Unit layout reconciliation', () => {
   it('reconciles exact dimensions from carpentry-tv.svg with zero warnings', () => {
@@ -80,21 +81,253 @@ describe('TV Wall Unit layout reconciliation', () => {
     const backLayout = computeLayout(unit)
     expect(backLayout.issues).toEqual([])
     expect(unit.grommets.filter((g) => g.surface === 'desk')).toHaveLength(2)
+    expect(unit.grommets.find((g) => g.id === 'st-g1')).toMatchObject({ xMm: 70, depthFromBackMm: 50 })
+    expect(unit.grommets.find((g) => g.id === 'st-g2')).toMatchObject({ xMm: 1430, depthFromBackMm: 50 })
+    expect(unit.wallPoints).toHaveLength(3)
+    expect(unit.wallPoints.find((w) => w.id === 'st-lan1')).toMatchObject({ kind: 'lan', status: 'existing', gangs: 1 })
+    expect(unit.wallPoints.find((w) => w.id === 'st-pp1')).toMatchObject({ kind: 'socket', status: 'existing', gangs: 2 })
+    expect(unit.wallPoints.find((w) => w.id === 'st-pp2')).toMatchObject({ kind: 'socket', status: 'new', gangs: 2 })
     expect(unit.returnWalls).toHaveLength(2)
-    expect(backLayout.zoneMap.get('st-mid')?.y).toBe(1200) // 1600 mm FFL to 2800 mm ceiling
-    expect(backLayout.bayMap.get('st-oh-void-l')?.w).toBe(332) // +18 outer = 350 mm Left Return depth
-    expect(backLayout.bayMap.get('st-oh-void-r')?.w).toBe(332) // +18 outer = 350 mm Right Return depth
-    expect(backLayout.bayMap.get('st-oh-b')?.w).toBe(770) // clear center opening between returns
+    expect(backLayout.zoneMap.get('st-mid')?.y).toBe(1300) // 1500 mm FFL to 2800 mm ceiling
+    expect(backLayout.bayMap.get('st-oh-void-l')?.w).toBe(282) // +18 outer = 300 mm Left Return depth
+    expect(backLayout.bayMap.get('st-oh-void-r')?.w).toBe(282) // +18 outer = 300 mm Right Return depth
+    expect(backLayout.bayMap.get('st-oh-b')?.w).toBe(864) // clear center opening between 18 mm structural walls
+    expect(unit.lighting).toHaveLength(2)
+    expect(unit.lighting.find((l) => l.id === 'st-led-niche')).toMatchObject({ yMm: 1038, backOffsetMm: 35 })
+    expect(unit.lighting.find((l) => l.id === 'st-led-under')).toMatchObject({ yMm: 1306, widthMm: 1500, backOffsetMm: 60 })
     for (const rw of unit.returnWalls!) {
       const rwLayout = computeLayout(returnWallToUnit(unit, rw))
       expect(rwLayout.issues).toEqual([])
-      expect(rwLayout.zones[1].y + rwLayout.zones[1].h).toBe(1200) // 1600 mm FFL
+      expect(rwLayout.zones[1].y + rwLayout.zones[1].h).toBe(1300) // 1500 mm FFL
     }
     const leftLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![0]))
-    expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(1664) // 1.7m continuous interior
-    expect(leftLayout.compartments[1].compartment.blindCorner).toEqual({ side: 'right', widthMm: 332 })
+    expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(389) // outer bay (R50)
+    expect(leftLayout.bayMap.get('stl-b2')?.w).toBe(1260) // inner blind-corner bay
+    const leftCorner = leftLayout.compartments.find((c) => c.compartment.id === 'stl-c2')
+    expect(leftCorner?.compartment.blindCorner).toEqual({
+      side: 'right',
+      widthMm: 482,
+    })
+    expect(leftCorner?.leafWidthMm).toBe(389) // (1260 - 482) / 2
     const rightLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![1]))
     expect(rightLayout.bayMap.get('str-b1')?.w).toBe(964) // 1.0m continuous interior
-    expect(rightLayout.compartments[1].compartment.blindCorner).toEqual({ side: 'left', widthMm: 332 })
+    expect(rightLayout.compartments[1].compartment.blindCorner).toEqual({ side: 'left', widthMm: 482 })
+    expect(rightLayout.compartments[1].leafWidthMm).toBe(482) // single hinged door
+    expect(backLayout.zoneMap.get('st-desk')?.h).toBe(200) // 600–800 mm FFL (170 mm drawers)
+    expect(backLayout.zoneMap.get('st-desk')?.y).toBe(2000)
+  })
+})
+
+describe('Global rules, shelf math & edge-case warnings', () => {
+  it('enforces global 18 mm structural, 15 mm partition, and handleless groove door constants across all seed units', () => {
+    expect(STRUCTURAL_PANEL_MM).toBe(18)
+    expect(PARTITION_PANEL_MM).toBe(15)
+    expect(DOOR_HANDLE_STYLE.toLowerCase()).toContain('handleless')
+    expect(DOOR_HANDLE_STYLE.toLowerCase()).not.toContain('push-to-open')
+
+    for (const unit of [createTvWallUnit(), createDiningUnit(), createStudyAlcoveUnit(), createBlankUnit()]) {
+      expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
+      expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
+    }
+  })
+
+  it('reconciles every shelfHeightsMm spec against its compartment height using 15 mm partition shelves', () => {
+    const study = createStudyAlcoveUnit()
+    const layouts = [
+      computeLayout(study),
+      ...study.returnWalls!.map((rw) => computeLayout(returnWallToUnit(study, rw))),
+    ]
+    const withShelves = layouts.flatMap((l) => l.compartments).filter((c) => c.compartment.shelfHeightsMm)
+    expect(withShelves.length).toBeGreaterThanOrEqual(4)
+    for (const cc of withShelves) {
+      const tiers = cc.compartment.shelfHeightsMm!
+      const total = tiers.reduce((a, b) => a + b, 0) + (tiers.length - 1) * PARTITION_PANEL_MM
+      expect(total).toBe(cc.h)
+    }
+  })
+
+  it('uses bayDividerMm when specified and defaults to unit.panels.partition otherwise', () => {
+    const unit = createStudyAlcoveUnit()
+    const layout = computeLayout(unit)
+    // st-overhead has bayDividerMm = 18: void-l ends at 18 + 282 = 300, center bay starts at 300 + 18 = 318
+    expect(layout.bayMap.get('st-oh-b')?.x).toBe(318)
+    expect(layout.zoneMap.get('st-overhead')?.zone.bayDividerMm).toBe(STRUCTURAL_PANEL_MM)
+    expect(layout.zoneMap.get('st-desk')?.zone.bayDividerMm).toBeUndefined()
+    // st-desk uses default 15 mm divider: 18 + 724.5 + 15 = 757.5
+    expect(layout.bayMap.get('st-d-r')?.x).toBe(757.5)
+  })
+
+  it('clamps leafWidthMm to 0 when blindCorner width exceeds bay width', () => {
+    const unit = createStudyAlcoveUnit()
+    const leftRw = unit.returnWalls![0]
+    leftRw.zones[1].bays[1].compartments[0].blindCorner = { side: 'right', widthMm: 5000 }
+    const layout = computeLayout(returnWallToUnit(unit, leftRw))
+    expect(layout.compartments.find((c) => c.compartment.id === 'stl-c2')?.leafWidthMm).toBe(0)
+  })
+
+  it('warns when a fixture extends outside its bay width or zone height', () => {
+    const unit = createStudyAlcoveUnit()
+    const tray = unit.fixtures.find((f) => f.id === 'st-tray')!
+    tray.widthMm = 2000
+    tray.heightMm = 900
+    const layout = computeLayout(unit)
+    expect(layout.issues.some((i) => i.id === 'fixture-width-st-tray')).toBe(true)
+    expect(layout.issues.some((i) => i.id === 'fixture-height-st-tray')).toBe(true)
+  })
+
+  it('warns when zone heights do not match totalHeightMm', () => {
+    const unit = createStudyAlcoveUnit()
+    unit.totalHeightMm = 3000
+    const layout = computeLayout(unit)
+    expect(layout.issues.some((i) => i.id === 'unit-height-mismatch')).toBe(true)
+  })
+
+  it('warns when bay compartment heights do not match inner zone height', () => {
+    const unit = createStudyAlcoveUnit()
+    unit.zones[1].bays[1].compartments[0].heightMm = 500
+    const layout = computeLayout(unit)
+    expect(layout.issues.some((i) => i.id === 'bay-height-st-oh-b')).toBe(true)
+  })
+
+  it('reconciles a newly created blank unit with zero warnings', () => {
+    const unit = createBlankUnit('Spare Room')
+    expect(unit.name).toBe('Spare Room')
+    expect(computeLayout(unit).issues).toEqual([])
+  })
+
+  it('keeps Study Alcove return-wall LED callouts and 60 mm back offsets intact', () => {
+    const unit = createStudyAlcoveUnit()
+    for (const rw of unit.returnWalls!) {
+      expect(rw.lighting).toHaveLength(1)
+      expect(rw.lighting[0]).toMatchObject({ backOffsetMm: 60, showCallout: true })
+    }
+  })
+
+  it('round-trips valid JSON via parseUnitJson and rejects malformed payloads', () => {
+    const raw = JSON.stringify({
+      name: 'Imported Unit',
+      totalWidthMm: 1000,
+      totalHeightMm: 2000,
+      panels: { structural: STRUCTURAL_PANEL_MM, partition: PARTITION_PANEL_MM, deck: 30, plinth: 35 },
+      zones: [],
+    })
+    const parsed = parseUnitJson(raw)
+    expect(parsed.name).toBe('Imported Unit')
+    expect(parsed.id).toMatch(/^unit-\d+$/)
+    expect(parsed.fixtures).toEqual([])
+    expect(parsed.grommets).toEqual([])
+    expect(parsed.wireTrunks).toEqual([])
+    expect(parsed.lighting).toEqual([])
+    expect(parsed.wallPoints).toEqual([])
+
+    expect(() => parseUnitJson('{"name":"Missing Fields"}')).toThrow(/Invalid unit JSON/)
+    expect(() => parseUnitJson('not valid json')).toThrow()
+    expect(() => validateUnitSchema({ ...createTvWallUnit(), panels: { structural: -1, partition: 15, deck: 30, plinth: 35 } })).toThrow(/panels/)
+    for (const u of [createTvWallUnit(), createDiningUnit(), createStudyAlcoveUnit(), createBlankUnit()]) {
+      expect(() => validateUnitSchema(u)).not.toThrow()
+    }
+  })
+
+  it('round-trips an exported array of units via parseUnitsJson and rejects empty arrays', () => {
+    const bundle = JSON.stringify([createTvWallUnit(), createStudyAlcoveUnit()])
+    const parsed = parseUnitsJson(bundle)
+    expect(parsed).toHaveLength(2)
+    expect(parsed[0].id).not.toBe(parsed[1].id)
+    expect(() => parseUnitsJson('[]')).toThrow(/empty/)
+  })
+})
+
+describe('Dimensions & material rule verification across all units', () => {
+  const allSeedUnits = [createTvWallUnit(), createDiningUnit(), createStudyAlcoveUnit()]
+  const allWalls = allSeedUnits.flatMap((u) => [
+    { name: u.name, unit: u },
+    ...(u.returnWalls ?? []).map((rw) => ({ name: `${u.name} / ${rw.name}`, unit: returnWallToUnit(u, rw) })),
+  ])
+
+  it.each(allWalls)('satisfies exact panel, width, height, and zero-warning invariants for $name', ({ unit }) => {
+    const layout = computeLayout(unit)
+    expect(layout.issues).toEqual([])
+    expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
+    expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
+
+    const allowedHorizontal = new Set([0, STRUCTURAL_PANEL_MM, unit.panels.deck, unit.panels.plinth])
+    let expectedY = 0
+
+    for (const cz of layout.zones) {
+      const z = cz.zone
+      expect(cz.y).toBeCloseTo(expectedY, 3)
+      expectedY += cz.h
+
+      expect(allowedHorizontal.has(z.topPanelThicknessMm)).toBe(true)
+      expect(allowedHorizontal.has(z.bottomPanelThicknessMm)).toBe(true)
+      if (z.bayDividerMm !== undefined) {
+        expect([PARTITION_PANEL_MM, STRUCTURAL_PANEL_MM]).toContain(z.bayDividerMm)
+      }
+
+      const outerSide = z.useOuterPanels ? STRUCTURAL_PANEL_MM : 0
+      const dividerT = z.bayDividerMm ?? PARTITION_PANEL_MM
+      const widthSum =
+        outerSide * 2 +
+        cz.bays.reduce((sum, b) => sum + b.w, 0) +
+        Math.max(0, cz.bays.length - 1) * dividerT
+      expect(widthSum).toBeCloseTo(unit.totalWidthMm, 1)
+
+      for (const cb of cz.bays) {
+        expect(cb.w).toBeGreaterThan(0)
+        const shelfTotal = Math.max(0, cb.compartments.length - 1) * PARTITION_PANEL_MM
+        const compSum =
+          z.topPanelThicknessMm +
+          z.bottomPanelThicknessMm +
+          cb.compartments.reduce((sum, c) => sum + c.h, 0) +
+          shelfTotal
+        expect(compSum).toBeCloseTo(cz.h, 1)
+        for (const cc of cb.compartments) {
+          expect(cc.h).toBeGreaterThan(0)
+          if (cc.compartment.blindCorner) {
+            expect(cc.leafWidthMm).toBeGreaterThan(0)
+          }
+        }
+      }
+    }
+
+    expect(expectedY).toBeCloseTo(unit.totalHeightMm, 1)
+  })
+
+  it('flags non-standard structural/partition thicknesses, dividers, and mismatched shelf tiers via computeLayout', () => {
+    const unit = createStudyAlcoveUnit()
+    unit.panels.structural = 16
+    unit.panels.partition = 12
+    unit.zones[1].bayDividerMm = 22
+    unit.zones[1].topPanelThicknessMm = 25
+    unit.zones[1].bays[1].compartments[0].shelfHeightsMm = [200, 200, 200]
+    const issueIds = new Set(computeLayout(unit).issues.map((i) => i.id))
+    expect(issueIds.has('panel-structural')).toBe(true)
+    expect(issueIds.has('panel-partition')).toBe(true)
+    expect(issueIds.has('zone-divider-st-overhead')).toBe(true)
+    expect(issueIds.has('zone-panel-st-overhead')).toBe(true)
+    expect(issueIds.has('shelf-height-st-c1')).toBe(true)
+  })
+
+  it('reconciles U-shape Study Alcove cross-wall depths, blind corners, and overhead datum line', () => {
+    const study = createStudyAlcoveUnit()
+    const backLayout = computeLayout(study)
+    const backOh = backLayout.zoneMap.get('st-overhead')!
+    const [leftRw, rightRw] = study.returnWalls!
+
+    // Back voids + 18 mm structural outer panel = exact return wall depth
+    expect(STRUCTURAL_PANEL_MM + backLayout.bayMap.get('st-oh-void-l')!.w).toBe(leftRw.depthMm)
+    expect(STRUCTURAL_PANEL_MM + backLayout.bayMap.get('st-oh-void-r')!.w).toBe(rightRw.depthMm)
+
+    // Return blind corners + 18 mm structural outer panel = exact back overhead depth
+    const leftOh = computeLayout(returnWallToUnit(study, leftRw)).zones[1]
+    const rightOh = computeLayout(returnWallToUnit(study, rightRw)).zones[1]
+    expect(STRUCTURAL_PANEL_MM + leftOh.bays[1].compartments[0].compartment.blindCorner!.widthMm).toBe(backOh.zone.depthMm)
+    expect(STRUCTURAL_PANEL_MM + rightOh.bays[0].compartments[0].compartment.blindCorner!.widthMm).toBe(backOh.zone.depthMm)
+
+    // Overhead bottom datum (1500 mm FFL = 1300 mm from ceiling) aligns across all 3 walls
+    const backOhBottom = backOh.y + backOh.h
+    expect(leftOh.y + leftOh.h).toBe(backOhBottom)
+    expect(rightOh.y + rightOh.h).toBe(backOhBottom)
+    expect(study.totalHeightMm - backOhBottom).toBe(1500)
   })
 })
