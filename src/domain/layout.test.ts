@@ -67,11 +67,11 @@ describe('TV Wall Unit layout reconciliation', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
     expect(layout.issues).toEqual([])
-    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(9)
+    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(8)
     expect(unit.structuralBeam?.depthMm).toBe(600)
     expect(unit.structuralBeam?.heightMm).toBe(400)
     expect(layout.bayMap.get('dn-top-l')?.x).toBe(615) // right of 600 mm beam + 15 mm partition
-    expect(layout.bayMap.get('dn-top-r')?.w).toBe(446)
+    expect(layout.bayMap.get('dn-top-r')?.w).toBe(907)
     expect(layout.zoneMap.get('dn-fluted')?.y).toBe(1050) // top unit: 1750–2800 mm FFL
     expect(layout.bayMap.get('dn-bn-c')?.w).toBe(654)
   })
@@ -133,7 +133,10 @@ describe('Global rules, shelf math & edge-case warnings', () => {
         if (z.curveRadiusMm !== undefined) expect(z.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
         for (const b of z.bays) {
           for (const c of b.compartments) {
-            if (c.curveRadiusMm !== undefined) expect(c.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+            if (c.curveRadiusMm !== undefined) {
+              expect(c.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+              expect(c.blindCorner).toBeDefined()
+            }
           }
         }
       }
@@ -143,7 +146,10 @@ describe('Global rules, shelf math & edge-case warnings', () => {
           if (z.curveRadiusMm !== undefined) expect(z.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
           for (const b of z.bays) {
             for (const c of b.compartments) {
-              if (c.curveRadiusMm !== undefined) expect(c.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+              if (c.curveRadiusMm !== undefined) {
+                expect(c.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+                expect(c.blindCorner).toBeDefined()
+              }
             }
           }
         }
@@ -155,14 +161,23 @@ describe('Global rules, shelf math & edge-case warnings', () => {
     const diningOh = dining.zones.find((z) => z.id === 'dn-oh')!
     expect(diningTop.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
     expect(diningOh.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
-    expect(diningTop.bays.find((b) => b.id === 'dn-top-r')!.compartments[0]).toMatchObject({
+    expect(diningTop.bays.find((b) => b.id === 'dn-top-l')!.compartments[0]).toMatchObject({
       hingeSide: 'left',
+      subtitle: expect.stringContaining('Hinged left'),
+    })
+    expect(diningTop.bays.find((b) => b.id === 'dn-top-r')!.compartments[0]).toMatchObject({
+      type: 'double-hinged',
       curveRadiusMm: CORNER_CURVE_RADIUS_MM,
+      blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM },
     })
     expect(diningOh.bays.find((b) => b.id === 'dn-oh-r')!.compartments[0]).toMatchObject({
-      hingeSide: 'left',
+      type: 'double-hinged',
       curveRadiusMm: CORNER_CURVE_RADIUS_MM,
+      blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM },
     })
+    const diningLayout = computeLayout(dining)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc2')?.leafWidthMm).toBe(438.5)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBe(305)
   })
 
   it('reconciles every shelfHeightsMm spec against its compartment height using 15 mm partition shelves', () => {
