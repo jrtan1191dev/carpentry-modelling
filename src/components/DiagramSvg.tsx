@@ -667,11 +667,35 @@ export function DiagramSvg({
                           <rect x={cx + 8} y={cy + 4} width={cc.w - 16} height={10} rx={3} fill="#f59e0b" />
                         )}
 
-                        {/* Filler text */}
+                        {/* Filler / Void text */}
                         {isFiller && (
-                          <text x={midX} y={midY + 7} textAnchor="middle" fontSize={20} fontWeight={800} fill="#1e3a8a">
-                            {comp.label}
-                          </text>
+                          <g>
+                            {cc.h >= 200 && (
+                              <rect x={cx} y={cy} width={cc.w} height={cc.h} fill="url(#cavity-hatch)" opacity={0.4} />
+                            )}
+                            <text
+                              x={midX}
+                              y={midY + (cc.h >= 200 ? -8 : 7)}
+                              textAnchor="middle"
+                              fontSize={cc.w < 450 ? 15 : 20}
+                              fontWeight={800}
+                              fill="#1e3a8a"
+                            >
+                              {comp.label}
+                            </text>
+                            {cc.h >= 200 && (
+                              <>
+                                <text x={midX} y={midY + 18} textAnchor="middle" fontSize={14} fontWeight={700} fill="#334155">
+                                  {fmt(cc.w)} × {fmt(cc.h)} mm
+                                </text>
+                                {comp.subtitle && (
+                                  <text x={midX} y={midY + 40} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#475569">
+                                    {comp.subtitle}
+                                  </text>
+                                )}
+                              </>
+                            )}
+                          </g>
                         )}
 
                         {/* Number badge + internal dimension labels */}

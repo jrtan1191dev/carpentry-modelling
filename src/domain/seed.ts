@@ -825,12 +825,42 @@ export function createStudyAlcoveUnit(): Unit {
         calloutTone: 'slate',
         bays: [
           {
+            id: 'st-oh-void-l',
+            name: 'Left Return Void',
+            widthMm: 332, // 18 outer + 332 = 350 mm exact Left Return depth
+            compartments: [
+              {
+                id: 'st-void-l',
+                label: 'VOID (LEFT RETURN)',
+                subtitle: '350 mm return depth',
+                type: 'filler',
+                heightMm: 'auto',
+                notes: 'Occupied by Left Return overhead depth — keeps center doors clear',
+              },
+            ],
+          },
+          {
             id: 'st-oh-b',
             name: 'Center Overhead',
-            widthMm: 'auto', // 1464 mm exact
+            widthMm: 'auto', // 770 mm exact clear opening (1500 - 18*2 - 332*2 - 15*2)
             compartments: [
               { id: 'st-c1', label: 'OVERHEAD CABINET (L/R)', type: 'double-hinged', heightMm: 779, number: 1, subtitle: 'Handleless matte' },
               { id: 'st-c2', label: 'OPEN LED DISPLAY NICHE', type: 'open-niche', led: true, heightMm: 280, number: 2, subtitle: 'Warm oak interior' },
+            ],
+          },
+          {
+            id: 'st-oh-void-r',
+            name: 'Right Return Void',
+            widthMm: 332, // 332 + 18 outer = 350 mm exact Right Return depth
+            compartments: [
+              {
+                id: 'st-void-r',
+                label: 'VOID (RIGHT RETURN)',
+                subtitle: '350 mm return depth',
+                type: 'filler',
+                heightMm: 'auto',
+                notes: 'Occupied by Right Return overhead depth — keeps center doors clear',
+              },
             ],
           },
         ],
@@ -954,9 +984,9 @@ export function createStudyAlcoveUnit(): Unit {
         id: 'st-led-niche',
         label: 'LED STRIP (OPEN NICHE)',
         kind: 'led-strip',
-        xMm: 18,
+        xMm: 365,
         yMm: 916,
-        widthMm: 1464,
+        widthMm: 770,
         backOffsetMm: 175,
         notes: 'Warm recessed strip inside display niche',
         showCallout: true,

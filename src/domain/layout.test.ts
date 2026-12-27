@@ -82,6 +82,9 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(unit.grommets.filter((g) => g.surface === 'desk')).toHaveLength(2)
     expect(unit.returnWalls).toHaveLength(2)
     expect(backLayout.zoneMap.get('st-mid')?.y).toBe(1200) // 1600 mm FFL to 2800 mm ceiling
+    expect(backLayout.bayMap.get('st-oh-void-l')?.w).toBe(332) // +18 outer = 350 mm Left Return depth
+    expect(backLayout.bayMap.get('st-oh-void-r')?.w).toBe(332) // +18 outer = 350 mm Right Return depth
+    expect(backLayout.bayMap.get('st-oh-b')?.w).toBe(770) // clear center opening between returns
     for (const rw of unit.returnWalls!) {
       const rwLayout = computeLayout(returnWallToUnit(unit, rw))
       expect(rwLayout.issues).toEqual([])

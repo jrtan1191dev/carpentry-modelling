@@ -99,8 +99,40 @@ export function PlanViewSvg({ unit, tradeView, showDimensions, selection, onSele
       />
       {showCarp && (
         <text x={ox + unit.totalWidthMm / 2} y={oy + backOhDepth - 18} textAnchor="middle" fontSize={15} fontWeight={700} fill="#334155">
-          OVERHEAD ({backOhDepth} mm D — DASHED)
+          OVERHEAD ({backOhDepth} mm D — CLEAR OPENING)
         </text>
+      )}
+      {showCarp && leftWall && (
+        <g>
+          <rect x={ox} y={oy} width={leftWall.depthMm} height={backOhDepth} fill="#bfdbfe" fillOpacity={0.4} stroke="#1d4ed8" strokeWidth={1.5} strokeDasharray="6 4" />
+          <text x={ox + leftWall.depthMm / 2} y={oy + backOhDepth / 2 - 4} textAnchor="middle" fontSize={13} fontWeight={800} fill="#1e3a8a">
+            CORNER VOID
+          </text>
+          <text x={ox + leftWall.depthMm / 2} y={oy + backOhDepth / 2 + 14} textAnchor="middle" fontSize={11} fontWeight={600} fill="#334155">
+            (used by Left)
+          </text>
+        </g>
+      )}
+      {showCarp && rightWall && (
+        <g>
+          <rect
+            x={ox + unit.totalWidthMm - rightWall.depthMm}
+            y={oy}
+            width={rightWall.depthMm}
+            height={backOhDepth}
+            fill="#bfdbfe"
+            fillOpacity={0.4}
+            stroke="#1d4ed8"
+            strokeWidth={1.5}
+            strokeDasharray="6 4"
+          />
+          <text x={ox + unit.totalWidthMm - rightWall.depthMm / 2} y={oy + backOhDepth / 2 - 4} textAnchor="middle" fontSize={13} fontWeight={800} fill="#1e3a8a">
+            CORNER VOID
+          </text>
+          <text x={ox + unit.totalWidthMm - rightWall.depthMm / 2} y={oy + backOhDepth / 2 + 14} textAnchor="middle" fontSize={11} fontWeight={600} fill="#334155">
+            (used by Right)
+          </text>
+        </g>
       )}
 
       {/* Left Return Wall Overhead Footprint (with curved outer corner) */}
