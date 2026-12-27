@@ -132,15 +132,28 @@ export function UnitPrintPage() {
           ))}
           <button
             type="button"
+            aria-pressed={includeSchedules}
             onClick={() => setIncludeSchedules((v) => !v)}
-            className={`rounded-md border px-3 py-1 text-xs font-semibold ${
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-semibold shadow-xs transition-colors ${
               includeSchedules
-                ? 'border-sky-300 bg-sky-50 text-sky-800'
-                : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'border-sky-600 bg-sky-50 text-sky-900 hover:bg-sky-100'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
             }`}
-            title="Include or omit schedule tables when printing"
+            title="Toggle schedule tables on or off when printing"
           >
-            {includeSchedules ? 'Schedules: On' : 'Diagrams Only'}
+            <span
+              className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
+                includeSchedules ? 'bg-sky-600' : 'bg-slate-300'
+              }`}
+              aria-hidden="true"
+            >
+              <span
+                className={`inline-block h-3 w-3 rounded-full bg-white shadow-xs transition-transform ${
+                  includeSchedules ? 'translate-x-3.5' : 'translate-x-0.5'
+                }`}
+              />
+            </span>
+            <span>{includeSchedules ? 'Schedules: On' : 'Schedules: Off'}</span>
           </button>
           <button
             type="button"
