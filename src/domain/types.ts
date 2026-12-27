@@ -95,7 +95,7 @@ export interface Grommet {
   id: string
   code: string
   label: string
-  purpose: 'power' | 'av'
+  purpose: 'power' | 'av' | 'open'
   diameterMm: number
   /** X position in mm from the unit's left edge. */
   xMm: number

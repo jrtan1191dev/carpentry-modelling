@@ -137,7 +137,7 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
     for (const g of unit.grommets) {
       rows.push({
         code: g.code,
-        kind: g.purpose === 'power' ? 'Grommet (Power)' : 'Grommet (AV)',
+        kind: g.purpose === 'power' ? 'Grommet (Power)' : g.purpose === 'open' ? 'Open Cut-Out' : 'Grommet (AV)',
         label: g.label,
         spec: `${g.diameterMm} mm Ø`,
         location: `X ${fmt(g.xMm)} · FFL ${fmt(unit.totalHeightMm - g.yMm)}`,

@@ -953,7 +953,8 @@ export function DiagramSvg({
             const r = Math.max(16, g.diameterMm / 2)
             const sel = isSelected(selection, 'grommet', g.id)
             const isPower = g.purpose === 'power'
-            const ringColor = isPower ? '#d97706' : '#0284c7'
+            const isOpen = g.purpose === 'open'
+            const ringColor = isPower ? '#d97706' : isOpen ? '#64748b' : '#0284c7'
             const placeAbove = g.yMm >= 1980 && g.yMm < 2100
             const boxY = placeAbove ? gy - r - 48 : gy + r + 8
             return (
@@ -973,17 +974,52 @@ export function DiagramSvg({
                   onSelect?.({ kind: 'grommet', id: g.id })
                 }}
               >
-                <circle cx={gx} cy={gy} r={r} fill={isPower ? '#fef3c7' : '#e0f2fe'} stroke={sel ? '#2563eb' : ringColor} strokeWidth={sel ? 6 : 4} />
-                <line x1={gx - r + 4} y1={gy} x2={gx + r - 4} y2={gy} stroke={ringColor} strokeWidth={1.5} />
-                <line x1={gx} y1={gy - r + 4} x2={gx} y2={gy + r - 4} stroke={ringColor} strokeWidth={1.5} />
-                <rect x={gx - 125} y={boxY} width={250} height={42} rx={6} fill="#ffffff" fillOpacity={0.94} stroke={ringColor} strokeWidth={1.5} />
-                <text x={gx} y={boxY + 18} textAnchor="middle" fontSize={14} fontWeight={800} fill={isPower ? '#92400e' : '#0369a1'}>
-                  {g.code}: {g.label} ({g.diameterMm}mm Ø)
-                </text>
-                {g.notes && (
-                  <text x={gx} y={boxY + 35} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#475569">
-                    {g.notes}
-                  </text>
+                {isOpen ? (
+                  <>
+                    <rect
+                      x={gx - 220}
+                      y={gy - 45}
+                      width={440}
+                      height={102}
+                      rx={10}
+                      fill="none"
+                      stroke={sel ? '#2563eb' : ringColor}
+                      strokeWidth={sel ? 6 : 3}
+                      strokeDasharray="10 6"
+                    />
+                    <text
+                      x={gx + 212}
+                      y={gy - 52}
+                      textAnchor="end"
+                      fontSize={12.5}
+                      fontWeight={700}
+                      fill="#94a3b8"
+                    >
+                      {g.code}: {g.label}
+                    </text>
+                  </>
+                ) : (
+                  <>
+                    <circle
+                      cx={gx}
+                      cy={gy}
+                      r={r}
+                      fill={isPower ? '#fef3c7' : '#e0f2fe'}
+                      stroke={sel ? '#2563eb' : ringColor}
+                      strokeWidth={sel ? 6 : 4}
+                    />
+                    <line x1={gx - r + 4} y1={gy} x2={gx + r - 4} y2={gy} stroke={ringColor} strokeWidth={1.5} />
+                    <line x1={gx} y1={gy - r + 4} x2={gx} y2={gy + r - 4} stroke={ringColor} strokeWidth={1.5} />
+                    <rect x={gx - 125} y={boxY} width={250} height={42} rx={6} fill="#ffffff" fillOpacity={0.94} stroke={ringColor} strokeWidth={1.5} />
+                    <text x={gx} y={boxY + 18} textAnchor="middle" fontSize={14} fontWeight={800} fill={isPower ? '#92400e' : '#0369a1'}>
+                      {g.code}: {g.label} ({g.diameterMm}mm Ø)
+                    </text>
+                    {g.notes && (
+                      <text x={gx} y={boxY + 35} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#475569">
+                        {g.notes}
+                      </text>
+                    )}
+                  </>
                 )}
               </g>
             )

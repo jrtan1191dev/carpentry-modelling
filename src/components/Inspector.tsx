@@ -394,7 +394,7 @@ function GrommetForm({ unit, grommetId, onDelete }: { unit: Unit; grommetId: str
     defaultValues: {
       code: g?.code ?? '',
       label: g?.label ?? '',
-      purpose: (g?.purpose ?? 'av') as 'av' | 'power',
+      purpose: (g?.purpose ?? 'av') as 'av' | 'power' | 'open',
       diameterMm: g?.diameterMm ?? 40,
       xMm: g?.xMm ?? 0,
       yMm: g?.yMm ?? 0,
@@ -463,9 +463,10 @@ function GrommetForm({ unit, grommetId, onDelete }: { unit: Unit; grommetId: str
           {(f) => (
             <div>
               <label className={LABEL_CLS}>Purpose</label>
-              <select className={INPUT_CLS} value={f.state.value} onChange={(e) => f.handleChange(e.target.value as 'av' | 'power')}>
+              <select className={INPUT_CLS} value={f.state.value} onChange={(e) => f.handleChange(e.target.value as 'av' | 'power' | 'open')}>
                 <option value="av">AV / Data</option>
                 <option value="power">Power (AC)</option>
+                <option value="open">Open Cut-Out (No Grommet)</option>
               </select>
             </div>
           )}
