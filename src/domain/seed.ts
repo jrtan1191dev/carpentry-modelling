@@ -578,20 +578,20 @@ export function createDiningUnit(): Unit {
           {
             id: 'dn-oh-l',
             name: 'Overhead Left',
-            widthMm: 640,
+            widthMm: 585, // expanded +18 mm from 567 mm to align with top structural beam
             compartments: [{ id: 'dc4', label: 'OVERHEAD LEFT', type: 'double-hinged', heightMm: 614, number: 3, subtitle: DOOR_HANDLE_STYLE }],
           },
           {
             id: 'dn-oh-c',
             name: 'Overhead Center',
-            widthMm: 'auto', // 654 mm exact
+            widthMm: 674.5, // half of 1349 mm remaining clear width
             compartments: [{ id: 'dc5', label: 'OVERHEAD CENTER', type: 'double-hinged', heightMm: 614, number: 4, subtitle: DOOR_HANDLE_STYLE }],
           },
           {
             id: 'dn-oh-r',
             name: 'Overhead Right (Curved)',
-            widthMm: 640,
-            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (CURVED)', type: 'double-hinged', heightMm: 614, number: 5, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×305 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-hinged flat doors (2×305 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return; right hinge mounts on straight square stile behind curve` }],
+            widthMm: 'auto', // 674.5 mm exact (matches Overhead Center)
+            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (CURVED)', type: 'double-hinged', heightMm: 614, number: 5, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×322.25 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-hinged flat doors (2×322.25 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return; right hinge mounts on straight square stile behind curve` }],
           },
         ],
       },

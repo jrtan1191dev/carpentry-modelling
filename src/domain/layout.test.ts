@@ -72,6 +72,10 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(unit.structuralBeam?.heightMm).toBe(400)
     expect(layout.bayMap.get('dn-top-l')?.x).toBe(615) // right of 600 mm beam + 15 mm partition
     expect(layout.bayMap.get('dn-top-r')?.w).toBe(907)
+    expect(layout.bayMap.get('dn-oh-l')?.w).toBe(585) // 567 + 18 mm expansion
+    expect(layout.bayMap.get('dn-oh-c')?.x).toBe(618) // 18 outer + 585 + 15 divider
+    expect(layout.bayMap.get('dn-oh-c')?.w).toBe(674.5)
+    expect(layout.bayMap.get('dn-oh-r')?.w).toBe(674.5)
     expect(layout.zoneMap.get('dn-fluted')?.y).toBe(1050) // top unit: 1750–2800 mm FFL
     expect(layout.bayMap.get('dn-bn-c')?.w).toBe(654)
   })
@@ -177,7 +181,7 @@ describe('Global rules, shelf math & edge-case warnings', () => {
     })
     const diningLayout = computeLayout(dining)
     expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc2')?.leafWidthMm).toBe(438.5)
-    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBe(305)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBe(322.25)
   })
 
   it('reconciles every shelfHeightsMm spec against its compartment height using 15 mm partition shelves', () => {
