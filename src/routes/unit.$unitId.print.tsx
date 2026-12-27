@@ -76,38 +76,45 @@ export function UnitPrintPage() {
           </div>
         </div>
 
-        <DiagramSvg
-          unit={unit}
-          layout={layout}
-          tradeView={tradeView}
-          showDimensions
-          showCallouts
-          selection={null}
-          interactive={false}
-        />
+        <div className="break-inside-avoid">
+          <DiagramSvg
+            unit={unit}
+            layout={layout}
+            tradeView={tradeView}
+            showDimensions
+            showCallouts
+            selection={null}
+            interactive={false}
+          />
+        </div>
 
         {unit.returnWalls && unit.returnWalls.length > 0 && (
           <>
-            <PlanViewSvg unit={unit} tradeView={tradeView} showDimensions selection={null} />
+            <div className="break-inside-avoid print:break-before-page">
+              <PlanViewSvg unit={unit} tradeView={tradeView} showDimensions selection={null} />
+            </div>
             {unit.returnWalls.map((rw) => {
               const rwUnit = returnWallToUnit(unit, rw)
               return (
-                <DiagramSvg
-                  key={rw.id}
-                  unit={rwUnit}
-                  layout={computeLayout(rwUnit)}
-                  tradeView={tradeView}
-                  showDimensions
-                  showCallouts
-                  selection={null}
-                  interactive={false}
-                />
+                <div key={rw.id} className="break-inside-avoid print:break-before-page">
+                  <DiagramSvg
+                    unit={rwUnit}
+                    layout={computeLayout(rwUnit)}
+                    tradeView={tradeView}
+                    showDimensions
+                    showCallouts
+                    selection={null}
+                    interactive={false}
+                  />
+                </div>
               )
             })}
           </>
         )}
 
-        <Schedules unit={unit} layout={layout} tradeView={tradeView} />
+        <div className="break-inside-avoid print:break-before-page">
+          <Schedules unit={unit} layout={layout} tradeView={tradeView} />
+        </div>
       </div>
     </div>
   )

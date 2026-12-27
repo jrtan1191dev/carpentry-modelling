@@ -289,6 +289,13 @@ export function UnitEditorPage() {
               >
                 Plan View (Top-Down)
               </button>
+              <Link
+                to="/unit/$unitId/print"
+                params={{ unitId: unit.id }}
+                className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                <Printer className="h-3.5 w-3.5" /> All-in-One Sheet (PDF)
+              </Link>
             </div>
           )}
           <div className="flex-1 overflow-auto p-1.5 sm:p-4">
