@@ -223,6 +223,8 @@ export function DiagramSvg({
   return (
     <svg
       ref={activeRef}
+      role="img"
+      aria-label={`${unit.name} 2D elevation and cross-section diagram`}
       viewBox={`0 0 ${viewWidth} ${VIEW_HEIGHT}`}
       className="h-auto w-full rounded-lg bg-white select-none"
       onPointerMove={interactive ? handlePointerMove : undefined}

@@ -28,7 +28,7 @@ export function UnitListPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
+    <main className="mx-auto max-w-5xl px-6 py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Carpentry Modelling Studio</h1>
@@ -142,6 +142,7 @@ export function UnitListPage() {
                     onClick={() => duplicateUnit(unit.id)}
                     className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                     title="Duplicate unit"
+                    aria-label={`Duplicate ${unit.name}`}
                   >
                     <Copy className="h-4 w-4" />
                   </button>
@@ -152,6 +153,7 @@ export function UnitListPage() {
                     }}
                     className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-700"
                     title="Delete unit"
+                    aria-label={`Delete ${unit.name}`}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -161,6 +163,6 @@ export function UnitListPage() {
           )
         })}
       </div>
-    </div>
+    </main>
   )
 }

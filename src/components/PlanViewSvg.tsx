@@ -38,7 +38,12 @@ export function PlanViewSvg({ unit, tradeView, showDimensions, selection, onSele
   const showElec = tradeView !== 'carpentry'
 
   return (
-    <svg viewBox={`0 0 ${viewW} ${viewH}`} className="h-auto w-full rounded-lg bg-white select-none">
+    <svg
+      role="img"
+      aria-label={`${unit.name} top-down plan view diagram`}
+      viewBox={`0 0 ${viewW} ${viewH}`}
+      className="h-auto w-full rounded-lg bg-white select-none"
+    >
       {/* Header */}
       <text x={viewW / 2} y={56} textAnchor="middle" fontSize={32} fontWeight={800} fill="#0f172a">
         {unit.name} — PLAN VIEW (TOP-DOWN)

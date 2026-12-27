@@ -89,6 +89,7 @@ export function UnitEditorPage() {
             to="/"
             className="inline-flex items-center gap-1 rounded-md p-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 sm:px-2 sm:py-1"
             title="Units"
+            aria-label="Back to units"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Units</span>
@@ -103,13 +104,14 @@ export function UnitEditorPage() {
         </div>
 
         {/* Scrollable compact action strip on mobile */}
-        <div className="flex min-w-0 items-center gap-1 overflow-x-auto sm:gap-1.5">
+        <div className="scroll-fade-x flex min-w-0 items-center gap-1 overflow-x-auto sm:gap-1.5">
           {/* Trade View toggle */}
           <div className="flex shrink-0 items-center rounded-md border border-slate-200 bg-slate-100 p-0.5">
             {TRADE_TABS.map((tab) => (
               <button
                 key={tab.value}
                 type="button"
+                aria-pressed={tradeView === tab.value}
                 onClick={() => setTradeView(tab.value)}
                 className={`rounded px-2 py-0.5 text-[11px] font-semibold transition sm:px-2.5 sm:py-1 sm:text-xs ${
                   tradeView === tab.value
@@ -124,6 +126,8 @@ export function UnitEditorPage() {
 
           <button
             type="button"
+            aria-pressed={showDimensions}
+            aria-label="Toggle dimension chains"
             onClick={toggleDimensions}
             className={`inline-flex shrink-0 items-center gap-1 rounded-md border p-1.5 text-[11px] font-medium sm:px-2 sm:py-1 sm:text-xs ${
               showDimensions ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-600'
@@ -135,6 +139,8 @@ export function UnitEditorPage() {
           </button>
           <button
             type="button"
+            aria-pressed={showCallouts}
+            aria-label="Toggle cross-section callouts"
             onClick={toggleCallouts}
             className={`inline-flex shrink-0 items-center gap-1 rounded-md border p-1.5 text-[11px] font-medium sm:px-2 sm:py-1 sm:text-xs ${
               showCallouts ? 'border-sky-300 bg-sky-50 text-sky-800' : 'border-slate-200 bg-white text-slate-600'
@@ -152,6 +158,7 @@ export function UnitEditorPage() {
               onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
               className="p-1.5 text-slate-600 hover:bg-slate-50"
               title="Zoom out"
+              aria-label="Zoom out"
             >
               <ZoomOut className="h-3.5 w-3.5" />
             </button>
@@ -163,6 +170,7 @@ export function UnitEditorPage() {
               onClick={() => setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))))}
               className="p-1.5 text-slate-600 hover:bg-slate-50"
               title="Zoom in"
+              aria-label="Zoom in"
             >
               <ZoomIn className="h-3.5 w-3.5" />
             </button>
@@ -174,6 +182,7 @@ export function UnitEditorPage() {
             onClick={undo}
             className="hidden shrink-0 rounded-md border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-35 sm:inline-flex"
             title="Undo"
+            aria-label="Undo"
           >
             <Undo2 className="h-3.5 w-3.5" />
           </button>
@@ -183,6 +192,7 @@ export function UnitEditorPage() {
             onClick={redo}
             className="hidden shrink-0 rounded-md border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-35 sm:inline-flex"
             title="Redo"
+            aria-label="Redo"
           >
             <Redo2 className="h-3.5 w-3.5" />
           </button>
@@ -191,6 +201,7 @@ export function UnitEditorPage() {
             onClick={() => exportUnitJson(unit)}
             className="hidden shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
             title="Export JSON"
+            aria-label="Export JSON"
           >
             <FileJson className="h-3.5 w-3.5" />
             <span className="hidden md:inline">JSON</span>
@@ -200,6 +211,7 @@ export function UnitEditorPage() {
             onClick={() => exportSvgElement(svgRef.current, unit.name)}
             className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-white p-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:px-2 sm:py-1"
             title="Export SVG"
+            aria-label="Export SVG"
           >
             <Download className="h-3.5 w-3.5" />
             <span className="hidden md:inline">SVG</span>
@@ -209,6 +221,7 @@ export function UnitEditorPage() {
             params={{ unitId: unit.id }}
             className="inline-flex shrink-0 items-center gap-1 rounded-md bg-slate-900 p-1.5 text-xs font-semibold text-white hover:bg-slate-800 sm:px-2.5 sm:py-1"
             title="Print Spec Sheet"
+            aria-label="Print spec sheet"
           >
             <Printer className="h-3.5 w-3.5" />
             <span className="hidden md:inline">Print</span>
@@ -217,6 +230,8 @@ export function UnitEditorPage() {
           {/* Mobile drawer toggles */}
           <button
             type="button"
+            aria-pressed={mobilePanel === 'outline'}
+            aria-label="Toggle outline panel"
             onClick={() => setMobilePanel((p) => (p === 'outline' ? 'none' : 'outline'))}
             className={`inline-flex shrink-0 items-center rounded-md border p-1.5 lg:hidden ${
               mobilePanel === 'outline' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700'
@@ -227,6 +242,8 @@ export function UnitEditorPage() {
           </button>
           <button
             type="button"
+            aria-pressed={mobilePanel === 'inspector'}
+            aria-label="Toggle properties panel"
             onClick={() => setMobilePanel((p) => (p === 'inspector' ? 'none' : 'inspector'))}
             className={`inline-flex shrink-0 items-center rounded-md border p-1.5 lg:hidden ${
               mobilePanel === 'inspector' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700'
@@ -258,7 +275,7 @@ export function UnitEditorPage() {
         {/* Center Canvas + Collapsible Schedule Drawer */}
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {unit.returnWalls && unit.returnWalls.length > 0 && (
-            <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-white px-2 py-1.5 sm:px-4">
+            <div className="scroll-fade-x flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-white px-2 py-1.5 sm:px-4">
               <button
                 type="button"
                 onClick={() => setActiveView('back')}

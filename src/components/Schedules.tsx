@@ -4,7 +4,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { computeLayout, returnWallToUnit } from '../domain/layout'
 import {
   DEFAULT_TRACK_DROP_MM,
@@ -72,19 +72,28 @@ function fmt(n: number) {
 }
 
 function DataTable<T>({ data, columns, title }: { data: T[]; columns: any[]; title: string }) {
+  const headingId = useId()
   const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() })
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-      <div className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold tracking-wide text-slate-700 uppercase">
+      <h3
+        id={headingId}
+        className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold tracking-wide text-slate-700 uppercase"
+      >
         {title} ({data.length})
-      </div>
-      <div className="overflow-x-auto">
+      </h3>
+      <div
+        tabIndex={0}
+        role="region"
+        aria-labelledby={headingId}
+        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600"
+      >
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-slate-200 bg-slate-50/70 text-slate-600">
+          <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 text-slate-600">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((h) => (
-                  <th key={h.id} className="px-3 py-2 font-semibold whitespace-nowrap">
+                  <th key={h.id} scope="col" className="px-3 py-2 font-semibold whitespace-nowrap">
                     {flexRender(h.column.columnDef.header, h.getContext())}
                   </th>
                 ))}
