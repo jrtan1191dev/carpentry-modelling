@@ -814,14 +814,14 @@ export function createStudyAlcoveUnit(): Unit {
       {
         id: 'st-overhead',
         name: 'Back Overhead Cabinets',
-        heightMm: 1050,
+        heightMm: 1110,
         depthMm: 350,
         topPanelThicknessMm: 18,
         bottomPanelThicknessMm: 18,
         useOuterPanels: true,
         showCallout: true,
         calloutTitle: 'OVERHEAD & LED NICHE',
-        calloutDetail: '350 mm D · double doors + open niche',
+        calloutDetail: '350 mm D · 1600–2710 mm FFL (1.6m–2.8m w/ filler)',
         calloutTone: 'slate',
         bays: [
           {
@@ -829,7 +829,7 @@ export function createStudyAlcoveUnit(): Unit {
             name: 'Center Overhead',
             widthMm: 'auto', // 1464 mm exact
             compartments: [
-              { id: 'st-c1', label: 'OVERHEAD CABINET (L/R)', type: 'double-hinged', heightMm: 719, number: 1, subtitle: 'Handleless matte' },
+              { id: 'st-c1', label: 'OVERHEAD CABINET (L/R)', type: 'double-hinged', heightMm: 779, number: 1, subtitle: 'Handleless matte' },
               { id: 'st-c2', label: 'OPEN LED DISPLAY NICHE', type: 'open-niche', led: true, heightMm: 280, number: 2, subtitle: 'Warm oak interior' },
             ],
           },
@@ -838,14 +838,14 @@ export function createStudyAlcoveUnit(): Unit {
       {
         id: 'st-mid',
         name: 'Fluted Timber Wall Panel',
-        heightMm: 910,
+        heightMm: 850,
         depthMm: 45,
         topPanelThicknessMm: 0,
         bottomPanelThicknessMm: 0,
         useOuterPanels: false,
         showCallout: true,
         calloutTitle: 'FLUTED OAK PANEL',
-        calloutDetail: '45 mm vertical slats above desk',
+        calloutDetail: '45 mm vertical slats (750–1600 mm FFL)',
         calloutTone: 'amber',
         bays: [
           {
@@ -955,7 +955,7 @@ export function createStudyAlcoveUnit(): Unit {
         label: 'LED STRIP (OPEN NICHE)',
         kind: 'led-strip',
         xMm: 18,
-        yMm: 856,
+        yMm: 916,
         widthMm: 1464,
         backOffsetMm: 175,
         notes: 'Warm recessed strip inside display niche',
@@ -999,15 +999,15 @@ export function createStudyAlcoveUnit(): Unit {
           {
             id: 'stl-oh',
             name: 'Left Return Overhead',
-            heightMm: 1050,
+            heightMm: 1110,
             depthMm: 350,
             topPanelThicknessMm: 18,
             bottomPanelThicknessMm: 18,
             useOuterPanels: true,
             curveRadiusMm: 50,
             bays: [
-              { id: 'stl-b1', name: 'Left Front (Curved)', widthMm: 500, compartments: [{ id: 'stl-c1', label: 'LEFT CURVED RETURN', type: 'single-hinged', hingeSide: 'left', heightMm: 1014, number: 5, subtitle: 'R50 minimal corner', curveRadiusMm: 50 }] },
-              { id: 'stl-b2', name: 'Left Rear', widthMm: 'auto', compartments: [{ id: 'stl-c2', label: 'LEFT OVERHEAD', type: 'single-hinged', hingeSide: 'right', heightMm: 1014, number: 6, subtitle: 'Handleless matte' }] },
+              { id: 'stl-b1', name: 'Left Front (Curved)', widthMm: 500, compartments: [{ id: 'stl-c1', label: 'LEFT CURVED RETURN', type: 'single-hinged', hingeSide: 'left', heightMm: 1074, number: 5, subtitle: 'R50 minimal corner', curveRadiusMm: 50 }] },
+              { id: 'stl-b2', name: 'Left Rear', widthMm: 'auto', compartments: [{ id: 'stl-c2', label: 'LEFT OVERHEAD', type: 'single-hinged', hingeSide: 'right', heightMm: 1074, number: 6, subtitle: 'Handleless matte' }] },
             ],
           },
           {
@@ -1028,7 +1028,7 @@ export function createStudyAlcoveUnit(): Unit {
             label: 'UNDER-CABINET LED STRIP (LEFT RETURN)',
             kind: 'led-strip',
             xMm: 18,
-            yMm: 1140,
+            yMm: 1200,
             widthMm: 1014,
             backOffsetMm: 220,
             notes: 'Warm under-cabinet task wash',
@@ -1057,14 +1057,14 @@ export function createStudyAlcoveUnit(): Unit {
           {
             id: 'str-oh',
             name: 'Right Return Overhead',
-            heightMm: 1050,
+            heightMm: 1110,
             depthMm: 350,
             topPanelThicknessMm: 18,
             bottomPanelThicknessMm: 18,
             useOuterPanels: true,
             curveRadiusMm: 50,
             bays: [
-              { id: 'str-b1', name: 'Right Curved Return', widthMm: 'auto', compartments: [{ id: 'str-c1', label: 'RIGHT CURVED RETURN', type: 'single-hinged', hingeSide: 'right', heightMm: 1014, number: 7, subtitle: 'R50 minimal corner', curveRadiusMm: 50 }] },
+              { id: 'str-b1', name: 'Right Curved Return', widthMm: 'auto', compartments: [{ id: 'str-c1', label: 'RIGHT CURVED RETURN', type: 'single-hinged', hingeSide: 'right', heightMm: 1074, number: 7, subtitle: 'R50 minimal corner', curveRadiusMm: 50 }] },
             ],
           },
           {
@@ -1085,7 +1085,7 @@ export function createStudyAlcoveUnit(): Unit {
             label: 'UNDER-CABINET LED STRIP (RIGHT RETURN)',
             kind: 'led-strip',
             xMm: 18,
-            yMm: 1140,
+            yMm: 1200,
             widthMm: 664,
             backOffsetMm: 220,
             notes: 'Warm under-cabinet task wash',
