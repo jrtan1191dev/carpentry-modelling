@@ -225,6 +225,11 @@ export function DiagramSvg({
         <pattern id="cavity-hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2="16" stroke="#cbd5e1" strokeWidth="2" />
         </pattern>
+        <pattern id="fluted-oak" width="22" height="22" patternUnits="userSpaceOnUse">
+          <rect width="22" height="22" fill="#d6b892" />
+          <line x1="0" y1="0" x2="0" y2="22" stroke="#a67c52" strokeWidth="3" />
+          <line x1="11" y1="0" x2="11" y2="22" stroke="#c09a6b" strokeWidth="1.5" opacity="0.6" />
+        </pattern>
         <linearGradient id="led-glow" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.65" />
           <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
@@ -460,13 +465,15 @@ export function DiagramSvg({
         {layout.zones.map((cz) => {
           const z = cz.zone
           const zoneSel = isSelected(selection, 'zone', z.id)
+          const beam = unit.structuralBeam
+          const beamLeftOffset = beam && cz.y < beam.heightMm ? beam.depthMm : 0
           return (
             <g key={z.id}>
               {/* Zone structural background */}
               <rect
-                x={ELEV_X}
+                x={ELEV_X + beamLeftOffset}
                 y={ELEV_Y + cz.y}
-                width={unit.totalWidthMm}
+                width={unit.totalWidthMm - beamLeftOffset}
                 height={cz.h}
                 fill={z.useOuterPanels ? '#d97706' : '#eff6ff'}
                 fillOpacity={z.useOuterPanels ? 0.16 : 0.7}
@@ -483,9 +490,9 @@ export function DiagramSvg({
               {z.topPanelThicknessMm > 0 && (
                 <g>
                   <rect
-                    x={ELEV_X}
+                    x={ELEV_X + beamLeftOffset}
                     y={ELEV_Y + cz.y}
-                    width={unit.totalWidthMm}
+                    width={unit.totalWidthMm - beamLeftOffset}
                     height={z.topPanelThicknessMm}
                     fill="#fde68a"
                     stroke="#b45309"
@@ -493,7 +500,7 @@ export function DiagramSvg({
                   />
                   {z.topPanelLabel && (
                     <text
-                      x={ELEV_X + unit.totalWidthMm / 2}
+                      x={ELEV_X + beamLeftOffset + (unit.totalWidthMm - beamLeftOffset) / 2}
                       y={ELEV_Y + cz.y + z.topPanelThicknessMm / 2 + 7}
                       textAnchor="middle"
                       fontSize={18}
@@ -510,9 +517,9 @@ export function DiagramSvg({
               {z.bottomPanelThicknessMm > 0 && (
                 <g>
                   <rect
-                    x={ELEV_X}
+                    x={ELEV_X + beamLeftOffset}
                     y={ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm}
-                    width={unit.totalWidthMm}
+                    width={unit.totalWidthMm - beamLeftOffset}
                     height={z.bottomPanelThicknessMm}
                     fill="#fde68a"
                     stroke="#b45309"
@@ -520,7 +527,7 @@ export function DiagramSvg({
                   />
                   {z.bottomPanelLabel && (
                     <text
-                      x={ELEV_X + unit.totalWidthMm / 2}
+                      x={ELEV_X + beamLeftOffset + (unit.totalWidthMm - beamLeftOffset) / 2}
                       y={ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm / 2 + 7}
                       textAnchor="middle"
                       fontSize={18}
@@ -538,10 +545,13 @@ export function DiagramSvg({
                 <g key={cb.bay.id}>
                   {cb.compartments.map((cc) => {
                     const comp = cc.compartment
+                    if (beamLeftOffset > 0 && comp.type === 'filler' && cc.x < beamLeftOffset) return null
                     const cx = ELEV_X + cc.x
+                    const cw = cc.w
+                    const ch = cc.h
                     const cy = ELEV_Y + cc.y
-                    const midX = cx + cc.w / 2
-                    const midY = cy + cc.h / 2
+                    const midX = cx + cw / 2
+                    const midY = cy + ch / 2
                     const sel = isSelected(selection, 'compartment', comp.id)
                     const isDark = comp.type === 'drop-down' && comp.darkGlass
                     const isNiche = comp.type === 'open-niche'
@@ -550,13 +560,15 @@ export function DiagramSvg({
 
                     const fill = isDark
                       ? '#1e293b'
-                      : isNiche
-                        ? '#fef3c7'
-                        : isCavity
-                          ? '#f1f5f9'
-                          : isFiller
-                            ? '#dbeafe'
-                            : '#ffffff'
+                      : comp.id === 'dn-fluted-cavity'
+                        ? 'url(#fluted-oak)'
+                        : isNiche
+                          ? '#fef3c7'
+                          : isCavity
+                            ? '#f1f5f9'
+                            : isFiller
+                              ? '#dbeafe'
+                              : '#ffffff'
 
                     return (
                       <g
@@ -571,8 +583,8 @@ export function DiagramSvg({
                         <rect
                           x={cx}
                           y={cy}
-                          width={cc.w}
-                          height={cc.h}
+                          width={cw}
+                          height={ch}
                           fill={fill}
                           stroke={sel ? '#2563eb' : isFiller ? '#60a5fa' : '#475569'}
                           strokeWidth={sel ? 6 : 2}
@@ -581,7 +593,7 @@ export function DiagramSvg({
                         {/* Door graphics */}
                         {comp.type === 'double-hinged' && showCarpentryDetail && (
                           <g opacity={0.55}>
-                            <line x1={midX} y1={cy} x2={midX} y2={cy + cc.h} stroke="#64748b" strokeWidth={2} />
+                            <line x1={midX} y1={cy} x2={midX} y2={cy + ch} stroke="#64748b" strokeWidth={2} />
                             <line x1={midX - 18} y1={midY - 22} x2={midX - 18} y2={midY + 22} stroke="#94a3b8" strokeWidth={3} />
                             <line x1={midX + 18} y1={midY - 22} x2={midX + 18} y2={midY + 22} stroke="#94a3b8" strokeWidth={3} />
                           </g>
@@ -667,7 +679,7 @@ export function DiagramSvg({
                               fontWeight={700}
                               fill={isDark ? '#fde68a' : isNiche ? '#78350f' : '#334155'}
                             >
-                              {fmt(cc.w)} × {fmt(cc.h)} mm{comp.subtitle ? ` · ${comp.subtitle}` : ''}
+                              {fmt(cc.w)} × {fmt(ch)} mm{comp.subtitle ? ` · ${comp.subtitle}` : ''}
                             </text>
                             {cc.leafWidthMm !== null && cc.leafCount === 2 && (
                               <text
@@ -893,9 +905,21 @@ export function DiagramSvg({
                     stroke={sel ? '#2563eb' : '#334155'}
                     strokeWidth={sel ? 6 : 3}
                   />
-                  <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm / 2 + 6} textAnchor="middle" fontSize={18} fontWeight={700} fill="#1e293b">
+                  <text
+                    x={fxX + fx.widthMm / 2}
+                    y={fxY + fx.heightMm / 2 + (fx.subtitle && fx.heightMm >= 120 ? -8 : fx.heightMm < 45 ? 5 : 6)}
+                    textAnchor="middle"
+                    fontSize={fx.heightMm < 45 ? 15 : 18}
+                    fontWeight={700}
+                    fill="#1e293b"
+                  >
                     {fx.label}
                   </text>
+                  {fx.subtitle && fx.heightMm >= 120 && (
+                    <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm / 2 + 18} textAnchor="middle" fontSize={15} fontWeight={600} fill="#475569">
+                      {fx.subtitle}
+                    </text>
+                  )}
                 </>
               )}
             </g>
@@ -1124,12 +1148,12 @@ export function DiagramSvg({
                 </>
               )}
               {/* Elevation warning tag */}
-              <rect x={ELEV_X} y={ELEV_Y} width={290} height={beam.heightMm} fill="#ffe4e6" fillOpacity={0.28} stroke="#be123c" strokeWidth={2.5} strokeDasharray="10 6" />
-              <rect x={ELEV_X + 10} y={ELEV_Y + 10} width={270} height={46} rx={6} fill="#fff1f2" stroke="#fb7185" strokeWidth={1.5} />
-              <text x={ELEV_X + 145} y={ELEV_Y + 29} textAnchor="middle" fontSize={13} fontWeight={800} fill="#9f1239">
+              <rect x={ELEV_X} y={ELEV_Y} width={beam.depthMm} height={beam.heightMm} fill="#ffe4e6" fillOpacity={0.28} stroke="#be123c" strokeWidth={2.5} strokeDasharray="10 6" />
+              <rect x={ELEV_X + beam.depthMm / 2 - 135} y={ELEV_Y + 10} width={270} height={46} rx={6} fill="#fff1f2" stroke="#fb7185" strokeWidth={1.5} />
+              <text x={ELEV_X + beam.depthMm / 2} y={ELEV_Y + 29} textAnchor="middle" fontSize={13} fontWeight={800} fill="#9f1239">
                 BEAM (AVOID)
               </text>
-              <text x={ELEV_X + 145} y={ELEV_Y + 47} textAnchor="middle" fontSize={12} fontWeight={700} fill="#be123c">
+              <text x={ELEV_X + beam.depthMm / 2} y={ELEV_Y + 47} textAnchor="middle" fontSize={12} fontWeight={700} fill="#be123c">
                 {beam.depthMm} D × {beam.heightMm} H mm
               </text>
             </g>
@@ -1262,8 +1286,8 @@ export function DiagramSvg({
                 y={zy}
                 width={z.depthMm}
                 height={cz.h}
-                fill={z.wireCavityMm ? '#f8fafc' : '#e2e8f0'}
-                fillOpacity={0.7}
+                fill={z.id === 'dn-fluted' ? '#d6b892' : z.wireCavityMm ? '#f8fafc' : '#e2e8f0'}
+                fillOpacity={z.id === 'dn-fluted' ? 0.9 : 0.7}
                 stroke="#334155"
                 strokeWidth={3}
               />
@@ -1305,7 +1329,7 @@ export function DiagramSvg({
                   strokeWidth={1.2}
                 />
               ))}
-              {showDimensions && stepOut > 0 && (
+              {showDimensions && stepOut > 0 && z.id !== 'dn-bench' && (
                 <g>
                   <DimLineH
                     x1={zx}
@@ -1331,7 +1355,7 @@ export function DiagramSvg({
           unit.lighting
             .filter((l) => l.kind === 'led-strip')
             .map((light) => {
-              const lx = sectionRightX - LED_BACK_OFFSET_MM
+              const lx = sectionRightX - (light.backOffsetMm ?? LED_BACK_OFFSET_MM)
               const ly = ELEV_Y + light.yMm
               const sel = isSelected(selection, 'lighting', light.id)
               return (
@@ -1345,7 +1369,7 @@ export function DiagramSvg({
                   }}
                 >
                   <polygon
-                    points={`${lx - 10},${ly} ${lx + 10},${ly} ${lx + 42},${ly + 110} ${lx - 42},${ly + 110}`}
+                    points={`${lx - 10},${ly} ${lx + 10},${ly} ${Math.min(sectionRightX, lx + 42)},${ly + 110} ${lx - 42},${ly + 110}`}
                     fill="url(#led-glow)"
                   />
                   <rect
@@ -1362,23 +1386,102 @@ export function DiagramSvg({
               )
             })}
 
-        {/* TV & Soundbar depth profiles */}
+        {/* Fixture depth profiles (TV, Soundbar & Cushions) */}
         {unit.fixtures
-          .filter((f) => f.kind === 'tv' || f.kind === 'soundbar')
+          .filter((f) => f.kind === 'tv' || f.kind === 'soundbar' || f.kind === 'custom')
           .map((fx) => {
             const cz = layout.zoneMap.get(fx.zoneId)
             if (!cz) return null
-            const thickness = fx.kind === 'tv' ? 40 : 138
+            const isCustom = fx.kind === 'custom'
+            const isSeatCushion = isCustom && fx.heightMm < 100
+            const thickness =
+              fx.kind === 'tv' ? 40 : fx.kind === 'soundbar' ? 138 : isSeatCushion ? maxDepth : 50
+            const x = isCustom
+              ? sectionRightX - (isSeatCushion ? 0 : cz.zone.depthMm) - thickness
+              : sectionRightX - (cz.zone.wireCavityMm ?? 100) - thickness - 30
             return (
               <rect
                 key={`sec-fx-${fx.id}`}
-                x={sectionRightX - (cz.zone.wireCavityMm ?? 100) - thickness - 30}
+                x={x}
                 y={ELEV_Y + cz.y + fx.yMm}
                 width={thickness}
                 height={fx.heightMm}
-                rx={4}
-                fill="#0f172a"
+                rx={isCustom ? 8 : 4}
+                fill={isCustom ? '#94a3b8' : '#0f172a'}
+                stroke={isCustom ? '#475569' : undefined}
+                strokeWidth={isCustom ? 2 : undefined}
               />
+            )
+          })}
+
+        {/* Wall Point height markers (grouped by FFL height to avoid overlap) */}
+        {showElectricalDetail &&
+          Array.from(
+            unit.wallPoints.reduce((acc, wp) => {
+              const list = acc.get(wp.heightFromFloorMm) ?? []
+              list.push(wp)
+              acc.set(wp.heightFromFloorMm, list)
+              return acc
+            }, new Map<number, typeof unit.wallPoints>()),
+          ).map(([ffl, points]) => {
+            const wy = ELEV_Y + unit.totalHeightMm - ffl
+            const yFromTop = unit.totalHeightMm - ffl
+            const zone = layout.zones.find((cz) => yFromTop >= cz.y && yFromTop <= cz.y + cz.h)
+            const zoneDepth = zone?.zone.depthMm ?? maxDepth
+            const isSidePanel = points.some((p) => /side/i.test(p.label))
+            const isOutward = !isSidePanel && points.some((p) => /face|front/i.test(p.label))
+            const anchorX = isSidePanel
+              ? sectionRightX - zoneDepth / 2
+              : isOutward
+                ? sectionRightX - zoneDepth
+                : sectionRightX
+            const boxSize = isSidePanel ? 44 : 26
+            const primary = points[0]
+            const badgeColor =
+              primary.kind === 'socket' ? '#dc2626' : primary.kind === 'switch' ? '#7c3aed' : '#0284c7'
+            const badgeText =
+              primary.kind === 'socket' ? `${primary.gangs}G` : primary.kind === 'switch' ? 'SW' : 'LAN'
+            const displayedPoints = isSidePanel ? points.filter((p) => /side/i.test(p.label)) : points
+            const label = `${displayedPoints.map((p) => p.code).join(', ')} · ${ffl} FFL`
+            const tagW = Math.max(100, label.length * 8 + 18)
+            const tagX = sectionRightX - maxDepth - tagW - 22
+            return (
+              <g key={`sec-wp-${ffl}`}>
+                <line
+                  x1={tagX + tagW}
+                  y1={wy}
+                  x2={anchorX - (isOutward ? boxSize : boxSize / 2)}
+                  y2={wy}
+                  stroke={badgeColor}
+                  strokeWidth={2}
+                  strokeDasharray="6 4"
+                  opacity={0.75}
+                />
+                <rect
+                  x={anchorX - (isOutward ? boxSize : boxSize / 2)}
+                  y={wy - boxSize / 2}
+                  width={boxSize}
+                  height={boxSize}
+                  rx={6}
+                  fill="#ffffff"
+                  stroke={badgeColor}
+                  strokeWidth={isSidePanel ? 3.5 : 2.5}
+                />
+                <text
+                  x={anchorX - (isOutward ? boxSize / 2 : 0)}
+                  y={wy + (isSidePanel ? 5.5 : 4)}
+                  textAnchor="middle"
+                  fontSize={isSidePanel ? 14 : 10.5}
+                  fontWeight={800}
+                  fill={badgeColor}
+                >
+                  {badgeText}
+                </text>
+                <rect x={tagX} y={wy - 13} width={tagW} height={26} rx={5} fill="#ffffff" fillOpacity={0.95} stroke={badgeColor} strokeWidth={1.8} />
+                <text x={tagX + tagW / 2} y={wy + 4.5} textAnchor="middle" fontSize={12.5} fontWeight={800} fill={badgeColor}>
+                  {label}
+                </text>
+              </g>
             )
           })}
 
@@ -1416,6 +1519,156 @@ export function DiagramSvg({
                 extTop={ELEV_Y + unit.totalHeightMm}
               />
             )}
+            {(() => {
+              const lastZone = layout.zones[layout.zones.length - 1]
+              const flutedZone = layout.zoneMap.get('dn-fluted')
+              const midZone = layout.zoneMap.get('dn-mid')
+              const ohZone = layout.zoneMap.get('dn-oh')
+              const backrest = unit.fixtures.find((f) => f.id === 'dn-backrest')
+              const seatCushion = unit.fixtures.find((f) => f.id === 'dn-seat-cushion')
+              if (!midZone || !flutedZone || !ohZone || !lastZone) return null
+              const backrestTopY = backrest ? ELEV_Y + midZone.y + backrest.yMm : 0
+              const backrestBotY = backrest ? backrestTopY + backrest.heightMm : 0
+              const cushionTopY = seatCushion ? ELEV_Y + midZone.y + seatCushion.yMm : 0
+              return (
+                <g>
+                  <DimLineH
+                    x1={sectionRightX - ohZone.zone.depthMm}
+                    x2={sectionRightX}
+                    y={ELEV_Y + ohZone.y + ohZone.h / 2}
+                    label={`${ohZone.zone.depthMm} mm D`}
+                    color="#1d4ed8"
+                    fontSize={17}
+                  />
+                  <rect
+                    x={sectionRightX - flutedZone.zone.depthMm - 235}
+                    y={ELEV_Y + flutedZone.y + flutedZone.h / 2 - 15}
+                    width={218}
+                    height={30}
+                    rx={5}
+                    fill="#fffbeb"
+                    stroke="#fcd34d"
+                    strokeWidth={1.5}
+                  />
+                  <text
+                    x={sectionRightX - flutedZone.zone.depthMm - 126}
+                    y={ELEV_Y + flutedZone.y + flutedZone.h / 2 + 5}
+                    textAnchor="middle"
+                    fontSize={14}
+                    fontWeight={800}
+                    fill="#92400e"
+                  >
+                    FLUTED · {flutedZone.zone.depthMm} D × {fmt(flutedZone.h)} H
+                  </text>
+                  {backrest && (
+                    <>
+                      <DimLineV
+                        x={sectionRightX - midZone.zone.depthMm - 120}
+                        y1={backrestTopY}
+                        y2={backrestBotY}
+                        label={`${fmt(backrest.heightMm)}`}
+                        color="#334155"
+                        fontSize={16}
+                      />
+                      <rect
+                        x={sectionRightX - midZone.zone.depthMm - 365}
+                        y={backrestTopY + backrest.heightMm / 2 - 15}
+                        width={215}
+                        height={30}
+                        rx={5}
+                        fill="#f8fafc"
+                        stroke="#cbd5e1"
+                        strokeWidth={1.5}
+                      />
+                      <text
+                        x={sectionRightX - midZone.zone.depthMm - 257.5}
+                        y={backrestTopY + backrest.heightMm / 2 + 5}
+                        textAnchor="middle"
+                        fontSize={13.5}
+                        fontWeight={800}
+                        fill="#334155"
+                      >
+                        {fmt(midZone.zone.depthMm)} D + 50 D ({fmt(backrest.heightMm)} H)
+                      </text>
+                    </>
+                  )}
+                  {backrest && seatCushion && (
+                    <>
+                      <line
+                        x1={sectionRightX - 145}
+                        y1={(backrestBotY + cushionTopY) / 2}
+                        x2={sectionRightX - midZone.zone.depthMm}
+                        y2={(backrestBotY + cushionTopY) / 2}
+                        stroke="#047857"
+                        strokeWidth={1.8}
+                        strokeDasharray="4 3"
+                      />
+                      <rect
+                        x={sectionRightX - 263}
+                        y={(backrestBotY + cushionTopY) / 2 - 13}
+                        width={118}
+                        height={26}
+                        rx={5}
+                        fill="#ecfdf5"
+                        stroke="#6ee7b7"
+                        strokeWidth={1.5}
+                      />
+                      <text
+                        x={sectionRightX - 204}
+                        y={(backrestBotY + cushionTopY) / 2 + 4.5}
+                        textAnchor="middle"
+                        fontSize={13}
+                        fontWeight={800}
+                        fill="#047857"
+                      >
+                        {fmt(seatCushion.yMm - (backrest.yMm + backrest.heightMm))} mm GAP
+                      </text>
+                    </>
+                  )}
+                  {seatCushion && (
+                    <>
+                      <line
+                        x1={sectionRightX - lastZone.zone.depthMm + 125.5}
+                        y1={cushionTopY - 14}
+                        x2={sectionRightX - lastZone.zone.depthMm + 125.5}
+                        y2={cushionTopY}
+                        stroke="#1d4ed8"
+                        strokeWidth={1.8}
+                      />
+                      <rect
+                        x={sectionRightX - lastZone.zone.depthMm + 18}
+                        y={cushionTopY - 40}
+                        width={215}
+                        height={26}
+                        rx={5}
+                        fill="#eff6ff"
+                        stroke="#93c5fd"
+                        strokeWidth={1.5}
+                      />
+                      <text
+                        x={sectionRightX - lastZone.zone.depthMm + 125.5}
+                        y={cushionTopY - 22.5}
+                        textAnchor="middle"
+                        fontSize={13}
+                        fontWeight={800}
+                        fill="#1d4ed8"
+                      >
+                        {fmt(seatCushion.heightMm)} CUSHION ({unit.totalHeightMm - (midZone.y + seatCushion.yMm)} FFL)
+                      </text>
+                    </>
+                  )}
+                  <DimLineH
+                    x1={sectionRightX - lastZone.zone.depthMm}
+                    x2={sectionRightX}
+                    y={ELEV_Y + unit.totalHeightMm + 52}
+                    label={`${lastZone.zone.depthMm} mm BENCH D`}
+                    color="#334155"
+                    fontSize={18}
+                    extTop={ELEV_Y + unit.totalHeightMm}
+                  />
+                </g>
+              )
+            })()}
             <DimLineH
               x1={sectionRightX - maxDepth}
               x2={sectionRightX}

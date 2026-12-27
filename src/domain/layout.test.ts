@@ -61,14 +61,16 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(issue?.message).toContain('200 mm')
   })
 
-  it('reconciles Dining Bench & Overhead Unit to 1800x2800 mm with 600x400 beam and zero warnings', () => {
+  it('reconciles Dining Bench & Overhead Unit to 2000x2800 mm with 600x400 beam and zero warnings', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
     expect(layout.issues).toEqual([])
     expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(9)
     expect(unit.structuralBeam?.depthMm).toBe(600)
     expect(unit.structuralBeam?.heightMm).toBe(400)
-    expect(layout.bayMap.get('dn-top-c')?.w).toBe(594)
-    expect(layout.bayMap.get('dn-bn-c')?.w).toBe(594)
+    expect(layout.bayMap.get('dn-top-l')?.x).toBe(615) // right of 600 mm beam + 15 mm partition
+    expect(layout.bayMap.get('dn-top-r')?.w).toBe(446)
+    expect(layout.zoneMap.get('dn-fluted')?.y).toBe(1050) // top unit: 1750–2800 mm FFL
+    expect(layout.bayMap.get('dn-bn-c')?.w).toBe(654)
   })
 })
