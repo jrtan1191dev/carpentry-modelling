@@ -290,18 +290,21 @@ export function DiagramSvg({
                 color="#334155"
                 fontSize={20}
               />
-              {idx < firstOverhead.bays.length - 1 && (
-                <text
-                  x={ELEV_X + cb.x + cb.w + unit.panels.partition / 2}
-                  y={198}
-                  textAnchor="middle"
-                  fontSize={17}
-                  fontWeight={700}
-                  fill="#92400e"
-                >
-                  {unit.panels.partition}
-                </text>
-              )}
+              {idx < firstOverhead.bays.length - 1 && (() => {
+                const dividerT = firstOverhead.zone.bayDividerMm ?? unit.panels.partition
+                return (
+                  <text
+                    x={ELEV_X + cb.x + cb.w + dividerT / 2}
+                    y={198}
+                    textAnchor="middle"
+                    fontSize={17}
+                    fontWeight={700}
+                    fill="#92400e"
+                  >
+                    {dividerT}
+                  </text>
+                )
+              })()}
             </g>
           ))}
         </g>
@@ -337,18 +340,21 @@ export function DiagramSvg({
                 color="#92400e"
                 fontSize={20}
               />
-              {idx < lastConsole.bays.length - 1 && (
-                <text
-                  x={ELEV_X + cb.x + cb.w + unit.panels.partition / 2}
-                  y={ELEV_Y + unit.totalHeightMm + 52}
-                  textAnchor="middle"
-                  fontSize={17}
-                  fontWeight={700}
-                  fill="#78350f"
-                >
-                  {unit.panels.partition}
-                </text>
-              )}
+              {idx < lastConsole.bays.length - 1 && (() => {
+                const dividerT = lastConsole.zone.bayDividerMm ?? unit.panels.partition
+                return (
+                  <text
+                    x={ELEV_X + cb.x + cb.w + dividerT / 2}
+                    y={ELEV_Y + unit.totalHeightMm + 52}
+                    textAnchor="middle"
+                    fontSize={17}
+                    fontWeight={700}
+                    fill="#78350f"
+                  >
+                    {dividerT}
+                  </text>
+                )
+              })()}
             </g>
           ))}
           <DimLineH
@@ -598,7 +604,7 @@ export function DiagramSvg({
 
                     const fill = isDark
                       ? '#1e293b'
-                      : comp.id === 'dn-fluted-cavity'
+                      : /fluted/i.test(comp.label)
                         ? 'url(#fluted-oak)'
                         : isNiche
                           ? '#fef3c7'
@@ -628,48 +634,121 @@ export function DiagramSvg({
                           strokeWidth={sel ? 6 : 2}
                         />
 
+                        {/* Optional internal adjustable shelves (separated by unit.panels.partition) */}
+                        {showCarpentryDetail && comp.shelfHeightsMm && comp.shelfHeightsMm.length > 1 && (() => {
+                          const shelfT = unit.panels.partition
+                          const shelfLabelOnLeft = comp.blindCorner?.side === 'right'
+                          const shelfLabelX = shelfLabelOnLeft ? cx + 10 : cx + cc.w - 76
+                          let tierY = cy
+                          return (
+                            <g>
+                              {comp.shelfHeightsMm.map((tierH, ti) => {
+                                const curY = tierY
+                                tierY += tierH + shelfT
+                                return (
+                                  <g key={`shelf-${comp.id}-${ti}`}>
+                                    {showDimensions && (
+                                      <g>
+                                        <rect
+                                          x={shelfLabelX}
+                                          y={curY + tierH / 2 - 11}
+                                          width={66}
+                                          height={22}
+                                          rx={4}
+                                          fill="#ffffff"
+                                          fillOpacity={0.92}
+                                          stroke="#cbd5e1"
+                                          strokeWidth={1}
+                                        />
+                                        <text
+                                          x={shelfLabelX + 33}
+                                          y={curY + tierH / 2 + 5}
+                                          textAnchor="middle"
+                                          fontSize={13}
+                                          fontWeight={700}
+                                          fill="#334155"
+                                        >
+                                          {fmt(tierH)} mm
+                                        </text>
+                                      </g>
+                                    )}
+                                    {ti < comp.shelfHeightsMm!.length - 1 && (
+                                      <rect
+                                        x={cx + 2}
+                                        y={curY + tierH}
+                                        width={cc.w - 4}
+                                        height={shelfT}
+                                        fill="#cbd5e1"
+                                        fillOpacity={0.5}
+                                        stroke="#64748b"
+                                        strokeWidth={1.5}
+                                        strokeDasharray="8 6"
+                                      />
+                                    )}
+                                  </g>
+                                )
+                              })}
+                            </g>
+                          )
+                        })()}
+
                         {/* Door graphics */}
-                        {comp.type === 'double-hinged' && showCarpentryDetail && (
-                          <g opacity={0.55}>
-                            <line x1={midX} y1={cy} x2={midX} y2={cy + ch} stroke="#64748b" strokeWidth={2} />
-                            <line x1={midX - 18} y1={midY - 22} x2={midX - 18} y2={midY + 22} stroke="#94a3b8" strokeWidth={3} />
-                            <line x1={midX + 18} y1={midY - 22} x2={midX + 18} y2={midY + 22} stroke="#94a3b8" strokeWidth={3} />
-                          </g>
-                        )}
-                        {comp.type === 'single-hinged' && showCarpentryDetail && (() => {
+                        {(comp.type === 'double-hinged' || comp.type === 'single-hinged') && showCarpentryDetail && (() => {
                           const bc = comp.blindCorner
                           const doorX = bc?.side === 'left' ? cx + bc.widthMm : cx
                           const doorW = bc ? Math.max(0, cc.w - bc.widthMm) : cc.w
+                          const doorMidX = doorX + doorW / 2
                           const bcX = bc?.side === 'left' ? cx : cx + doorW
+                          const dimY = cy + cc.h - 46
                           return (
                             <g>
                               {bc && (
                                 <g>
                                   <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="#a7f3d0" fillOpacity={0.28} stroke="#047857" strokeWidth={2} strokeDasharray="8 6" />
                                   <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="url(#cavity-hatch)" opacity={0.3} />
-                                  <text x={bcX + bc.widthMm / 2} y={cy + 120} textAnchor="middle" fontSize={13} fontWeight={800} fill="#065f46">
+                                  <text x={bcX + bc.widthMm / 2} y={cy + 114} textAnchor="middle" fontSize={13} fontWeight={800} fill="#065f46">
                                     BLIND CORNER
                                   </text>
-                                  <text x={bcX + bc.widthMm / 2} y={cy + 140} textAnchor="middle" fontSize={12} fontWeight={700} fill="#047857">
-                                    {bc.widthMm} mm · NO DOOR
+                                  <text x={bcX + bc.widthMm / 2} y={cy + 134} textAnchor="middle" fontSize={12.5} fontWeight={700} fill="#047857">
+                                    {fmt(bc.widthMm)} × {fmt(ch)} mm
                                   </text>
-                                  <text x={bcX + bc.widthMm / 2} y={cy + 158} textAnchor="middle" fontSize={11} fontWeight={600} fill="#047857">
+                                  <text x={bcX + bc.widthMm / 2} y={cy + 152} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#047857">
+                                    NO DOOR
+                                  </text>
+                                  <text x={bcX + bc.widthMm / 2} y={cy + 168} textAnchor="middle" fontSize={11} fontWeight={600} fill="#047857">
                                     (open inside)
                                   </text>
+                                  {showDimensions && cc.h >= 200 && (
+                                    <DimLineH x1={bcX} x2={bcX + bc.widthMm} y={dimY} label={`${fmt(bc.widthMm)}`} color="#047857" fontSize={15} />
+                                  )}
                                 </g>
                               )}
-                              <polyline
-                                points={
-                                  comp.hingeSide === 'left'
-                                    ? `${doorX},${cy} ${doorX + doorW},${midY} ${doorX},${cy + cc.h}`
-                                    : `${doorX + doorW},${cy} ${doorX},${midY} ${doorX + doorW},${cy + cc.h}`
-                                }
-                                fill="none"
-                                stroke="#64748b"
-                                strokeWidth={2}
-                                strokeDasharray="10 8"
-                                opacity={0.7}
-                              />
+                              {comp.type === 'double-hinged' ? (
+                                <line x1={doorMidX} y1={cy} x2={doorMidX} y2={cy + ch} stroke="#64748b" strokeWidth={2} opacity={0.55} />
+                              ) : (
+                                <polyline
+                                  points={
+                                    comp.hingeSide === 'left'
+                                      ? `${doorX},${cy} ${doorX + doorW},${midY} ${doorX},${cy + cc.h}`
+                                      : `${doorX + doorW},${cy} ${doorX},${midY} ${doorX + doorW},${cy + cc.h}`
+                                  }
+                                  fill="none"
+                                  stroke="#64748b"
+                                  strokeWidth={2}
+                                  strokeDasharray="10 8"
+                                  opacity={0.7}
+                                />
+                              )}
+                              {showDimensions && cc.h >= 200 && (
+                                comp.type === 'double-hinged' ? (
+                                  <>
+                                    <DimLineH x1={doorX} x2={doorMidX} y={dimY} label={`${fmt(doorW / 2)}`} color="#475569" fontSize={15} />
+                                    <DimLineH x1={doorMidX} x2={doorX + doorW} y={dimY} label={`${fmt(doorW / 2)}`} color="#475569" fontSize={15} />
+                                  </>
+                                ) : (
+                                  <DimLineH x1={doorX} x2={doorX + doorW} y={dimY} label={`${fmt(doorW)} × ${fmt(ch)}`} color="#475569" fontSize={15} />
+                                )
+                              )}
                             </g>
                           )
                         })()}
@@ -682,9 +761,6 @@ export function DiagramSvg({
                             strokeDasharray="10 8"
                             opacity={0.6}
                           />
-                        )}
-                        {comp.type === 'drawer' && showCarpentryDetail && (
-                          <rect x={midX - 70} y={cy + 36} width={140} height={10} rx={5} fill="#94a3b8" />
                         )}
                         {isNiche && comp.led && (
                           <rect x={cx + 8} y={cy + 4} width={cc.w - 16} height={10} rx={3} fill="#f59e0b" />
@@ -722,64 +798,113 @@ export function DiagramSvg({
                         )}
 
                         {/* Number badge + internal dimension labels */}
-                        {!isFiller && !isCavity && showCarpentryDetail && (
-                          <g>
-                            {cc.number > 0 && (
-                              <>
-                                <circle
-                                  cx={midX}
-                                  cy={cy + (cc.h > 260 ? 58 : 42)}
-                                  r={20}
-                                  fill={isDark ? '#f8fafc' : '#1e293b'}
+                        {!isFiller && !isCavity && showCarpentryDetail && (() => {
+                          const bc = comp.blindCorner
+                          const doorW = bc ? Math.max(0, cc.w - bc.widthMm) : cc.w
+                          const textMidX = bc
+                            ? (bc.side === 'left' ? cx + bc.widthMm : cx) + doorW / 2
+                            : midX
+                          const isCompact = doorW < 450
+                          const isMedium = doorW < 700
+                          const hasLedTop = isNiche && comp.led
+                          const badgeY = cy + (cc.h > 260 ? 58 : hasLedTop ? 68 : 42)
+                          const labelFont = isCompact ? 14 : isMedium ? 16 : 19
+                          const dimsFont = isCompact ? 15 : 18
+                          const plateW = Math.min(doorW - 24, isCompact ? 290 : isMedium ? 370 : 480)
+                          const plateH = (cc.h >= 280 ? 30 : 0) + 28 + (comp.subtitle ? 22 : 0) + (cc.leafCount === 2 ? 22 : 0) + 12
+                          const plateY = midY - plateH / 2 + (hasLedTop ? 18 : 6)
+                          let lineY = plateY + 26
+                          return (
+                            <g>
+                              {cc.number > 0 && (
+                                <>
+                                  <circle
+                                    cx={textMidX}
+                                    cy={badgeY}
+                                    r={20}
+                                    fill={isDark ? '#f8fafc' : '#1e293b'}
+                                  />
+                                  <text
+                                    x={textMidX}
+                                    y={badgeY + 7}
+                                    textAnchor="middle"
+                                    fontSize={20}
+                                    fontWeight={800}
+                                    fill={isDark ? '#0f172a' : '#ffffff'}
+                                  >
+                                    {cc.number}
+                                  </text>
+                                </>
+                              )}
+                              {!isDark && plateW > 120 && (
+                                <rect
+                                  x={textMidX - plateW / 2}
+                                  y={plateY}
+                                  width={plateW}
+                                  height={plateH}
+                                  rx={6}
+                                  fill={isNiche ? '#fef3c7' : '#ffffff'}
+                                  fillOpacity={0.86}
                                 />
+                              )}
+                              {cc.h >= 280 && (
                                 <text
-                                  x={midX}
-                                  y={cy + (cc.h > 260 ? 65 : 49)}
+                                  x={textMidX}
+                                  y={lineY}
                                   textAnchor="middle"
-                                  fontSize={20}
+                                  fontSize={labelFont}
                                   fontWeight={800}
-                                  fill={isDark ? '#0f172a' : '#ffffff'}
+                                  fill={isDark ? '#f8fafc' : isNiche ? '#78350f' : '#1e293b'}
                                 >
-                                  {cc.number}
+                                  {comp.label}
                                 </text>
-                              </>
-                            )}
-                            {cc.h >= 280 && (
-                              <text
-                                x={midX}
-                                y={midY + 8}
-                                textAnchor="middle"
-                                fontSize={20}
-                                fontWeight={800}
-                                fill={isDark ? '#f8fafc' : isNiche ? '#78350f' : '#1e293b'}
-                              >
-                                {comp.label}
-                              </text>
-                            )}
-                            <text
-                              x={midX}
-                              y={midY + (cc.h >= 280 ? 40 : 12)}
-                              textAnchor="middle"
-                              fontSize={19}
-                              fontWeight={700}
-                              fill={isDark ? '#fde68a' : isNiche ? '#78350f' : '#334155'}
-                            >
-                              {fmt(cc.w)} × {fmt(ch)} mm{comp.subtitle ? ` · ${comp.subtitle}` : ''}
-                            </text>
-                            {cc.leafWidthMm !== null && cc.leafCount === 2 && (
-                              <text
-                                x={midX}
-                                y={midY + (cc.h >= 280 ? 68 : 38)}
-                                textAnchor="middle"
-                                fontSize={17}
-                                fontWeight={600}
-                                fill={isDark ? '#cbd5e1' : '#64748b'}
-                              >
-                                2× ~{fmt(cc.leafWidthMm)} mm/leaf
-                              </text>
-                            )}
-                          </g>
-                        )}
+                              )}
+                              {(() => {
+                                if (cc.h >= 280) lineY += 28
+                                const dimsY = lineY
+                                lineY += 22
+                                return (
+                                  <>
+                                    <text
+                                      x={textMidX}
+                                      y={dimsY}
+                                      textAnchor="middle"
+                                      fontSize={dimsFont}
+                                      fontWeight={700}
+                                      fill={isDark ? '#fde68a' : isNiche ? '#78350f' : '#334155'}
+                                    >
+                                      {fmt(cc.w)} × {fmt(ch)} mm
+                                    </text>
+                                    {comp.subtitle && (
+                                      <text
+                                        x={textMidX}
+                                        y={lineY}
+                                        textAnchor="middle"
+                                        fontSize={12.5}
+                                        fontWeight={600}
+                                        fill={isDark ? '#cbd5e1' : isNiche ? '#92400e' : '#475569'}
+                                      >
+                                        {comp.subtitle}
+                                      </text>
+                                    )}
+                                    {cc.leafWidthMm !== null && cc.leafCount === 2 && (
+                                      <text
+                                        x={textMidX}
+                                        y={comp.subtitle ? lineY + 22 : lineY}
+                                        textAnchor="middle"
+                                        fontSize={13.5}
+                                        fontWeight={700}
+                                        fill={isDark ? '#cbd5e1' : '#64748b'}
+                                      >
+                                        2× ~{fmt(cc.leafWidthMm)} mm/leaf
+                                      </text>
+                                    )}
+                                  </>
+                                )
+                              })()}
+                            </g>
+                          )
+                        })()}
                       </g>
                     )
                   })}
@@ -818,7 +943,7 @@ export function DiagramSvg({
                     stroke={sel ? '#2563eb' : '#b45309'}
                     strokeWidth={sel ? 4 : 1.5}
                   />
-                  <text x={lx + light.widthMm / 2} y={ly + 32} textAnchor="middle" fontSize={17} fontWeight={800} fill="#92400e">
+                  <text x={lx + light.widthMm / 2} y={ly + 24} textAnchor="middle" fontSize={14} fontWeight={800} fill="#92400e">
                     {light.label}
                   </text>
                 </g>
@@ -1364,6 +1489,7 @@ export function DiagramSvg({
           const zy = ELEV_Y + cz.y
           const prevDepth = idx > 0 ? layout.zones[idx - 1].zone.depthMm : z.depthMm
           const stepOut = z.depthMm - prevDepth
+          const isFluted = /fluted/i.test(z.name)
           return (
             <g key={`sec-${z.id}`}>
               <rect
@@ -1371,11 +1497,35 @@ export function DiagramSvg({
                 y={zy}
                 width={z.depthMm}
                 height={cz.h}
-                fill={z.id === 'dn-fluted' ? '#d6b892' : z.wireCavityMm ? '#f8fafc' : '#e2e8f0'}
-                fillOpacity={z.id === 'dn-fluted' ? 0.9 : 0.7}
+                fill={isFluted ? '#d6b892' : z.wireCavityMm ? '#f8fafc' : '#e2e8f0'}
+                fillOpacity={isFluted ? 0.9 : 0.7}
                 stroke="#334155"
                 strokeWidth={3}
               />
+              {showDimensions && isFluted && (
+                <g>
+                  <rect
+                    x={sectionRightX - z.depthMm - 235}
+                    y={zy + cz.h / 2 - 15}
+                    width={218}
+                    height={30}
+                    rx={5}
+                    fill="#fffbeb"
+                    stroke="#fcd34d"
+                    strokeWidth={1.5}
+                  />
+                  <text
+                    x={sectionRightX - z.depthMm - 126}
+                    y={zy + cz.h / 2 + 5}
+                    textAnchor="middle"
+                    fontSize={14}
+                    fontWeight={800}
+                    fill="#92400e"
+                  >
+                    FLUTED · {z.depthMm} D × {fmt(cz.h)} H
+                  </text>
+                </g>
+              )}
               {z.wireCavityMm && z.wireCavityMm > 0 && (
                 <rect
                   x={sectionRightX - z.wireCavityMm}
@@ -1440,7 +1590,8 @@ export function DiagramSvg({
           unit.lighting
             .filter((l) => l.kind === 'led-strip')
             .map((light) => {
-              const lx = sectionRightX - (light.backOffsetMm ?? LED_BACK_OFFSET_MM)
+              const offset = light.backOffsetMm ?? LED_BACK_OFFSET_MM
+              const lx = sectionRightX - offset
               const ly = ELEV_Y + light.yMm
               const sel = isSelected(selection, 'lighting', light.id)
               return (
@@ -1467,6 +1618,17 @@ export function DiagramSvg({
                     stroke={sel ? '#2563eb' : '#b45309'}
                     strokeWidth={sel ? 4 : 1.5}
                   />
+                  {showDimensions && (
+                    <DimLineH
+                      x1={lx}
+                      x2={sectionRightX}
+                      y={ly + 32}
+                      label={`${fmt(offset)} mm`}
+                      color="#b45309"
+                      fontSize={13}
+                      extTop={ly + 6}
+                    />
+                  )}
                 </g>
               )
             })}
@@ -1625,26 +1787,6 @@ export function DiagramSvg({
                     color="#1d4ed8"
                     fontSize={17}
                   />
-                  <rect
-                    x={sectionRightX - flutedZone.zone.depthMm - 235}
-                    y={ELEV_Y + flutedZone.y + flutedZone.h / 2 - 15}
-                    width={218}
-                    height={30}
-                    rx={5}
-                    fill="#fffbeb"
-                    stroke="#fcd34d"
-                    strokeWidth={1.5}
-                  />
-                  <text
-                    x={sectionRightX - flutedZone.zone.depthMm - 126}
-                    y={ELEV_Y + flutedZone.y + flutedZone.h / 2 + 5}
-                    textAnchor="middle"
-                    fontSize={14}
-                    fontWeight={800}
-                    fill="#92400e"
-                  >
-                    FLUTED · {flutedZone.zone.depthMm} D × {fmt(flutedZone.h)} H
-                  </text>
                   {backrest && (
                     <>
                       <DimLineV

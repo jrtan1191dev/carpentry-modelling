@@ -216,6 +216,25 @@ export function PlanViewSvg({ unit, tradeView, showDimensions, selection, onSele
         )
       })()}
 
+      {/* Clear Standing Space Between Return Overheads */}
+      {showDimensions && leftWall && rightWall && (() => {
+        const x1 = ox + leftWall.depthMm
+        const x2 = ox + unit.totalWidthMm - rightWall.depthMm
+        const clearW = x2 - x1
+        const cy = oy + Math.max(deskDepth + 220, Math.min(leftWall.widthMm, rightWall.widthMm) - 180)
+        return (
+          <g>
+            <line x1={x1} y1={cy} x2={x2} y2={cy} stroke="#047857" strokeWidth={2.5} strokeDasharray="8 5" />
+            <circle cx={x1} cy={cy} r={5} fill="#047857" />
+            <circle cx={x2} cy={cy} r={5} fill="#047857" />
+            <rect x={(x1 + x2) / 2 - 195} y={cy - 28} width={390} height={24} rx={5} fill="#ecfdf5" stroke="#6ee7b7" strokeWidth={1.5} />
+            <text x={(x1 + x2) / 2} y={cy - 11} textAnchor="middle" fontSize={14} fontWeight={800} fill="#065f46">
+              {fmt(clearW)} mm CLEAR (OH) · {fmt(unit.totalWidthMm)} mm FLOOR
+            </text>
+          </g>
+        )
+      })()}
+
       {/* Horizontal Desk Grommets */}
       {showElec &&
         deskGrommets.map((g) => {

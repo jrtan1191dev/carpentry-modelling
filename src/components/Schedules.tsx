@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-table'
 import { useMemo } from 'react'
 import { computeLayout, returnWallToUnit } from '../domain/layout'
-import type { ComputedLayout, TradeView, Unit } from '../domain/types'
+import { DOOR_HANDLE_STYLE, type ComputedLayout, type TradeView, type Unit } from '../domain/types'
 
 interface SchedulesProps {
   unit: Unit
@@ -123,7 +123,7 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
           label: cc.compartment.label,
           zone: cc.zoneName,
           dims: `${fmt(cc.w)} × ${fmt(cc.h)} × ${fmt(cc.depthMm)}`,
-          door: cc.compartment.type,
+          door: cc.compartment.type === 'open-niche' ? cc.compartment.type : `${cc.compartment.type} · ${DOOR_HANDLE_STYLE}`,
           leaves: cc.leafWidthMm !== null ? `${cc.leafCount}× ~${fmt(cc.leafWidthMm)} mm` : '—',
           notes:
             [
@@ -178,7 +178,7 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
         kind: l.kind === 'track-light' ? 'Track Light' : 'LED Strip',
         label: l.label,
         spec: l.kind === 'track-light' ? `${l.railMm ?? 6} mm rail · ${l.dropMm ?? 50} mm drop` : `${l.widthMm} mm run`,
-        location: l.kind === 'track-light' ? `Gap ${l.frontGapMm ?? 200} mm` : `FFL ${fmt(unit.totalHeightMm - l.yMm)}`,
+        location: l.kind === 'track-light' ? `Gap ${l.frontGapMm ?? 200} mm` : `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} mm from wall` : ''}`,
         notes: l.notes ?? '—',
       })
     }
@@ -202,7 +202,7 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
           kind: 'LED Strip',
           label: l.label,
           spec: `${l.widthMm} mm run`,
-          location: `FFL ${fmt(unit.totalHeightMm - l.yMm)}`,
+          location: `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} mm from wall` : ''}`,
           notes: l.notes ?? '—',
         })
       }
