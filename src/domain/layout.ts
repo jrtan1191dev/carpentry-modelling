@@ -6,9 +6,30 @@ import type {
   ComputedZone,
   Sizing,
   TradeView,
+  ReturnWall,
   Unit,
   ValidationIssue,
 } from './types'
+
+/** Adapts a ReturnWall into a Unit-shaped slice so DiagramSvg renders it unchanged. */
+export function returnWallToUnit(parent: Unit, wall: ReturnWall): Unit {
+  return {
+    id: `${parent.id}-${wall.id}`,
+    name: `${parent.name} — ${wall.name}`,
+    subtitle: `${wall.side === 'left' ? 'Left' : 'Right'} Return Wall Elevation & Section`,
+    roomContext: parent.roomContext,
+    totalWidthMm: wall.widthMm,
+    totalHeightMm: parent.totalHeightMm,
+    panels: parent.panels,
+    zones: wall.zones,
+    fixtures: wall.fixtures,
+    grommets: [],
+    wireTrunks: [],
+    lighting: wall.lighting,
+    wallPoints: wall.wallPoints,
+    updatedAt: parent.updatedAt,
+  }
+}
 
 const CALLOUT_CARD_HEIGHT = 60
 const CALLOUT_MIN_GAP = 10

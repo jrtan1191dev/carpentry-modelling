@@ -44,6 +44,8 @@ export interface Compartment {
   subtitle?: string
   notes?: string
   showDimensions?: boolean
+  /** Optional rounded outer corner radius in mm (rendered in Plan View). */
+  curveRadiusMm?: number
 }
 
 export interface Bay {
@@ -70,6 +72,8 @@ export interface Zone {
   calloutTitle?: string
   calloutDetail?: string
   calloutTone?: 'blue' | 'slate' | 'amber' | 'sky'
+  /** Optional rounded outer corner radius in mm (rendered in Plan View). */
+  curveRadiusMm?: number
 }
 
 export interface Fixture {
@@ -101,6 +105,10 @@ export interface Grommet {
   xMm: number
   /** Y position in mm from the unit's top edge (ceiling). */
   yMm: number
+  /** Surface orientation: vertical wall/panel (default) or horizontal desk tabletop. */
+  surface?: 'wall' | 'desk'
+  /** For horizontal desk grommets: center distance in mm from the back wall. */
+  depthFromBackMm?: number
   zoneId?: string
   notes?: string
   showCallout?: boolean
@@ -155,6 +163,20 @@ export interface WallPoint {
   notes?: string
 }
 
+export interface ReturnWall {
+  id: string
+  side: 'left' | 'right'
+  name: string
+  /** Forward length of the return wall along the side wall in mm. */
+  widthMm: number
+  depthMm: number
+  curveRadiusMm?: number
+  zones: Zone[]
+  fixtures: Fixture[]
+  lighting: LightingElement[]
+  wallPoints: WallPoint[]
+}
+
 export interface Unit {
   id: string
   name: string
@@ -177,6 +199,8 @@ export interface Unit {
     side?: 'top' | 'top-left' | 'top-right'
     notes?: string
   }
+  /** Optional perpendicular return walls for L- or U-shaped alcoves. */
+  returnWalls?: ReturnWall[]
   updatedAt: string
 }
 

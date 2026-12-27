@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { computeCallouts, computeLayout } from './layout'
-import { createDiningUnit, createTvWallUnit } from './seed'
+import { createDiningUnit, createStudyAlcoveUnit, createTvWallUnit } from './seed'
+import { returnWallToUnit } from './layout'
 
 describe('TV Wall Unit layout reconciliation', () => {
   it('reconciles exact dimensions from carpentry-tv.svg with zero warnings', () => {
@@ -72,5 +73,17 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(layout.bayMap.get('dn-top-r')?.w).toBe(446)
     expect(layout.zoneMap.get('dn-fluted')?.y).toBe(1050) // top unit: 1750–2800 mm FFL
     expect(layout.bayMap.get('dn-bn-c')?.w).toBe(654)
+  })
+
+  it('reconciles Study Alcove Unit across Back, Left, and Right return walls with zero warnings', () => {
+    const unit = createStudyAlcoveUnit()
+    const backLayout = computeLayout(unit)
+    expect(backLayout.issues).toEqual([])
+    expect(unit.grommets.filter((g) => g.surface === 'desk')).toHaveLength(2)
+    expect(unit.returnWalls).toHaveLength(2)
+    for (const rw of unit.returnWalls!) {
+      const rwLayout = computeLayout(returnWallToUnit(unit, rw))
+      expect(rwLayout.issues).toEqual([])
+    }
   })
 })

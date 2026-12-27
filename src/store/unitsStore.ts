@@ -1,5 +1,5 @@
 import { Store } from '@tanstack/react-store'
-import { createBlankUnit, createDiningUnit, createTvWallUnit } from '../domain/seed'
+import { createBlankUnit, createDiningUnit, createStudyAlcoveUnit, createTvWallUnit } from '../domain/seed'
 import type { SelectionTarget, TradeView, Unit } from '../domain/types'
 
 const STORAGE_KEY = 'carpentry-modelling.units.v12'
@@ -21,16 +21,16 @@ function loadInitialUnits(): Unit[] {
     if (raw) {
       const parsed = JSON.parse(raw) as Unit[]
       if (Array.isArray(parsed) && parsed.length > 0) {
-        if (!parsed.some((u) => u.id === 'dining-bench-unit')) {
-          return [...parsed, createDiningUnit()]
-        }
-        return parsed
+        const next = [...parsed]
+        if (!next.some((u) => u.id === 'dining-bench-unit')) next.push(createDiningUnit())
+        if (!next.some((u) => u.id === 'study-alcove-unit')) next.push(createStudyAlcoveUnit())
+        return next
       }
     }
   } catch {
     // Corrupt storage falls back to seeded starter units
   }
-  return [createTvWallUnit(), createDiningUnit()]
+  return [createTvWallUnit(), createDiningUnit(), createStudyAlcoveUnit()]
 }
 
 function persist(units: Unit[]) {
@@ -136,6 +136,6 @@ export function toggleCallouts() {
 }
 
 export function resetToSeed() {
-  commitUnits([createTvWallUnit(), createDiningUnit()])
+  commitUnits([createTvWallUnit(), createDiningUnit(), createStudyAlcoveUnit()])
   setSelection(null)
 }
