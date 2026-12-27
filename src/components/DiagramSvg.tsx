@@ -1056,12 +1056,22 @@ export function DiagramSvg({
                   onSelect?.({ kind: 'wallPoint', id: wp.id })
                 }}
               >
-                <rect x={wx - 22} y={wy - 22} width={44} height={44} rx={6} fill="#ffffff" stroke={sel ? '#2563eb' : badgeColor} strokeWidth={sel ? 5 : 3.5} />
+                <rect
+                  x={wx - 22}
+                  y={wy - 22}
+                  width={44}
+                  height={44}
+                  rx={6}
+                  fill="#ffffff"
+                  stroke={sel ? '#2563eb' : badgeColor}
+                  strokeWidth={sel ? 5 : 3.5}
+                  strokeDasharray={wp.status === 'new' ? '6 4' : undefined}
+                />
                 <text x={wx} y={wy + 6} textAnchor="middle" fontSize={14} fontWeight={800} fill={badgeColor}>
                   {wp.kind === 'socket' ? `${wp.gangs}G` : wp.kind === 'switch' ? 'SW' : 'LAN'}
                 </text>
                 <text x={wx} y={wy + 40} textAnchor="middle" fontSize={13} fontWeight={700} fill={badgeColor}>
-                  {wp.code} · {wp.heightFromFloorMm} FFL
+                  {wp.code} · {wp.heightFromFloorMm} FFL{wp.status === 'new' ? ' (NEW)' : ''}
                 </text>
               </g>
             )

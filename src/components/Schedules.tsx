@@ -167,7 +167,7 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
     for (const wp of unit.wallPoints) {
       rows.push({
         code: wp.code,
-        kind: `Wall (${wp.kind})`,
+        kind: `Wall (${wp.kind}${wp.status ? ` · ${wp.status}` : ''})`,
         label: wp.label,
         spec: `${wp.gangs}-gang`,
         location: `X ${fmt(wp.xMm)} · FFL ${fmt(wp.heightFromFloorMm)}`,

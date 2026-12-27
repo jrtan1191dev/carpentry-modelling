@@ -144,6 +144,7 @@ export interface WallPoint {
   code: string
   label: string
   kind: 'socket' | 'switch' | 'lan'
+  status?: 'existing' | 'new'
   gangs: number
   /** X position in mm from unit's left edge. */
   xMm: number
