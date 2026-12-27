@@ -104,12 +104,12 @@ export function PlanViewSvg({ unit, tradeView, showDimensions, selection, onSele
       )}
       {showCarp && leftWall && (
         <g>
-          <rect x={ox} y={oy} width={leftWall.depthMm} height={backOhDepth} fill="#bfdbfe" fillOpacity={0.4} stroke="#1d4ed8" strokeWidth={1.5} strokeDasharray="6 4" />
-          <text x={ox + leftWall.depthMm / 2} y={oy + backOhDepth / 2 - 4} textAnchor="middle" fontSize={13} fontWeight={800} fill="#1e3a8a">
-            CORNER VOID
+          <rect x={ox} y={oy} width={leftWall.depthMm} height={backOhDepth} fill="#a7f3d0" fillOpacity={0.45} stroke="#047857" strokeWidth={2} strokeDasharray="6 4" />
+          <text x={ox + leftWall.depthMm / 2} y={oy + backOhDepth / 2 - 4} textAnchor="middle" fontSize={13} fontWeight={800} fill="#065f46">
+            LEFT CORNER
           </text>
-          <text x={ox + leftWall.depthMm / 2} y={oy + backOhDepth / 2 + 14} textAnchor="middle" fontSize={11} fontWeight={600} fill="#334155">
-            (used by Left)
+          <text x={ox + leftWall.depthMm / 2} y={oy + backOhDepth / 2 + 14} textAnchor="middle" fontSize={11} fontWeight={600} fill="#047857">
+            #6 · 350×350 used
           </text>
         </g>
       )}
@@ -120,17 +120,17 @@ export function PlanViewSvg({ unit, tradeView, showDimensions, selection, onSele
             y={oy}
             width={rightWall.depthMm}
             height={backOhDepth}
-            fill="#bfdbfe"
-            fillOpacity={0.4}
-            stroke="#1d4ed8"
-            strokeWidth={1.5}
+            fill="#a7f3d0"
+            fillOpacity={0.45}
+            stroke="#047857"
+            strokeWidth={2}
             strokeDasharray="6 4"
           />
-          <text x={ox + unit.totalWidthMm - rightWall.depthMm / 2} y={oy + backOhDepth / 2 - 4} textAnchor="middle" fontSize={13} fontWeight={800} fill="#1e3a8a">
-            CORNER VOID
+          <text x={ox + unit.totalWidthMm - rightWall.depthMm / 2} y={oy + backOhDepth / 2 - 4} textAnchor="middle" fontSize={13} fontWeight={800} fill="#065f46">
+            RIGHT CORNER
           </text>
-          <text x={ox + unit.totalWidthMm - rightWall.depthMm / 2} y={oy + backOhDepth / 2 + 14} textAnchor="middle" fontSize={11} fontWeight={600} fill="#334155">
-            (used by Right)
+          <text x={ox + unit.totalWidthMm - rightWall.depthMm / 2} y={oy + backOhDepth / 2 + 14} textAnchor="middle" fontSize={11} fontWeight={600} fill="#047857">
+            #8 · 350×350 used
           </text>
         </g>
       )}
