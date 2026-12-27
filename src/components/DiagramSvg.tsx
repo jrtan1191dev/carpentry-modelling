@@ -703,43 +703,48 @@ export function DiagramSvg({
                           )
                         })()}
 
+                        {/* Blind corner / rounded return overlay (any compartment type) */}
+                        {comp.blindCorner && showCarpentryDetail && (() => {
+                          const bc = comp.blindCorner
+                          const doorW = Math.max(0, cc.w - bc.widthMm)
+                          const bcX = bc.side === 'left' ? cx : cx + doorW
+                          const dimY = cy + cc.h - 46
+                          const isVoidCorner = !comp.curveRadiusMm || bc.widthMm > comp.curveRadiusMm
+                          const bcFill = isVoidCorner ? '#ddd6fe' : '#a7f3d0'
+                          const bcStroke = isVoidCorner ? '#6d28d9' : '#047857'
+                          const bcTitle = isVoidCorner ? '#5b21b6' : '#065f46'
+                          return (
+                            <g>
+                              <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill={bcFill} fillOpacity={0.35} stroke={bcStroke} strokeWidth={2} strokeDasharray="8 6" />
+                              <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="url(#cavity-hatch)" opacity={0.3} />
+                              <text x={bcX + bc.widthMm / 2} y={cy + 114} textAnchor="middle" fontSize={13} fontWeight={800} fill={bcTitle}>
+                                BLIND CORNER
+                              </text>
+                              <text x={bcX + bc.widthMm / 2} y={cy + 134} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={bcStroke}>
+                                {fmt(bc.widthMm)} × {fmt(ch)} mm
+                              </text>
+                              <text x={bcX + bc.widthMm / 2} y={cy + 152} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={bcStroke}>
+                                NO DOOR
+                              </text>
+                              <text x={bcX + bc.widthMm / 2} y={cy + 168} textAnchor="middle" fontSize={11} fontWeight={600} fill={bcStroke}>
+                                (open inside)
+                              </text>
+                              {showDimensions && cc.h >= 200 && (
+                                <DimLineH x1={bcX} x2={bcX + bc.widthMm} y={dimY} label={`${fmt(bc.widthMm)}`} color={bcStroke} fontSize={15} />
+                              )}
+                            </g>
+                          )
+                        })()}
+
                         {/* Door graphics */}
                         {(comp.type === 'double-hinged' || comp.type === 'single-hinged') && showCarpentryDetail && (() => {
                           const bc = comp.blindCorner
                           const doorX = bc?.side === 'left' ? cx + bc.widthMm : cx
                           const doorW = bc ? Math.max(0, cc.w - bc.widthMm) : cc.w
                           const doorMidX = doorX + doorW / 2
-                          const bcX = bc?.side === 'left' ? cx : cx + doorW
                           const dimY = cy + cc.h - 46
                           return (
                             <g>
-                              {bc && (() => {
-                                const isVoidCorner = !comp.curveRadiusMm || bc.widthMm > comp.curveRadiusMm
-                                const bcFill = isVoidCorner ? '#ddd6fe' : '#a7f3d0'
-                                const bcStroke = isVoidCorner ? '#6d28d9' : '#047857'
-                                const bcTitle = isVoidCorner ? '#5b21b6' : '#065f46'
-                                return (
-                                  <g>
-                                    <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill={bcFill} fillOpacity={0.35} stroke={bcStroke} strokeWidth={2} strokeDasharray="8 6" />
-                                    <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="url(#cavity-hatch)" opacity={0.3} />
-                                    <text x={bcX + bc.widthMm / 2} y={cy + 114} textAnchor="middle" fontSize={13} fontWeight={800} fill={bcTitle}>
-                                      BLIND CORNER
-                                    </text>
-                                    <text x={bcX + bc.widthMm / 2} y={cy + 134} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={bcStroke}>
-                                      {fmt(bc.widthMm)} × {fmt(ch)} mm
-                                    </text>
-                                    <text x={bcX + bc.widthMm / 2} y={cy + 152} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={bcStroke}>
-                                      NO DOOR
-                                    </text>
-                                    <text x={bcX + bc.widthMm / 2} y={cy + 168} textAnchor="middle" fontSize={11} fontWeight={600} fill={bcStroke}>
-                                      (open inside)
-                                    </text>
-                                    {showDimensions && cc.h >= 200 && (
-                                      <DimLineH x1={bcX} x2={bcX + bc.widthMm} y={dimY} label={`${fmt(bc.widthMm)}`} color={bcStroke} fontSize={15} />
-                                    )}
-                                  </g>
-                                )
-                              })()}
                               {comp.type === 'double-hinged' ? (
                                 <line x1={doorMidX} y1={cy} x2={doorMidX} y2={cy + ch} stroke="#64748b" strokeWidth={2} opacity={0.55} />
                               ) : (

@@ -659,9 +659,10 @@ export function createDiningUnit(): Unit {
         topPanelLabel: 'FLIP-UP LID (+30 mm GLUED CUSHION)',
         bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
         useOuterPanels: true,
+        curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         showCallout: true,
         calloutTitle: 'STORAGE BENCH (550 mm D)',
-        calloutDetail: '450 mm wood + 30 mm glued cushion (480 mm FFL) · 3 tubs',
+        calloutDetail: `450 mm wood + 30 mm glued cushion (480 mm FFL) · 3 tubs · R${CORNER_CURVE_RADIUS_MM} right corner`,
         calloutTone: 'slate',
         bays: [
           {
@@ -678,9 +679,9 @@ export function createDiningUnit(): Unit {
           },
           {
             id: 'dn-bn-r',
-            name: 'Bench Right',
+            name: 'Bench Right (Curved)',
             widthMm: 640,
-            compartments: [{ id: 'dc9', label: 'BENCH BIN 3', type: 'open-niche', heightMm: 414, number: 8, subtitle: 'Lift-up lid (gas strut)' }],
+            compartments: [{ id: 'dc9', label: 'BENCH BIN 3 (CURVED)', type: 'open-niche', heightMm: 414, number: 8, subtitle: `R${CORNER_CURVE_RADIUS_MM} · Lift-up lid (gas strut)`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Lift-up lid (610 mm clear) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
           },
         ],
       },

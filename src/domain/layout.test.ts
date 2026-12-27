@@ -78,6 +78,11 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(layout.bayMap.get('dn-oh-r')?.w).toBe(674.5)
     expect(layout.zoneMap.get('dn-fluted')?.y).toBe(1050) // top unit: 1750–2800 mm FFL
     expect(layout.bayMap.get('dn-bn-c')?.w).toBe(654)
+    expect(unit.zones.find((z) => z.id === 'dn-bench')?.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+    expect(layout.compartments.find((c) => c.compartment.id === 'dc9')?.compartment.blindCorner).toEqual({
+      side: 'right',
+      widthMm: CORNER_CURVE_RADIUS_MM,
+    })
   })
 
   it('reconciles Study Alcove Unit across Back, Left, and Right return walls with zero warnings', () => {
@@ -336,7 +341,7 @@ describe('Dimensions & material rule verification across all units', () => {
         expect(compSum).toBeCloseTo(cz.h, 1)
         for (const cc of cb.compartments) {
           expect(cc.h).toBeGreaterThan(0)
-          if (cc.compartment.blindCorner) {
+          if (cc.compartment.blindCorner && cc.leafCount > 0) {
             expect(cc.leafWidthMm).toBeGreaterThan(0)
           }
         }
