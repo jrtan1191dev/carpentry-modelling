@@ -1,0 +1,231 @@
+export type TradeView = 'all' | 'carpentry' | 'electrical'
+
+export type Sizing = number | 'auto'
+
+export type CompartmentType =
+  | 'double-hinged'
+  | 'single-hinged'
+  | 'drop-down'
+  | 'drawer'
+  | 'open-niche'
+  | 'filler'
+  | 'cavity'
+
+export type SelectionTarget =
+  | { kind: 'unit' }
+  | { kind: 'zone'; id: string }
+  | { kind: 'bay'; id: string; zoneId: string }
+  | { kind: 'compartment'; id: string; bayId: string; zoneId: string }
+  | { kind: 'fixture'; id: string }
+  | { kind: 'grommet'; id: string }
+  | { kind: 'wireTrunk'; id: string }
+  | { kind: 'lighting'; id: string }
+  | { kind: 'wallPoint'; id: string }
+  | null
+
+export interface PanelThicknessProfile {
+  structural: number
+  partition: number
+  deck: number
+  plinth: number
+}
+
+export interface Compartment {
+  id: string
+  label: string
+  type: CompartmentType
+  heightMm: Sizing
+  /** Override displayed sequence number; auto-numbered sequentially when omitted. */
+  number?: number
+  glass?: boolean
+  darkGlass?: boolean
+  led?: boolean
+  hingeSide?: 'left' | 'right'
+  subtitle?: string
+  notes?: string
+  showDimensions?: boolean
+}
+
+export interface Bay {
+  id: string
+  name: string
+  widthMm: Sizing
+  compartments: Compartment[]
+}
+
+export interface Zone {
+  id: string
+  name: string
+  heightMm: Sizing
+  depthMm: number
+  topPanelThicknessMm: number
+  topPanelLabel?: string
+  bottomPanelThicknessMm: number
+  bottomPanelLabel?: string
+  /** Optional recessed cavity depth behind panels (e.g. 100 mm TV wire cavity). */
+  wireCavityMm?: number
+  useOuterPanels: boolean
+  bays: Bay[]
+  showCallout?: boolean
+  calloutTitle?: string
+  calloutDetail?: string
+  calloutTone?: 'blue' | 'slate' | 'amber' | 'sky'
+}
+
+export interface Fixture {
+  id: string
+  label: string
+  subtitle?: string
+  zoneId: string
+  bayId?: string
+  /** X offset in mm from the left edge of its bay (or unit if bayId omitted). */
+  xMm: number
+  /** Y offset in mm from the top edge of its zone. */
+  yMm: number
+  widthMm: number
+  heightMm: number
+  kind: 'tv' | 'soundbar' | 'vesa' | 'batten' | 'custom'
+  notes?: string
+  showCallout?: boolean
+  calloutTitle?: string
+  calloutDetail?: string
+}
+
+export interface Grommet {
+  id: string
+  code: string
+  label: string
+  purpose: 'power' | 'av'
+  diameterMm: number
+  /** X position in mm from the unit's left edge. */
+  xMm: number
+  /** Y position in mm from the unit's top edge (ceiling). */
+  yMm: number
+  zoneId?: string
+  notes?: string
+  showCallout?: boolean
+  calloutTitle?: string
+  calloutDetail?: string
+}
+
+export interface WireTrunk {
+  id: string
+  label: string
+  fromGrommetIds: string[]
+  toGrommetId: string
+  /** Horizontal routing channel Y offset in mm from unit top. */
+  channelYMm: number
+  notes?: string
+}
+
+export interface LightingElement {
+  id: string
+  label: string
+  kind: 'led-strip' | 'track-light'
+  /** X position in mm from unit's left edge. */
+  xMm: number
+  /** Y position in mm from unit's top edge (ceiling). */
+  yMm: number
+  widthMm: number
+  /** Vertical drop height in mm (used by ceiling track lights). */
+  dropMm?: number
+  /** Rail thickness in mm (used by ceiling track lights). */
+  railMm?: number
+  /** Distance from unit front face in mm (used in side cross-section). */
+  frontGapMm?: number
+  notes?: string
+  showCallout?: boolean
+  calloutTitle?: string
+  calloutDetail?: string
+}
+
+export interface WallPoint {
+  id: string
+  code: string
+  label: string
+  kind: 'socket' | 'switch' | 'lan'
+  gangs: number
+  /** X position in mm from unit's left edge. */
+  xMm: number
+  /** Height from floor (FFL) in mm. */
+  heightFromFloorMm: number
+  notes?: string
+}
+
+export interface Unit {
+  id: string
+  name: string
+  subtitle?: string
+  roomContext?: string
+  totalWidthMm: number
+  totalHeightMm: number
+  panels: PanelThicknessProfile
+  zones: Zone[]
+  fixtures: Fixture[]
+  grommets: Grommet[]
+  wireTrunks: WireTrunk[]
+  lighting: LightingElement[]
+  wallPoints: WallPoint[]
+  updatedAt: string
+}
+
+export interface ComputedCompartment {
+  compartment: Compartment
+  number: number
+  zoneId: string
+  zoneName: string
+  bayId: string
+  x: number
+  y: number
+  w: number
+  h: number
+  depthMm: number
+  leafCount: number
+  leafWidthMm: number | null
+}
+
+export interface ComputedBay {
+  bay: Bay
+  zoneId: string
+  x: number
+  y: number
+  w: number
+  h: number
+  compartments: ComputedCompartment[]
+}
+
+export interface ComputedZone {
+  zone: Zone
+  y: number
+  h: number
+  innerY: number
+  innerH: number
+  bays: ComputedBay[]
+}
+
+export interface CalloutItem {
+  id: string
+  targetY: number
+  cardY: number
+  anchorX: number
+  title: string
+  detail: string
+  tone: 'blue' | 'slate' | 'amber' | 'sky'
+  audience: 'carpentry' | 'electrical' | 'both'
+}
+
+export interface ValidationIssue {
+  id: string
+  severity: 'error' | 'warning'
+  message: string
+}
+
+export interface ComputedLayout {
+  zones: ComputedZone[]
+  compartments: ComputedCompartment[]
+  zoneMap: Map<string, ComputedZone>
+  bayMap: Map<string, ComputedBay>
+  grommetMap: Map<string, Grommet>
+  maxDepthMm: number
+  issues: ValidationIssue[]
+}

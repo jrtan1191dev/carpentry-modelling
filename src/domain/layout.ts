@@ -1,0 +1,343 @@
+import type {
+  CalloutItem,
+  ComputedBay,
+  ComputedCompartment,
+  ComputedLayout,
+  ComputedZone,
+  Sizing,
+  TradeView,
+  Unit,
+  ValidationIssue,
+} from './types'
+
+const CALLOUT_CARD_HEIGHT = 60
+const CALLOUT_MIN_GAP = 10
+const TRACK_LIGHT_MIN_CLEAR_MM = 30
+
+function resolveSizes(
+  items: { heightOrWidth: Sizing }[],
+  available: number,
+  separatorTotal: number,
+): number[] {
+  const usable = Math.max(0, available - separatorTotal)
+  let fixedSum = 0
+  let autoCount = 0
+  for (const item of items) {
+    if (item.heightOrWidth === 'auto') autoCount += 1
+    else fixedSum += item.heightOrWidth
+  }
+  const autoSize = autoCount > 0 ? Math.max(0, (usable - fixedSum) / autoCount) : 0
+  return items.map((item) => (item.heightOrWidth === 'auto' ? autoSize : item.heightOrWidth))
+}
+
+function formatNumber(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '')
+}
+
+/**
+ * Pure parametric layout resolver: computes exact mm coordinates for every
+ * Zone, Bay, and Compartment, plus reconciliation and clearance warnings.
+ */
+export function computeLayout(unit: Unit): ComputedLayout {
+  const issues: ValidationIssue[] = []
+  const zoneHeights = resolveSizes(
+    unit.zones.map((z) => ({ heightOrWidth: z.heightMm })),
+    unit.totalHeightMm,
+    0,
+  )
+
+  const sumZones = zoneHeights.reduce((acc, h) => acc + h, 0)
+  if (Math.abs(sumZones - unit.totalHeightMm) > 0.5) {
+    issues.push({
+      id: 'unit-height-mismatch',
+      severity: 'warning',
+      message: `Zone heights sum to ${formatNumber(sumZones)} mm vs unit height ${unit.totalHeightMm} mm.`,
+    })
+  }
+
+  const zones: ComputedZone[] = []
+  const compartments: ComputedCompartment[] = []
+  const zoneMap = new Map<string, ComputedZone>()
+  const bayMap = new Map<string, ComputedBay>()
+  const grommetMap = new Map<string, (typeof unit.grommets)[number]>()
+
+  for (const g of unit.grommets) {
+    grommetMap.set(g.id, g)
+    if (g.xMm < 0 || g.xMm > unit.totalWidthMm || g.yMm < 0 || g.yMm > unit.totalHeightMm) {
+      issues.push({
+        id: `grommet-oob-${g.id}`,
+        severity: 'warning',
+        message: `Grommet ${g.code} is outside unit bounds (${unit.totalWidthMm}×${unit.totalHeightMm} mm).`,
+      })
+    }
+  }
+
+  let cursorY = 0
+  let nextNumber = 1
+  let maxDepthMm = 0
+
+  for (let zi = 0; zi < unit.zones.length; zi++) {
+    const zone = unit.zones[zi]
+    const zoneH = zoneHeights[zi]
+    if (zone.depthMm > maxDepthMm) maxDepthMm = zone.depthMm
+
+    const innerY = cursorY + zone.topPanelThicknessMm
+    const innerH = Math.max(0, zoneH - zone.topPanelThicknessMm - zone.bottomPanelThicknessMm)
+    const outerSide = zone.useOuterPanels ? unit.panels.structural : 0
+    const baySeparatorTotal =
+      outerSide * 2 + Math.max(0, zone.bays.length - 1) * unit.panels.partition
+
+    const bayWidths = resolveSizes(
+      zone.bays.map((b) => ({ heightOrWidth: b.widthMm })),
+      unit.totalWidthMm,
+      baySeparatorTotal,
+    )
+
+    const baySum = bayWidths.reduce((a, b) => a + b, 0) + baySeparatorTotal
+    if (zone.bays.length > 0 && Math.abs(baySum - unit.totalWidthMm) > 0.5) {
+      issues.push({
+        id: `zone-width-${zone.id}`,
+        severity: 'warning',
+        message: `${zone.name}: bay widths + panels sum to ${formatNumber(baySum)} mm vs ${unit.totalWidthMm} mm.`,
+      })
+    }
+
+    const computedBays: ComputedBay[] = []
+    let cursorX = outerSide
+
+    for (let bi = 0; bi < zone.bays.length; bi++) {
+      const bay = zone.bays[bi]
+      const bayW = bayWidths[bi]
+      const shelfTotal = Math.max(0, bay.compartments.length - 1) * unit.panels.partition
+      const compHeights = resolveSizes(
+        bay.compartments.map((c) => ({ heightOrWidth: c.heightMm })),
+        innerH,
+        shelfTotal,
+      )
+
+      const compSum = compHeights.reduce((a, b) => a + b, 0) + shelfTotal
+      if (bay.compartments.length > 0 && Math.abs(compSum - innerH) > 0.5) {
+        issues.push({
+          id: `bay-height-${bay.id}`,
+          severity: 'warning',
+          message: `${zone.name} / ${bay.name}: compartments + shelves sum to ${formatNumber(compSum)} mm vs ${formatNumber(innerH)} mm.`,
+        })
+      }
+
+      const bayComps: ComputedCompartment[] = []
+      let compY = innerY
+
+      for (let ci = 0; ci < bay.compartments.length; ci++) {
+        const comp = bay.compartments[ci]
+        const compH = compHeights[ci]
+        const isNumbered = comp.type !== 'filler' && comp.type !== 'cavity'
+        const assignedNumber = comp.number ?? (isNumbered ? nextNumber++ : 0)
+        const leafCount = comp.type === 'double-hinged' ? 2 : comp.type === 'single-hinged' ? 1 : 0
+        const leafWidthMm = leafCount > 0 ? bayW / leafCount : null
+
+        const cc: ComputedCompartment = {
+          compartment: comp,
+          number: assignedNumber,
+          zoneId: zone.id,
+          zoneName: zone.name,
+          bayId: bay.id,
+          x: cursorX,
+          y: compY,
+          w: bayW,
+          h: compH,
+          depthMm: zone.depthMm,
+          leafCount,
+          leafWidthMm,
+        }
+        bayComps.push(cc)
+        compartments.push(cc)
+        compY += compH + unit.panels.partition
+      }
+
+      const cb: ComputedBay = { bay, zoneId: zone.id, x: cursorX, y: innerY, w: bayW, h: innerH, compartments: bayComps }
+      computedBays.push(cb)
+      bayMap.set(bay.id, cb)
+      cursorX += bayW + unit.panels.partition
+    }
+
+    const cz: ComputedZone = { zone, y: cursorY, h: zoneH, innerY, innerH, bays: computedBays }
+    zones.push(cz)
+    zoneMap.set(zone.id, cz)
+    cursorY += zoneH
+  }
+
+  for (const fx of unit.fixtures) {
+    const cz = zoneMap.get(fx.zoneId)
+    if (!cz) continue
+    const cb = fx.bayId ? bayMap.get(fx.bayId) : undefined
+    const containerW = cb ? cb.w : unit.totalWidthMm
+    if (fx.xMm < 0 || fx.xMm + fx.widthMm > containerW + 0.5) {
+      issues.push({
+        id: `fixture-width-${fx.id}`,
+        severity: 'warning',
+        message: `${fx.label} extends outside its ${cb ? cb.bay.name : cz.zone.name} width (${formatNumber(containerW)} mm).`,
+      })
+    }
+    if (fx.yMm < 0 || fx.yMm + fx.heightMm > cz.h + 0.5) {
+      issues.push({
+        id: `fixture-height-${fx.id}`,
+        severity: 'warning',
+        message: `${fx.label} extends outside ${cz.zone.name} height (${formatNumber(cz.h)} mm).`,
+      })
+    }
+  }
+
+  // Track light clearance check against top zone
+  const firstZone = zones[0]
+  for (const light of unit.lighting) {
+    if (light.kind === 'track-light' && firstZone && light.dropMm !== undefined) {
+      const clearMm = firstZone.h - light.dropMm
+      if (clearMm < TRACK_LIGHT_MIN_CLEAR_MM) {
+        issues.push({
+          id: `track-clear-${light.id}`,
+          severity: 'warning',
+          message: `${light.label} leaves only ${formatNumber(clearMm)} mm under rail (recommended ≥ ${TRACK_LIGHT_MIN_CLEAR_MM} mm).`,
+        })
+      }
+    }
+  }
+
+  return { zones, compartments, zoneMap, bayMap, grommetMap, maxDepthMm, issues }
+}
+
+/**
+ * Generates collision-avoiding Leader Callouts for the Side Cross-Section,
+ * filtered to match the active Trade View.
+ */
+export function computeCallouts(
+  unit: Unit,
+  layout: ComputedLayout,
+  tradeView: TradeView,
+  sectionRightX: number,
+): CalloutItem[] {
+  const raw: Omit<CalloutItem, 'cardY'>[] = []
+
+  for (const cz of layout.zones) {
+    const z = cz.zone
+    if (z.showCallout && z.calloutTitle) {
+      raw.push({
+        id: `zone-${z.id}`,
+        targetY: cz.y + cz.h / 2,
+        anchorX: sectionRightX - z.depthMm / 2,
+        title: z.calloutTitle,
+        detail: z.calloutDetail ?? `${z.depthMm} mm depth`,
+        tone: z.calloutTone ?? 'slate',
+        audience: 'carpentry',
+      })
+    }
+    if (z.wireCavityMm && z.wireCavityMm > 0) {
+      raw.push({
+        id: `cavity-${z.id}`,
+        targetY: cz.y + 180,
+        anchorX: sectionRightX - z.wireCavityMm / 2,
+        title: `${z.wireCavityMm} mm WIRE CAVITY`,
+        detail: 'Hidden cable routing behind TV',
+        tone: 'slate',
+        audience: 'both',
+      })
+    }
+    if (z.topPanelLabel) {
+      raw.push({
+        id: `top-panel-${z.id}`,
+        targetY: cz.y + z.topPanelThicknessMm / 2,
+        anchorX: sectionRightX - 10,
+        title: `${z.topPanelThicknessMm} mm ${z.topPanelLabel}`,
+        detail: 'Reinforced structural panel',
+        tone: 'amber',
+        audience: 'carpentry',
+      })
+    }
+    if (z.bottomPanelLabel) {
+      raw.push({
+        id: `bot-panel-${z.id}`,
+        targetY: cz.y + cz.h - z.bottomPanelThicknessMm / 2,
+        anchorX: sectionRightX - 10,
+        title: `${z.bottomPanelThicknessMm} mm ${z.bottomPanelLabel}`,
+        detail: 'Structural toe-kick base',
+        tone: 'amber',
+        audience: 'carpentry',
+      })
+    }
+  }
+
+  for (const light of unit.lighting) {
+    if (!light.showCallout || !light.calloutTitle) continue
+    raw.push({
+      id: `light-${light.id}`,
+      targetY: light.yMm,
+      anchorX: sectionRightX - 126,
+      title: light.calloutTitle,
+      detail: light.calloutDetail ?? light.notes ?? '',
+      tone: 'amber',
+      audience: 'electrical',
+    })
+  }
+
+  for (const fx of unit.fixtures) {
+    if (!fx.showCallout || !fx.calloutTitle) continue
+    const cz = layout.zoneMap.get(fx.zoneId)
+    if (!cz) continue
+    raw.push({
+      id: `fx-${fx.id}`,
+      targetY: cz.y + fx.yMm + fx.heightMm / 2,
+      anchorX: sectionRightX - 50,
+      title: fx.calloutTitle,
+      detail: fx.calloutDetail ?? fx.notes ?? '',
+      tone: 'blue',
+      audience: 'both',
+    })
+  }
+
+  // Group nearby grommets so TV grommets and soundbar grommets stay compact
+  const seenCalloutTitles = new Set<string>()
+  for (const g of unit.grommets) {
+    if (!g.showCallout || !g.calloutTitle || seenCalloutTitles.has(g.calloutTitle)) continue
+    seenCalloutTitles.add(g.calloutTitle)
+    raw.push({
+      id: `grommet-${g.id}`,
+      targetY: g.yMm,
+      anchorX: sectionRightX - 100,
+      title: g.calloutTitle,
+      detail: g.calloutDetail ?? g.notes ?? `${g.diameterMm} mm Ø`,
+      tone: 'sky',
+      audience: 'electrical',
+    })
+  }
+
+  // Add middle shelf callout for any zone whose bays contain a partition shelf
+  const consoleZone = layout.zones.find((cz) => cz.zone.id === 'zone-console')
+  if (consoleZone && consoleZone.bays[0]?.compartments.length >= 2) {
+    const firstComp = consoleZone.bays[0].compartments[0]
+    raw.push({
+      id: 'console-mid-shelf',
+      targetY: firstComp.y + firstComp.h + unit.panels.partition / 2,
+      anchorX: sectionRightX - 10,
+      title: `${unit.panels.partition} mm MIDDLE SHELF`,
+      detail: 'Internal horizontal partition',
+      tone: 'amber',
+      audience: 'carpentry',
+    })
+  }
+
+  const filtered = raw.filter(
+    (item) => tradeView === 'all' || item.audience === 'both' || item.audience === tradeView,
+  )
+
+  filtered.sort((a, b) => a.targetY - b.targetY)
+
+  // Forward pass to push overlapping callouts down
+  const placed: CalloutItem[] = []
+  let minNextY = 20
+  for (const item of filtered) {
+    const idealY = item.targetY - CALLOUT_CARD_HEIGHT / 2
+    const cardY = Math.max(idealY, minNextY)
+    placed.push({ ...item, cardY })
+    minNextY = cardY + CALLOUT_CARD_HEIGHT + CALLOUT_MIN_GAP
+  }
+  return placed
+}

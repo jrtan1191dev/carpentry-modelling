@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { computeCallouts, computeLayout } from './layout'
+import { createTvWallUnit } from './seed'
+
+describe('TV Wall Unit layout reconciliation', () => {
+  it('reconciles exact dimensions from carpentry-tv.svg with zero warnings', () => {
+    const unit = createTvWallUnit()
+    const layout = computeLayout(unit)
+
+    expect(layout.issues).toEqual([])
+    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(18)
+
+    // Overhead center bay auto-width: 2150 - 18*2 - 700*2 - 15*2 = 684
+    const ohCenter = layout.bayMap.get('bay-oh-center')
+    expect(ohCenter?.w).toBe(684)
+
+    // Mid TV cavity bay auto-width: 2150 - 18*2 - 400 - 15 = 1699
+    const tvBay = layout.bayMap.get('bay-mid-tv')
+    expect(tvBay?.w).toBe(1699)
+
+    // Console center bay auto-width: 2150 - 18*2 - 670*2 - 15*2 = 744
+    const conCenter = layout.bayMap.get('bay-con-center')
+    expect(conCenter?.w).toBe(744)
+
+    // Total depth step-out: 450 upper/mid vs 500 bottom console
+    expect(layout.maxDepthMm).toBe(500)
+  })
+
+  it('flags mismatched fixed widths as non-blocking warnings', () => {
+    const unit = createTvWallUnit()
+    unit.zones[1].bays[0].widthMm = 1500
+    const layout = computeLayout(unit)
+    expect(layout.issues.some((i) => i.id === 'zone-width-zone-overhead')).toBe(true)
+  })
+
+  it('filters callouts by Trade View and prevents vertical overlap', () => {
+    const unit = createTvWallUnit()
+    const layout = computeLayout(unit)
+    const carpentry = computeCallouts(unit, layout, 'carpentry', 1000)
+    const electrical = computeCallouts(unit, layout, 'electrical', 1000)
+
+    expect(carpentry.some((c) => c.title.includes('TOP FILLER'))).toBe(true)
+    expect(carpentry.some((c) => c.title.includes('G1'))).toBe(false)
+    expect(electrical.some((c) => c.title.includes('G1'))).toBe(true)
+    expect(electrical.some((c) => c.title.includes('TOP FILLER'))).toBe(false)
+
+    const all = computeCallouts(unit, layout, 'all', 1000)
+    for (let i = 1; i < all.length; i++) {
+      expect(all[i].cardY).toBeGreaterThanOrEqual(all[i - 1].cardY + 60)
+    }
+  })
+})
