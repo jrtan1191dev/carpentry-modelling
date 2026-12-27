@@ -33,6 +33,11 @@ export function returnWallToUnit(parent: Unit, wall: ReturnWall): Unit {
   }
 }
 
+/** Selects the topmost multi-bay zone for the Elevation top width dimension chain. */
+export function selectTopDimensionZone(layout: ComputedLayout): ComputedZone | undefined {
+  return layout.zones.find((z) => z.bays.length > 1) ?? layout.zones[1] ?? layout.zones[0]
+}
+
 const CALLOUT_CARD_HEIGHT = 60
 const CALLOUT_MIN_GAP = 10
 const TRACK_LIGHT_MIN_CLEAR_MM = 30

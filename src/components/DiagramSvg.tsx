@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import { computeCallouts, LED_BACK_OFFSET_MM } from '../domain/layout'
+import { computeCallouts, LED_BACK_OFFSET_MM, selectTopDimensionZone } from '../domain/layout'
 import type { ComputedLayout, SelectionTarget, TradeView, Unit } from '../domain/types'
 
 interface DiagramSvgProps {
@@ -176,7 +176,7 @@ export function DiagramSvg({
   const callouts = showCallouts ? computeCallouts(unit, layout, tradeView, sectionRightX) : []
 
   const trackLight = unit.lighting.find((l) => l.kind === 'track-light')
-  const firstOverhead = layout.zones[1] ?? layout.zones[0]
+  const firstOverhead = selectTopDimensionZone(layout)
   const lastConsole = layout.zones[layout.zones.length - 1]
   const upperDepth = layout.zones[0]?.zone.depthMm ?? 450
   const maxDepth = layout.maxDepthMm

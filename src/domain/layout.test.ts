@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseUnitJson, parseUnitsJson, validateUnitSchema } from './export'
-import { computeCallouts, computeLayout, returnWallToUnit } from './layout'
+import { computeCallouts, computeLayout, returnWallToUnit, selectTopDimensionZone } from './layout'
 import { createBlankUnit, createDiningUnit, createStudyAlcoveUnit, createTvWallUnit } from './seed'
 import { CORNER_CURVE_RADIUS_MM, DOOR_HANDLE_STYLE, PARTITION_PANEL_MM, STRUCTURAL_PANEL_MM } from './types'
 
@@ -378,5 +378,42 @@ describe('Dimensions & material rule verification across all units', () => {
     expect(leftOh.y + leftOh.h).toBe(backOhBottom)
     expect(rightOh.y + rightOh.h).toBe(backOhBottom)
     expect(study.totalHeightMm - backOhBottom).toBe(1500)
+  })
+
+  it('selects the topmost multi-bay zone for top width dimensions and updates dynamically with layout edits', () => {
+    // Dining Bench Unit has 3 bays right in zone 0 (dn-top) — must NOT show dn-oh (640/654/640)
+    const dining = createDiningUnit()
+    const diningTopDim = selectTopDimensionZone(computeLayout(dining))
+    expect(diningTopDim?.zone.id).toBe('dn-top')
+    expect(diningTopDim?.bays.map((b) => b.w)).toEqual([582, 445, 907])
+
+    // Resizing a top compartment bay must propagate straight into the top dimension values
+    dining.zones[0].bays[1].widthMm = 500
+    const resizedTopDim = selectTopDimensionZone(computeLayout(dining))
+    expect(resizedTopDim?.bays.map((b) => b.w)).toEqual([582, 500, 852])
+
+    // Units with a single-bay 90 mm top filler skip to their overhead multi-bay zone
+    const tvTopDim = selectTopDimensionZone(computeLayout(createTvWallUnit()))
+    expect(tvTopDim?.zone.id).toBe('zone-overhead')
+    expect(tvTopDim?.bays.map((b) => b.w)).toEqual([700, 684, 700])
+
+    const studyTopDim = selectTopDimensionZone(computeLayout(createStudyAlcoveUnit()))
+    expect(studyTopDim?.zone.id).toBe('st-overhead')
+    expect(studyTopDim?.bays.map((b) => b.w)).toEqual([282, 864, 282])
+  })
+
+  it.each(allWalls)('top dimension zone bay widths reconcile with totalWidthMm for $name', ({ unit }) => {
+    const layout = computeLayout(unit)
+    const topZone = selectTopDimensionZone(layout)
+    expect(topZone).toBeDefined()
+    const firstMultiBay = layout.zones.find((z) => z.bays.length > 1)
+    if (firstMultiBay) expect(topZone?.zone.id).toBe(firstMultiBay.zone.id)
+    const outerSide = topZone!.zone.useOuterPanels ? STRUCTURAL_PANEL_MM : 0
+    const dividerT = topZone!.zone.bayDividerMm ?? PARTITION_PANEL_MM
+    const sum =
+      outerSide * 2 +
+      topZone!.bays.reduce((acc, b) => acc + b.w, 0) +
+      Math.max(0, topZone!.bays.length - 1) * dividerT
+    expect(sum).toBeCloseTo(unit.totalWidthMm, 1)
   })
 })
