@@ -133,10 +133,9 @@ export function createTvWallUnit(): Unit {
               {
                 id: 'c11',
                 label: 'GLASS DISPLAY NICHE',
-                subtitle: 'Open LED',
+                subtitle: 'Open',
                 type: 'open-niche',
                 glass: true,
-                led: true,
                 heightMm: 350,
                 number: 11,
               },
