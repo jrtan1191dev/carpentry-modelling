@@ -1,6 +1,7 @@
 import {
   Outlet,
   RouterProvider,
+  createHashHistory,
   createRootRoute,
   createRoute,
   createRouter,
@@ -36,7 +37,7 @@ const unitPrintRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([indexRoute, unitRoute, unitPrintRoute])
 
-const router = createRouter({ routeTree })
+const router = createRouter({ routeTree, history: createHashHistory() })
 
 declare module '@tanstack/react-router' {
   interface Register {
