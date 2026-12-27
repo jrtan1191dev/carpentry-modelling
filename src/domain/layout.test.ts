@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseUnitJson, parseUnitsJson, validateUnitSchema } from './export'
 import { computeCallouts, computeLayout, returnWallToUnit } from './layout'
 import { createBlankUnit, createDiningUnit, createStudyAlcoveUnit, createTvWallUnit } from './seed'
-import { DOOR_HANDLE_STYLE, PARTITION_PANEL_MM, STRUCTURAL_PANEL_MM } from './types'
+import { CORNER_CURVE_RADIUS_MM, DOOR_HANDLE_STYLE, PARTITION_PANEL_MM, STRUCTURAL_PANEL_MM } from './types'
 
 describe('TV Wall Unit layout reconciliation', () => {
   it('reconciles exact dimensions from carpentry-tv.svg with zero warnings', () => {
@@ -101,7 +101,7 @@ describe('TV Wall Unit layout reconciliation', () => {
       expect(rwLayout.zones[1].y + rwLayout.zones[1].h).toBe(1300) // 1500 mm FFL
     }
     const leftLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![0]))
-    expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(389) // outer bay (R50)
+    expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(389) // outer bay (R30)
     expect(leftLayout.bayMap.get('stl-b2')?.w).toBe(1260) // inner blind-corner bay
     const leftCorner = leftLayout.compartments.find((c) => c.compartment.id === 'stl-c2')
     expect(leftCorner?.compartment.blindCorner).toEqual({
@@ -122,13 +122,47 @@ describe('Global rules, shelf math & edge-case warnings', () => {
   it('enforces global 18 mm structural, 15 mm partition, and handleless groove door constants across all seed units', () => {
     expect(STRUCTURAL_PANEL_MM).toBe(18)
     expect(PARTITION_PANEL_MM).toBe(15)
+    expect(CORNER_CURVE_RADIUS_MM).toBe(30)
     expect(DOOR_HANDLE_STYLE.toLowerCase()).toContain('handleless')
     expect(DOOR_HANDLE_STYLE.toLowerCase()).not.toContain('push-to-open')
 
     for (const unit of [createTvWallUnit(), createDiningUnit(), createStudyAlcoveUnit(), createBlankUnit()]) {
       expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
       expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
+      for (const z of unit.zones) {
+        if (z.curveRadiusMm !== undefined) expect(z.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+        for (const b of z.bays) {
+          for (const c of b.compartments) {
+            if (c.curveRadiusMm !== undefined) expect(c.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+          }
+        }
+      }
+      for (const rw of unit.returnWalls ?? []) {
+        if (rw.curveRadiusMm !== undefined) expect(rw.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+        for (const z of rw.zones) {
+          if (z.curveRadiusMm !== undefined) expect(z.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+          for (const b of z.bays) {
+            for (const c of b.compartments) {
+              if (c.curveRadiusMm !== undefined) expect(c.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+            }
+          }
+        }
+      }
     }
+
+    const dining = createDiningUnit()
+    const diningTop = dining.zones.find((z) => z.id === 'dn-top')!
+    const diningOh = dining.zones.find((z) => z.id === 'dn-oh')!
+    expect(diningTop.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+    expect(diningOh.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+    expect(diningTop.bays.find((b) => b.id === 'dn-top-r')!.compartments[0]).toMatchObject({
+      hingeSide: 'left',
+      curveRadiusMm: CORNER_CURVE_RADIUS_MM,
+    })
+    expect(diningOh.bays.find((b) => b.id === 'dn-oh-r')!.compartments[0]).toMatchObject({
+      hingeSide: 'left',
+      curveRadiusMm: CORNER_CURVE_RADIUS_MM,
+    })
   })
 
   it('reconciles every shelfHeightsMm spec against its compartment height using 15 mm partition shelves', () => {

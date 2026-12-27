@@ -28,6 +28,8 @@ export const STRUCTURAL_PANEL_MM = 18
 export const PARTITION_PANEL_MM = 15
 /** Global door/drawer hardware rule reused across all units (not push-to-open). */
 export const DOOR_HANDLE_STYLE = 'Handleless (bottom groove)'
+/** Global minimal rounded outer corner radius (mm) shared across TV, Dining & Study. */
+export const CORNER_CURVE_RADIUS_MM = 30
 
 export interface PanelThicknessProfile {
   structural: number

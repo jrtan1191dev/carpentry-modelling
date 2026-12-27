@@ -1,4 +1,4 @@
-import { DOOR_HANDLE_STYLE, PARTITION_PANEL_MM, STRUCTURAL_PANEL_MM, type Unit } from './types'
+import { CORNER_CURVE_RADIUS_MM, DOOR_HANDLE_STYLE, PARTITION_PANEL_MM, STRUCTURAL_PANEL_MM, type Unit } from './types'
 
 /**
  * Starter TV Wall Unit matching every dimension, compartment, fixture, grommet,
@@ -56,10 +56,10 @@ export function createTvWallUnit(): Unit {
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
         bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
         useOuterPanels: true,
-        curveRadiusMm: 50,
+        curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         showCallout: true,
         calloutTitle: 'OVERHEAD CABINETS',
-        calloutDetail: '450 mm D · R50 right corner (minimal)',
+        calloutDetail: `450 mm D · R${CORNER_CURVE_RADIUS_MM} right corner (minimal)`,
         calloutTone: 'slate',
         bays: [
           {
@@ -87,9 +87,9 @@ export function createTvWallUnit(): Unit {
             name: 'Right Overhead',
             widthMm: 700,
             compartments: [
-              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 228, number: 3, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
-              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 228, number: 6, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
-              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 228, number: 9, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
+              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 228, number: 3, curveRadiusMm: CORNER_CURVE_RADIUS_MM, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner` },
+              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 228, number: 6, curveRadiusMm: CORNER_CURVE_RADIUS_MM, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner` },
+              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 228, number: 9, curveRadiusMm: CORNER_CURVE_RADIUS_MM, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner` },
             ],
           },
         ],
@@ -164,7 +164,7 @@ export function createTvWallUnit(): Unit {
         bottomPanelThicknessMm: 35,
         bottomPanelLabel: 'PLINTH',
         useOuterPanels: true,
-        curveRadiusMm: 50,
+        curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         bays: [
           {
             id: 'bay-con-left',
@@ -203,8 +203,8 @@ export function createTvWallUnit(): Unit {
             name: 'Right Console',
             widthMm: 670,
             compartments: [
-              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
-              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, curveRadiusMm: 50, notes: 'R50 minimal rounded right outer corner' },
+              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, curveRadiusMm: CORNER_CURVE_RADIUS_MM, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner` },
+              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, curveRadiusMm: CORNER_CURVE_RADIUS_MM, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner` },
             ],
           },
         ],
@@ -516,9 +516,10 @@ export function createDiningUnit(): Unit {
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
         bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
         useOuterPanels: true,
+        curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         showCallout: true,
         calloutTitle: 'TOP OVERHEAD (400 mm)',
-        calloutDetail: '600 mm D (flush with beam) · starts right of 600×400 beam',
+        calloutDetail: `600 mm D (flush with beam) · R${CORNER_CURVE_RADIUS_MM} right corner (minimal)`,
         calloutTone: 'blue',
         bays: [
           {
@@ -538,7 +539,7 @@ export function createDiningUnit(): Unit {
             id: 'dn-top-l',
             name: 'Top Left',
             widthMm: 445,
-            compartments: [{ id: 'dc1', label: 'TOP LEFT', type: 'single-hinged', hingeSide: 'right', heightMm: 364, number: 1, subtitle: DOOR_HANDLE_STYLE }],
+            compartments: [{ id: 'dc1', label: 'TOP LEFT', type: 'single-hinged', hingeSide: 'left', heightMm: 364, number: 1, subtitle: DOOR_HANDLE_STYLE }],
           },
           {
             id: 'dn-top-c',
@@ -550,7 +551,7 @@ export function createDiningUnit(): Unit {
             id: 'dn-top-r',
             name: 'Top Right (Curved)',
             widthMm: 'auto', // 446 mm exact
-            compartments: [{ id: 'dc3', label: 'TOP RIGHT (CURVED)', type: 'single-hinged', hingeSide: 'right', heightMm: 364, number: 3, subtitle: 'Rounded corner return' }],
+            compartments: [{ id: 'dc3', label: 'TOP RIGHT (CURVED)', type: 'single-hinged', hingeSide: 'left', heightMm: 364, number: 3, subtitle: `R${CORNER_CURVE_RADIUS_MM} · hinged left`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner; hinged left on straight partition so flat door clears curve with minimal wasted space` }],
           },
         ],
       },
@@ -562,9 +563,10 @@ export function createDiningUnit(): Unit {
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
         bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
         useOuterPanels: true,
+        curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         showCallout: true,
         calloutTitle: 'MAIN OVERHEAD (650 mm)',
-        calloutDetail: '600 mm D · 1750–2400 mm FFL · curved right corner',
+        calloutDetail: `600 mm D · 1750–2400 mm FFL · R${CORNER_CURVE_RADIUS_MM} right corner (minimal)`,
         calloutTone: 'slate',
         bays: [
           {
@@ -583,7 +585,7 @@ export function createDiningUnit(): Unit {
             id: 'dn-oh-r',
             name: 'Overhead Right (Curved)',
             widthMm: 640,
-            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (CURVED)', type: 'single-hinged', hingeSide: 'right', heightMm: 614, number: 6, subtitle: 'Rounded outer return' }],
+            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (CURVED)', type: 'single-hinged', hingeSide: 'left', heightMm: 614, number: 6, subtitle: `R${CORNER_CURVE_RADIUS_MM} · hinged left`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner; hinged left on straight partition so flat door clears curve with minimal wasted space` }],
           },
         ],
       },
@@ -770,7 +772,7 @@ export function createDiningUnit(): Unit {
 
 /**
  * U-shaped Study Alcove modeled from the 4 attached photos (1500 W back wall ×
- * 2800 H mm ceiling, 1050 mm left return, 700 mm right return, curved outer
+ * 2800 H mm ceiling, 1700 mm left return, 1000 mm right return, curved outer
  * corners, fluted oak wall, open LED display niche, floating desk with 2
  * drawers, under-desk wire tray, double power socket, and 2 horizontal desk
  * grommets visible in Plan View).
@@ -1059,7 +1061,7 @@ export function createStudyAlcoveUnit(): Unit {
         name: 'Left Return Wall',
         widthMm: 1700,
         depthMm: 300,
-        curveRadiusMm: 50,
+        curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         zones: [
           {
             id: 'stl-filler',
@@ -1079,7 +1081,7 @@ export function createStudyAlcoveUnit(): Unit {
             topPanelThicknessMm: STRUCTURAL_PANEL_MM,
             bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
             useOuterPanels: true,
-            curveRadiusMm: 50,
+            curveRadiusMm: CORNER_CURVE_RADIUS_MM,
             bays: [
               {
                 id: 'stl-b1',
@@ -1093,8 +1095,8 @@ export function createStudyAlcoveUnit(): Unit {
                     hingeSide: 'left',
                     heightMm: 1194,
                     number: 5,
-                    subtitle: 'R50 · 3 adj. shelves (15 mm)',
-                    curveRadiusMm: 50,
+                    subtitle: `R${CORNER_CURVE_RADIUS_MM} · 3 adj. shelves (15 mm)`,
+                    curveRadiusMm: CORNER_CURVE_RADIUS_MM,
                     shelfHeightsMm: [239, 280, 290, 340],
                     notes: 'Hinged on outer left edge for full 110°+ swing; 3 adj. 15 mm shelves (239 / 280 / 290 / 340 mm A4 tier)',
                   },
@@ -1155,7 +1157,7 @@ export function createStudyAlcoveUnit(): Unit {
         name: 'Right Return Wall',
         widthMm: 1000,
         depthMm: 300,
-        curveRadiusMm: 50,
+        curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         zones: [
           {
             id: 'str-filler',
@@ -1175,7 +1177,7 @@ export function createStudyAlcoveUnit(): Unit {
             topPanelThicknessMm: STRUCTURAL_PANEL_MM,
             bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
             useOuterPanels: true,
-            curveRadiusMm: 50,
+            curveRadiusMm: CORNER_CURVE_RADIUS_MM,
             bays: [
               {
                 id: 'str-b1',
@@ -1189,8 +1191,8 @@ export function createStudyAlcoveUnit(): Unit {
                     hingeSide: 'right',
                     heightMm: 1194,
                     number: 7,
-                    subtitle: 'R50 · 3 adj. shelves (15 mm)',
-                    curveRadiusMm: 50,
+                    subtitle: `R${CORNER_CURVE_RADIUS_MM} · 3 adj. shelves (15 mm)`,
+                    curveRadiusMm: CORNER_CURVE_RADIUS_MM,
                     blindCorner: { side: 'left', widthMm: 482 },
                     shelfHeightsMm: [239, 280, 290, 340],
                     notes: '482 mm single-hinged door (hinged right) + 482 mm blind corner; 3 adj. 15 mm shelves (239 / 280 / 290 / 340 mm A4 tier) — add rear cleat/lip for 964 mm span',
