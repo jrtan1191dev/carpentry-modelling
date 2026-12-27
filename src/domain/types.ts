@@ -133,6 +133,8 @@ export interface LightingElement {
   railMm?: number
   /** Distance from unit front face in mm (used in side cross-section). */
   frontGapMm?: number
+  /** Distance from unit back wall in mm (used for LED strip side cross-section). */
+  backOffsetMm?: number
   notes?: string
   showCallout?: boolean
   calloutTitle?: string

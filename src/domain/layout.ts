@@ -285,7 +285,7 @@ export function computeCallouts(
     raw.push({
       id: `light-${light.id}`,
       targetY: light.yMm,
-      anchorX: sectionRightX - LED_BACK_OFFSET_MM,
+      anchorX: sectionRightX - (light.backOffsetMm ?? LED_BACK_OFFSET_MM),
       title: light.calloutTitle,
       detail: light.calloutDetail ?? light.notes ?? '',
       tone: 'amber',
