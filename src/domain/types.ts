@@ -46,6 +46,8 @@ export interface Compartment {
   showDimensions?: boolean
   /** Optional rounded outer corner radius in mm (rendered in Plan View). */
   curveRadiusMm?: number
+  /** Optional blind-corner span (mm) that stays open inside with no door/partition. */
+  blindCorner?: { side: 'left' | 'right'; widthMm: number }
 }
 
 export interface Bay {

@@ -109,7 +109,7 @@ export function PlanViewSvg({ unit, tradeView, showDimensions, selection, onSele
             LEFT CORNER
           </text>
           <text x={ox + leftWall.depthMm / 2} y={oy + backOhDepth / 2 + 14} textAnchor="middle" fontSize={11} fontWeight={600} fill="#047857">
-            #6 · 350×350 used
+            #5 · open inside
           </text>
         </g>
       )}
@@ -130,7 +130,7 @@ export function PlanViewSvg({ unit, tradeView, showDimensions, selection, onSele
             RIGHT CORNER
           </text>
           <text x={ox + unit.totalWidthMm - rightWall.depthMm / 2} y={oy + backOhDepth / 2 + 14} textAnchor="middle" fontSize={11} fontWeight={600} fill="#047857">
-            #8 · 350×350 used
+            #6 · open inside
           </text>
         </g>
       )}

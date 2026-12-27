@@ -636,20 +636,43 @@ export function DiagramSvg({
                             <line x1={midX + 18} y1={midY - 22} x2={midX + 18} y2={midY + 22} stroke="#94a3b8" strokeWidth={3} />
                           </g>
                         )}
-                        {comp.type === 'single-hinged' && showCarpentryDetail && (
-                          <polyline
-                            points={
-                              comp.hingeSide === 'left'
-                                ? `${cx},${cy} ${cx + cc.w},${midY} ${cx},${cy + cc.h}`
-                                : `${cx + cc.w},${cy} ${cx},${midY} ${cx + cc.w},${cy + cc.h}`
-                            }
-                            fill="none"
-                            stroke="#94a3b8"
-                            strokeWidth={2}
-                            strokeDasharray="10 8"
-                            opacity={0.6}
-                          />
-                        )}
+                        {comp.type === 'single-hinged' && showCarpentryDetail && (() => {
+                          const bc = comp.blindCorner
+                          const doorX = bc?.side === 'left' ? cx + bc.widthMm : cx
+                          const doorW = bc ? Math.max(0, cc.w - bc.widthMm) : cc.w
+                          const bcX = bc?.side === 'left' ? cx : cx + doorW
+                          return (
+                            <g>
+                              {bc && (
+                                <g>
+                                  <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="#a7f3d0" fillOpacity={0.28} stroke="#047857" strokeWidth={2} strokeDasharray="8 6" />
+                                  <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="url(#cavity-hatch)" opacity={0.3} />
+                                  <text x={bcX + bc.widthMm / 2} y={cy + 120} textAnchor="middle" fontSize={13} fontWeight={800} fill="#065f46">
+                                    BLIND CORNER
+                                  </text>
+                                  <text x={bcX + bc.widthMm / 2} y={cy + 140} textAnchor="middle" fontSize={12} fontWeight={700} fill="#047857">
+                                    {bc.widthMm} mm · NO DOOR
+                                  </text>
+                                  <text x={bcX + bc.widthMm / 2} y={cy + 158} textAnchor="middle" fontSize={11} fontWeight={600} fill="#047857">
+                                    (open inside)
+                                  </text>
+                                </g>
+                              )}
+                              <polyline
+                                points={
+                                  comp.hingeSide === 'left'
+                                    ? `${doorX},${cy} ${doorX + doorW},${midY} ${doorX},${cy + cc.h}`
+                                    : `${doorX + doorW},${cy} ${doorX},${midY} ${doorX + doorW},${cy + cc.h}`
+                                }
+                                fill="none"
+                                stroke="#64748b"
+                                strokeWidth={2}
+                                strokeDasharray="10 8"
+                                opacity={0.7}
+                              />
+                            </g>
+                          )
+                        })()}
                         {comp.type === 'drop-down' && showCarpentryDetail && (
                           <polyline
                             points={`${cx + 20},${cy + 16} ${midX},${cy + cc.h - 20} ${cx + cc.w - 20},${cy + 16}`}

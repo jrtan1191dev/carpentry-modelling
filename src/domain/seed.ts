@@ -1036,8 +1036,25 @@ export function createStudyAlcoveUnit(): Unit {
             useOuterPanels: true,
             curveRadiusMm: 50,
             bays: [
-              { id: 'stl-b1', name: 'Left Front (Curved)', widthMm: 667, compartments: [{ id: 'stl-c1', label: 'LEFT CURVED RETURN', type: 'single-hinged', hingeSide: 'left', heightMm: 1074, number: 5, subtitle: 'R50 minimal corner', curveRadiusMm: 50 }] },
-              { id: 'stl-b2', name: 'Left Rear Corner', widthMm: 'auto', compartments: [{ id: 'stl-c2', label: 'LEFT CORNER (350 D)', type: 'single-hinged', hingeSide: 'right', heightMm: 1074, number: 6, subtitle: 'Uses front void space', notes: 'Reclaims 350×350 mm corner void from back overhead — full-height usable storage' }] },
+              {
+                id: 'stl-b1',
+                name: 'Left Return (Continuous)',
+                widthMm: 'auto', // 1014 mm continuous internal width
+                compartments: [
+                  {
+                    id: 'stl-c1',
+                    label: 'LEFT RETURN (BLIND CORNER)',
+                    type: 'single-hinged',
+                    hingeSide: 'left',
+                    heightMm: 1074,
+                    number: 5,
+                    subtitle: '1014 W internal · 682 mm door opening · R50',
+                    curveRadiusMm: 50,
+                    blindCorner: { side: 'right', widthMm: 332 },
+                    notes: 'Full 1014 mm continuous interior (no divider); door opening limited to 682 mm clear of 350 mm back OH',
+                  },
+                ],
+              },
             ],
           },
           {
@@ -1094,8 +1111,25 @@ export function createStudyAlcoveUnit(): Unit {
             useOuterPanels: true,
             curveRadiusMm: 50,
             bays: [
-              { id: 'str-b0', name: 'Right Rear Corner', widthMm: 332, compartments: [{ id: 'str-c0', label: 'RIGHT CORNER (350 D)', type: 'single-hinged', hingeSide: 'left', heightMm: 1074, number: 8, subtitle: 'Uses front void space', notes: 'Reclaims 350×350 mm corner void from back overhead — full-height usable storage' }] },
-              { id: 'str-b1', name: 'Right Curved Return', widthMm: 'auto', compartments: [{ id: 'str-c1', label: 'RIGHT CURVED RETURN', type: 'single-hinged', hingeSide: 'right', heightMm: 1074, number: 7, subtitle: 'R50 minimal corner', curveRadiusMm: 50 }] },
+              {
+                id: 'str-b1',
+                name: 'Right Return (Continuous)',
+                widthMm: 'auto', // 664 mm continuous internal width
+                compartments: [
+                  {
+                    id: 'str-c1',
+                    label: 'RIGHT RETURN (BLIND CORNER)',
+                    type: 'single-hinged',
+                    hingeSide: 'right',
+                    heightMm: 1074,
+                    number: 6,
+                    subtitle: '664 W internal · 332 mm door opening · R50',
+                    curveRadiusMm: 50,
+                    blindCorner: { side: 'left', widthMm: 332 },
+                    notes: 'Full 664 mm continuous interior (no divider); door opening limited to 332 mm clear of 350 mm back OH',
+                  },
+                ],
+              },
             ],
           },
           {
