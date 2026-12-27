@@ -1,0 +1,1274 @@
+import React, { useRef, useState } from 'react'
+import { computeCallouts } from '../domain/layout'
+import type { ComputedLayout, SelectionTarget, TradeView, Unit } from '../domain/types'
+
+interface DiagramSvgProps {
+  unit: Unit
+  layout: ComputedLayout
+  tradeView: TradeView
+  showDimensions: boolean
+  showCallouts: boolean
+  selection: SelectionTarget
+  svgRef?: React.RefObject<SVGSVGElement | null>
+  interactive?: boolean
+  onSelect?: (target: SelectionTarget) => void
+  onMoveFixture?: (id: string, xMm: number, yMm: number) => void
+  onMoveGrommet?: (id: string, xMm: number, yMm: number) => void
+  onMoveWallPoint?: (id: string, xMm: number, heightFromFloorMm: number) => void
+}
+
+const ELEV_X = 560
+const ELEV_Y = 270
+const SECTION_GAP = 630
+const CALLOUT_WIDTH = 450
+const VIEW_HEIGHT = 3380
+
+const TONE_STYLES = {
+  blue: { stroke: '#1d4ed8', fill: '#eff6ff', border: '#93c5fd', title: '#1d4ed8' },
+  slate: { stroke: '#334155', fill: '#f8fafc', border: '#cbd5e1', title: '#334155' },
+  amber: { stroke: '#92400e', fill: '#fffbeb', border: '#fcd34d', title: '#92400e' },
+  sky: { stroke: '#0369a1', fill: '#f0f9ff', border: '#38bdf8', title: '#0369a1' },
+} as const
+
+function fmt(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '')
+}
+
+function snap(value: number, step = 5): number {
+  return Math.round(value / step) * step
+}
+
+function isSelected(selection: SelectionTarget, kind: string, id?: string): boolean {
+  if (!selection || selection.kind !== kind) return false
+  if (kind === 'unit') return true
+  return 'id' in selection && selection.id === id
+}
+
+function DimLineH({
+  x1,
+  x2,
+  y,
+  label,
+  color = '#334155',
+  fontSize = 20,
+  extTop,
+}: {
+  x1: number
+  x2: number
+  y: number
+  label: string
+  color?: string
+  fontSize?: number
+  extTop?: number
+}) {
+  const mid = (x1 + x2) / 2
+  const w = Math.max(36, label.length * fontSize * 0.62 + 16)
+  return (
+    <g>
+      {extTop !== undefined && (
+        <>
+          <line x1={x1} y1={extTop} x2={x1} y2={y + 8} stroke={color} strokeWidth={1.3} opacity={0.35} />
+          <line x1={x2} y1={extTop} x2={x2} y2={y + 8} stroke={color} strokeWidth={1.3} opacity={0.35} />
+        </>
+      )}
+      <line x1={x1} y1={y} x2={x2} y2={y} stroke={color} strokeWidth={2} />
+      <polygon points={`${x1},${y} ${x1 + 10},${y - 4.5} ${x1 + 10},${y + 4.5}`} fill={color} />
+      <polygon points={`${x2},${y} ${x2 - 10},${y - 4.5} ${x2 - 10},${y + 4.5}`} fill={color} />
+      <rect x={mid - w / 2} y={y - fontSize * 0.72} width={w} height={fontSize * 1.15} rx={4} fill="#ffffff" opacity={0.95} />
+      <text x={mid} y={y + fontSize * 0.12} textAnchor="middle" fontSize={fontSize} fontWeight={700} fill={color}>
+        {label}
+      </text>
+    </g>
+  )
+}
+
+function DimLineV({
+  x,
+  y1,
+  y2,
+  label,
+  color = '#334155',
+  fontSize = 20,
+  extRight,
+}: {
+  x: number
+  y1: number
+  y2: number
+  label: string
+  color?: string
+  fontSize?: number
+  extRight?: number
+}) {
+  const mid = (y1 + y2) / 2
+  const w = Math.max(36, label.length * fontSize * 0.62 + 14)
+  return (
+    <g>
+      {extRight !== undefined && (
+        <>
+          <line x1={x - 6} y1={y1} x2={extRight} y2={y1} stroke={color} strokeWidth={1.3} opacity={0.35} />
+          <line x1={x - 6} y1={y2} x2={extRight} y2={y2} stroke={color} strokeWidth={1.3} opacity={0.35} />
+        </>
+      )}
+      <line x1={x} y1={y1} x2={x} y2={y2} stroke={color} strokeWidth={2} />
+      <polygon points={`${x},${y1} ${x - 4.5},${y1 + 10} ${x + 4.5},${y1 + 10}`} fill={color} />
+      <polygon points={`${x},${y2} ${x - 4.5},${y2 - 10} ${x + 4.5},${y2 - 10}`} fill={color} />
+      <rect
+        x={x - fontSize * 0.65}
+        y={mid - w / 2}
+        width={fontSize * 1.25}
+        height={w}
+        rx={4}
+        fill="#ffffff"
+        opacity={0.95}
+      />
+      <text
+        x={x}
+        y={mid}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={fontSize}
+        fontWeight={700}
+        fill={color}
+        transform={`rotate(-90 ${x} ${mid})`}
+      >
+        {label}
+      </text>
+    </g>
+  )
+}
+
+interface DragState {
+  kind: 'fixture' | 'grommet' | 'wallPoint'
+  id: string
+  startX: number
+  startY: number
+  originX: number
+  originY: number
+}
+
+/**
+ * Renders the unified 2D Elevation and vertically synced Side Cross-Section
+ * with trade-view filtering, dimension chains, callouts, and optional dragging.
+ */
+export function DiagramSvg({
+  unit,
+  layout,
+  tradeView,
+  showDimensions,
+  showCallouts,
+  selection,
+  svgRef,
+  interactive = true,
+  onSelect,
+  onMoveFixture,
+  onMoveGrommet,
+  onMoveWallPoint,
+}: DiagramSvgProps) {
+  const internalRef = useRef<SVGSVGElement | null>(null)
+  const activeRef = svgRef ?? internalRef
+  const [drag, setDrag] = useState<DragState | null>(null)
+
+  const showCarpentryDetail = tradeView !== 'electrical'
+  const showElectricalDetail = tradeView !== 'carpentry'
+
+  const sectionRightX = ELEV_X + unit.totalWidthMm + SECTION_GAP + layout.maxDepthMm
+  const viewWidth = sectionRightX + (showCallouts ? CALLOUT_WIDTH + 140 : 120)
+  const callouts = showCallouts ? computeCallouts(unit, layout, tradeView, sectionRightX) : []
+
+  const trackLight = unit.lighting.find((l) => l.kind === 'track-light')
+  const firstOverhead = layout.zones[1] ?? layout.zones[0]
+  const lastConsole = layout.zones[layout.zones.length - 1]
+  const upperDepth = layout.zones[0]?.zone.depthMm ?? 450
+  const maxDepth = layout.maxDepthMm
+
+  function clientToSvg(e: React.PointerEvent) {
+    const svg = activeRef.current
+    if (!svg) return { x: 0, y: 0 }
+    const pt = svg.createSVGPoint()
+    pt.x = e.clientX
+    pt.y = e.clientY
+    const ctm = svg.getScreenCTM()
+    if (!ctm) return { x: 0, y: 0 }
+    const transformed = pt.matrixTransform(ctm.inverse())
+    return { x: transformed.x, y: transformed.y }
+  }
+
+  function handlePointerMove(e: React.PointerEvent<SVGSVGElement>) {
+    if (!drag) return
+    const pt = clientToSvg(e)
+    const dx = pt.x - drag.startX
+    const dy = pt.y - drag.startY
+    if (drag.kind === 'fixture' && onMoveFixture) {
+      onMoveFixture(drag.id, snap(drag.originX + dx), snap(drag.originY + dy))
+    } else if (drag.kind === 'grommet' && onMoveGrommet) {
+      onMoveGrommet(drag.id, snap(drag.originX + dx), snap(drag.originY + dy))
+    } else if (drag.kind === 'wallPoint' && onMoveWallPoint) {
+      onMoveWallPoint(drag.id, snap(drag.originX + dx), Math.max(0, snap(drag.originY - dy)))
+    }
+  }
+
+  function handlePointerUp() {
+    if (drag) setDrag(null)
+  }
+
+  return (
+    <svg
+      ref={activeRef}
+      viewBox={`0 0 ${viewWidth} ${VIEW_HEIGHT}`}
+      className="h-auto w-full rounded-lg bg-white select-none"
+      onPointerMove={interactive ? handlePointerMove : undefined}
+      onPointerUp={interactive ? handlePointerUp : undefined}
+      onPointerLeave={interactive ? handlePointerUp : undefined}
+      onClick={() => interactive && onSelect?.({ kind: 'unit' })}
+    >
+      <defs>
+        <pattern id="cavity-hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="16" stroke="#cbd5e1" strokeWidth="2" />
+        </pattern>
+        <linearGradient id="led-glow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* Sheet Header */}
+      <text x={viewWidth / 2} y={64} textAnchor="middle" fontSize={40} fontWeight={800} fill="#0f172a">
+        {unit.name} — {unit.subtitle || 'UNIFIED 2D ELEVATION & SIDE CROSS-SECTION'} ({unit.totalWidthMm} W × {unit.totalHeightMm} H mm)
+      </text>
+      <text x={viewWidth / 2} y={102} textAnchor="middle" fontSize={21} fontWeight={600} fill="#475569">
+        Structural: {unit.panels.structural} mm | Partition/Shelf: {unit.panels.partition} mm | Console Top: {unit.panels.deck} mm | Plinth: {unit.panels.plinth} mm
+        {trackLight?.frontGapMm ? ` | Track Light Gap: ${trackLight.frontGapMm} mm` : ''} | Depths: {upperDepth}
+        {maxDepth !== upperDepth ? ` / ${maxDepth}` : ''} mm
+        {unit.roomContext ? ` | ${unit.roomContext}` : ''}
+      </text>
+
+      {/* ELEVATION TOTAL WIDTH */}
+      {showDimensions && (
+        <DimLineH
+          x1={ELEV_X}
+          x2={ELEV_X + unit.totalWidthMm}
+          y={142}
+          label={`${unit.totalWidthMm} mm TOTAL WIDTH`}
+          color="#047857"
+          fontSize={24}
+          extTop={ELEV_Y}
+        />
+      )}
+
+      {/* Top Overhead bay width ticks */}
+      {showDimensions && firstOverhead && firstOverhead.bays.length > 1 && (
+        <g>
+          {firstOverhead.zone.useOuterPanels && (
+            <>
+              <text x={ELEV_X + unit.panels.structural / 2} y={198} textAnchor="middle" fontSize={18} fontWeight={700} fill="#92400e">
+                {unit.panels.structural}
+              </text>
+              <text
+                x={ELEV_X + unit.totalWidthMm - unit.panels.structural / 2}
+                y={198}
+                textAnchor="middle"
+                fontSize={18}
+                fontWeight={700}
+                fill="#92400e"
+              >
+                {unit.panels.structural}
+              </text>
+            </>
+          )}
+          {firstOverhead.bays.map((cb, idx) => (
+            <g key={`oh-dim-${cb.bay.id}`}>
+              <DimLineH
+                x1={ELEV_X + cb.x}
+                x2={ELEV_X + cb.x + cb.w}
+                y={198}
+                label={fmt(cb.w)}
+                color="#334155"
+                fontSize={20}
+              />
+              {idx < firstOverhead.bays.length - 1 && (
+                <text
+                  x={ELEV_X + cb.x + cb.w + unit.panels.partition / 2}
+                  y={198}
+                  textAnchor="middle"
+                  fontSize={17}
+                  fontWeight={700}
+                  fill="#92400e"
+                >
+                  {unit.panels.partition}
+                </text>
+              )}
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* Bottom Console bay width ticks */}
+      {showDimensions && lastConsole && lastConsole.bays.length > 1 && (
+        <g>
+          {lastConsole.zone.useOuterPanels && (
+            <>
+              <text x={ELEV_X + unit.panels.structural / 2} y={ELEV_Y + unit.totalHeightMm + 52} textAnchor="middle" fontSize={18} fontWeight={700} fill="#78350f">
+                {unit.panels.structural}
+              </text>
+              <text
+                x={ELEV_X + unit.totalWidthMm - unit.panels.structural / 2}
+                y={ELEV_Y + unit.totalHeightMm + 52}
+                textAnchor="middle"
+                fontSize={18}
+                fontWeight={700}
+                fill="#78350f"
+              >
+                {unit.panels.structural}
+              </text>
+            </>
+          )}
+          {lastConsole.bays.map((cb, idx) => (
+            <g key={`con-dim-${cb.bay.id}`}>
+              <DimLineH
+                x1={ELEV_X + cb.x}
+                x2={ELEV_X + cb.x + cb.w}
+                y={ELEV_Y + unit.totalHeightMm + 52}
+                label={fmt(cb.w)}
+                color="#92400e"
+                fontSize={20}
+              />
+              {idx < lastConsole.bays.length - 1 && (
+                <text
+                  x={ELEV_X + cb.x + cb.w + unit.panels.partition / 2}
+                  y={ELEV_Y + unit.totalHeightMm + 52}
+                  textAnchor="middle"
+                  fontSize={17}
+                  fontWeight={700}
+                  fill="#78350f"
+                >
+                  {unit.panels.partition}
+                </text>
+              )}
+            </g>
+          ))}
+          <DimLineH
+            x1={ELEV_X}
+            x2={ELEV_X + unit.totalWidthMm}
+            y={ELEV_Y + unit.totalHeightMm + 112}
+            label={`${unit.totalWidthMm} mm TOTAL WIDTH (BOTTOM CONSOLE)`}
+            color="#047857"
+            fontSize={23}
+            extTop={ELEV_Y + unit.totalHeightMm}
+          />
+        </g>
+      )}
+
+      {/* Left-side vertical dimension chains */}
+      {showDimensions && (
+        <g>
+          <DimLineV
+            x={240}
+            y1={ELEV_Y}
+            y2={ELEV_Y + unit.totalHeightMm}
+            label={`${unit.totalHeightMm} mm TOTAL`}
+            color="#047857"
+            fontSize={24}
+            extRight={ELEV_X}
+          />
+          {layout.zones.map((cz, i) => (
+            <DimLineV
+              key={`zdim-${cz.zone.id}`}
+              x={340}
+              y1={ELEV_Y + cz.y}
+              y2={ELEV_Y + cz.y + cz.h}
+              label={fmt(cz.h)}
+              color={i === 0 ? '#1d4ed8' : i === layout.zones.length - 1 ? '#047857' : '#334155'}
+              fontSize={20}
+              extRight={ELEV_X}
+            />
+          ))}
+          {/* Fine compartment + panel ticks */}
+          {layout.zones.map((cz) => {
+            const firstBay = cz.bays[0]
+            if (!firstBay || cz.zone.heightMm === 90) return null
+            return (
+              <g key={`fdim-${cz.zone.id}`}>
+                {cz.zone.topPanelThicknessMm > 0 && (
+                  <text
+                    x={462}
+                    y={ELEV_Y + cz.y + cz.zone.topPanelThicknessMm / 2 + 5}
+                    textAnchor="middle"
+                    fontSize={16}
+                    fontWeight={700}
+                    fill="#b45309"
+                  >
+                    {cz.zone.topPanelThicknessMm}
+                  </text>
+                )}
+                {firstBay.compartments.map((cc, ci) => (
+                  <g key={`cdim-${cc.compartment.id}`}>
+                    <text
+                      x={462}
+                      y={ELEV_Y + cc.y + cc.h / 2 + 6}
+                      textAnchor="middle"
+                      fontSize={18}
+                      fontWeight={700}
+                      fill="#334155"
+                    >
+                      {fmt(cc.h)}
+                    </text>
+                    {ci < firstBay.compartments.length - 1 && (
+                      <text
+                        x={462}
+                        y={ELEV_Y + cc.y + cc.h + unit.panels.partition / 2 + 5}
+                        textAnchor="middle"
+                        fontSize={14}
+                        fontWeight={700}
+                        fill="#b45309"
+                      >
+                        {unit.panels.partition}
+                      </text>
+                    )}
+                  </g>
+                ))}
+                {cz.zone.bottomPanelThicknessMm > 0 && (
+                  <text
+                    x={462}
+                    y={ELEV_Y + cz.y + cz.h - cz.zone.bottomPanelThicknessMm / 2 + 5}
+                    textAnchor="middle"
+                    fontSize={16}
+                    fontWeight={700}
+                    fill="#b45309"
+                  >
+                    {cz.zone.bottomPanelThicknessMm}
+                  </text>
+                )}
+              </g>
+            )
+          })}
+        </g>
+      )}
+
+      {/* ELEVATION BODY */}
+      <g>
+        {/* Outer silhouette */}
+        <rect
+          x={ELEV_X}
+          y={ELEV_Y}
+          width={unit.totalWidthMm}
+          height={unit.totalHeightMm}
+          fill="#f8fafc"
+          stroke="#0f172a"
+          strokeWidth={4}
+        />
+
+        {layout.zones.map((cz) => {
+          const z = cz.zone
+          const zoneSel = isSelected(selection, 'zone', z.id)
+          return (
+            <g key={z.id}>
+              {/* Zone structural background */}
+              <rect
+                x={ELEV_X}
+                y={ELEV_Y + cz.y}
+                width={unit.totalWidthMm}
+                height={cz.h}
+                fill={z.useOuterPanels ? '#d97706' : '#eff6ff'}
+                fillOpacity={z.useOuterPanels ? 0.16 : 0.7}
+                stroke={zoneSel ? '#2563eb' : '#94a3b8'}
+                strokeWidth={zoneSel ? 5 : 2}
+                onClick={(e) => {
+                  if (!interactive) return
+                  e.stopPropagation()
+                  onSelect?.({ kind: 'zone', id: z.id })
+                }}
+              />
+
+              {/* Top structural panel */}
+              {z.topPanelThicknessMm > 0 && (
+                <g>
+                  <rect
+                    x={ELEV_X}
+                    y={ELEV_Y + cz.y}
+                    width={unit.totalWidthMm}
+                    height={z.topPanelThicknessMm}
+                    fill="#fde68a"
+                    stroke="#b45309"
+                    strokeWidth={1.5}
+                  />
+                  {z.topPanelLabel && (
+                    <text
+                      x={ELEV_X + unit.totalWidthMm / 2}
+                      y={ELEV_Y + cz.y + z.topPanelThicknessMm / 2 + 7}
+                      textAnchor="middle"
+                      fontSize={18}
+                      fontWeight={800}
+                      fill="#78350f"
+                    >
+                      {z.topPanelThicknessMm} mm {z.topPanelLabel}
+                    </text>
+                  )}
+                </g>
+              )}
+
+              {/* Bottom structural panel / plinth */}
+              {z.bottomPanelThicknessMm > 0 && (
+                <g>
+                  <rect
+                    x={ELEV_X}
+                    y={ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm}
+                    width={unit.totalWidthMm}
+                    height={z.bottomPanelThicknessMm}
+                    fill="#fde68a"
+                    stroke="#b45309"
+                    strokeWidth={1.5}
+                  />
+                  {z.bottomPanelLabel && (
+                    <text
+                      x={ELEV_X + unit.totalWidthMm / 2}
+                      y={ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm / 2 + 7}
+                      textAnchor="middle"
+                      fontSize={18}
+                      fontWeight={800}
+                      fill="#78350f"
+                    >
+                      {z.bottomPanelThicknessMm} mm {z.bottomPanelLabel}
+                    </text>
+                  )}
+                </g>
+              )}
+
+              {/* Compartments */}
+              {cz.bays.map((cb) => (
+                <g key={cb.bay.id}>
+                  {cb.compartments.map((cc) => {
+                    const comp = cc.compartment
+                    const cx = ELEV_X + cc.x
+                    const cy = ELEV_Y + cc.y
+                    const midX = cx + cc.w / 2
+                    const midY = cy + cc.h / 2
+                    const sel = isSelected(selection, 'compartment', comp.id)
+                    const isDark = comp.type === 'drop-down' && comp.darkGlass
+                    const isNiche = comp.type === 'open-niche'
+                    const isCavity = comp.type === 'cavity'
+                    const isFiller = comp.type === 'filler'
+
+                    const fill = isDark
+                      ? '#1e293b'
+                      : isNiche
+                        ? '#fef3c7'
+                        : isCavity
+                          ? '#f1f5f9'
+                          : isFiller
+                            ? '#dbeafe'
+                            : '#ffffff'
+
+                    return (
+                      <g
+                        key={comp.id}
+                        className={interactive ? 'cursor-pointer' : undefined}
+                        onClick={(e) => {
+                          if (!interactive) return
+                          e.stopPropagation()
+                          onSelect?.({ kind: 'compartment', id: comp.id, bayId: cb.bay.id, zoneId: z.id })
+                        }}
+                      >
+                        <rect
+                          x={cx}
+                          y={cy}
+                          width={cc.w}
+                          height={cc.h}
+                          fill={fill}
+                          stroke={sel ? '#2563eb' : isFiller ? '#60a5fa' : '#475569'}
+                          strokeWidth={sel ? 6 : 2}
+                        />
+
+                        {/* Door graphics */}
+                        {comp.type === 'double-hinged' && showCarpentryDetail && (
+                          <g opacity={0.55}>
+                            <line x1={midX} y1={cy} x2={midX} y2={cy + cc.h} stroke="#64748b" strokeWidth={2} />
+                            <line x1={midX - 18} y1={midY - 22} x2={midX - 18} y2={midY + 22} stroke="#94a3b8" strokeWidth={3} />
+                            <line x1={midX + 18} y1={midY - 22} x2={midX + 18} y2={midY + 22} stroke="#94a3b8" strokeWidth={3} />
+                          </g>
+                        )}
+                        {comp.type === 'single-hinged' && showCarpentryDetail && (
+                          <polyline
+                            points={
+                              comp.hingeSide === 'left'
+                                ? `${cx},${cy} ${cx + cc.w},${midY} ${cx},${cy + cc.h}`
+                                : `${cx + cc.w},${cy} ${cx},${midY} ${cx + cc.w},${cy + cc.h}`
+                            }
+                            fill="none"
+                            stroke="#94a3b8"
+                            strokeWidth={2}
+                            strokeDasharray="10 8"
+                            opacity={0.6}
+                          />
+                        )}
+                        {comp.type === 'drop-down' && showCarpentryDetail && (
+                          <polyline
+                            points={`${cx + 20},${cy + 16} ${midX},${cy + cc.h - 20} ${cx + cc.w - 20},${cy + 16}`}
+                            fill="none"
+                            stroke="#64748b"
+                            strokeWidth={2}
+                            strokeDasharray="10 8"
+                            opacity={0.6}
+                          />
+                        )}
+                        {comp.type === 'drawer' && showCarpentryDetail && (
+                          <rect x={midX - 70} y={cy + 36} width={140} height={10} rx={5} fill="#94a3b8" />
+                        )}
+                        {isNiche && comp.led && (
+                          <rect x={cx + 8} y={cy + 4} width={cc.w - 16} height={10} rx={3} fill="#f59e0b" />
+                        )}
+
+                        {/* Filler text */}
+                        {isFiller && (
+                          <text x={midX} y={midY + 7} textAnchor="middle" fontSize={20} fontWeight={800} fill="#1e3a8a">
+                            {comp.label}
+                          </text>
+                        )}
+
+                        {/* Number badge + internal dimension labels */}
+                        {!isFiller && !isCavity && showCarpentryDetail && (
+                          <g>
+                            {cc.number > 0 && (
+                              <>
+                                <circle
+                                  cx={midX}
+                                  cy={cy + (cc.h > 260 ? 58 : 42)}
+                                  r={20}
+                                  fill={isDark ? '#f8fafc' : '#1e293b'}
+                                />
+                                <text
+                                  x={midX}
+                                  y={cy + (cc.h > 260 ? 65 : 49)}
+                                  textAnchor="middle"
+                                  fontSize={20}
+                                  fontWeight={800}
+                                  fill={isDark ? '#0f172a' : '#ffffff'}
+                                >
+                                  {cc.number}
+                                </text>
+                              </>
+                            )}
+                            {cc.h >= 280 && (
+                              <text
+                                x={midX}
+                                y={midY + 8}
+                                textAnchor="middle"
+                                fontSize={20}
+                                fontWeight={800}
+                                fill={isDark ? '#f8fafc' : isNiche ? '#78350f' : '#1e293b'}
+                              >
+                                {comp.label}
+                              </text>
+                            )}
+                            <text
+                              x={midX}
+                              y={midY + (cc.h >= 280 ? 40 : 12)}
+                              textAnchor="middle"
+                              fontSize={19}
+                              fontWeight={700}
+                              fill={isDark ? '#fde68a' : isNiche ? '#78350f' : '#334155'}
+                            >
+                              {fmt(cc.w)} × {fmt(cc.h)} mm{comp.subtitle ? ` · ${comp.subtitle}` : ''}
+                            </text>
+                            {cc.leafWidthMm !== null && cc.leafCount === 2 && (
+                              <text
+                                x={midX}
+                                y={midY + (cc.h >= 280 ? 68 : 38)}
+                                textAnchor="middle"
+                                fontSize={17}
+                                fontWeight={600}
+                                fill={isDark ? '#cbd5e1' : '#64748b'}
+                              >
+                                2× ~{fmt(cc.leafWidthMm)} mm/leaf
+                              </text>
+                            )}
+                          </g>
+                        )}
+                      </g>
+                    )
+                  })}
+                </g>
+              ))}
+            </g>
+          )
+        })}
+
+        {/* Lighting Elements (LED Strips) */}
+        {showElectricalDetail &&
+          unit.lighting
+            .filter((l) => l.kind === 'led-strip')
+            .map((light) => {
+              const lx = ELEV_X + light.xMm
+              const ly = ELEV_Y + light.yMm
+              const sel = isSelected(selection, 'lighting', light.id)
+              return (
+                <g
+                  key={light.id}
+                  className={interactive ? 'cursor-pointer' : undefined}
+                  onClick={(e) => {
+                    if (!interactive) return
+                    e.stopPropagation()
+                    onSelect?.({ kind: 'lighting', id: light.id })
+                  }}
+                >
+                  <rect x={lx} y={ly} width={light.widthMm} height={90} fill="url(#led-glow)" />
+                  <rect
+                    x={lx}
+                    y={ly - 6}
+                    width={light.widthMm}
+                    height={12}
+                    rx={4}
+                    fill="#f59e0b"
+                    stroke={sel ? '#2563eb' : '#b45309'}
+                    strokeWidth={sel ? 4 : 1.5}
+                  />
+                  <text x={lx + light.widthMm / 2} y={ly + 32} textAnchor="middle" fontSize={17} fontWeight={800} fill="#92400e">
+                    {light.label}
+                  </text>
+                </g>
+              )
+            })}
+
+        {/* Fixtures (TV, Soundbar, VESA Anchor, Batten) */}
+        {unit.fixtures.map((fx) => {
+          const cz = layout.zoneMap.get(fx.zoneId)
+          if (!cz) return null
+          const cb = fx.bayId ? layout.bayMap.get(fx.bayId) : undefined
+          const fxX = ELEV_X + (cb ? cb.x : 0) + fx.xMm
+          const fxY = ELEV_Y + cz.y + fx.yMm
+          const sel = isSelected(selection, 'fixture', fx.id)
+          const dimmed = tradeView === 'electrical' && (fx.kind === 'tv' || fx.kind === 'soundbar')
+
+          return (
+            <g
+              key={fx.id}
+              opacity={dimmed ? 0.35 : 1}
+              className={interactive ? 'cursor-grab active:cursor-grabbing' : undefined}
+              onClick={(e) => {
+                if (!interactive) return
+                e.stopPropagation()
+                onSelect?.({ kind: 'fixture', id: fx.id })
+              }}
+              onPointerDown={(e) => {
+                if (!interactive || !onMoveFixture) return
+                e.stopPropagation()
+                const pt = clientToSvg(e)
+                setDrag({ kind: 'fixture', id: fx.id, startX: pt.x, startY: pt.y, originX: fx.xMm, originY: fx.yMm })
+                onSelect?.({ kind: 'fixture', id: fx.id })
+              }}
+            >
+              {fx.kind === 'tv' && (
+                <>
+                  <rect
+                    x={fxX}
+                    y={fxY}
+                    width={fx.widthMm}
+                    height={fx.heightMm}
+                    rx={10}
+                    fill="#0f172a"
+                    stroke={sel ? '#38bdf8' : '#334155'}
+                    strokeWidth={sel ? 8 : 5}
+                  />
+                  <rect x={fxX + 16} y={fxY + 16} width={fx.widthMm - 32} height={fx.heightMm - 32} rx={4} fill="#1e293b" />
+                  <text x={fxX + fx.widthMm / 2} y={fxY + 150} textAnchor="middle" fontSize={34} fontWeight={800} fill="#f8fafc">
+                    {fx.label}
+                  </text>
+                  {fx.subtitle && (
+                    <text x={fxX + fx.widthMm / 2} y={fxY + 190} textAnchor="middle" fontSize={22} fontWeight={600} fill="#94a3b8">
+                      {fx.subtitle}
+                    </text>
+                  )}
+                  {showDimensions && cb && (
+                    <>
+                      <DimLineH x1={ELEV_X + cb.x} x2={fxX} y={fxY + fx.heightMm / 2} label={fmt(fx.xMm)} color="#1d4ed8" fontSize={18} />
+                      <DimLineH
+                        x1={fxX + fx.widthMm}
+                        x2={ELEV_X + cb.x + cb.w}
+                        y={fxY + fx.heightMm / 2}
+                        label={fmt(cb.w - fx.xMm - fx.widthMm)}
+                        color="#1d4ed8"
+                        fontSize={18}
+                      />
+                      <DimLineV x={fxX + fx.widthMm / 2 - 360} y1={ELEV_Y + cz.y} y2={fxY} label={fmt(fx.yMm)} color="#1d4ed8" fontSize={18} />
+                    </>
+                  )}
+                </>
+              )}
+              {fx.kind === 'vesa' && (
+                <>
+                  <rect
+                    x={fxX}
+                    y={fxY}
+                    width={fx.widthMm}
+                    height={fx.heightMm}
+                    rx={6}
+                    fill="#0ea5e9"
+                    fillOpacity={0.18}
+                    stroke={sel ? '#2563eb' : '#38bdf8'}
+                    strokeWidth={sel ? 6 : 3}
+                    strokeDasharray="10 6"
+                  />
+                  {[
+                    [fxX + 18, fxY + 18],
+                    [fxX + fx.widthMm - 18, fxY + 18],
+                    [fxX + 18, fxY + fx.heightMm - 18],
+                    [fxX + fx.widthMm - 18, fxY + fx.heightMm - 18],
+                  ].map(([ax, ay], i) => (
+                    <circle key={i} cx={ax} cy={ay} r={7} fill="#38bdf8" stroke="#0f172a" strokeWidth={2} />
+                  ))}
+                  <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm / 2 - 4} textAnchor="middle" fontSize={17} fontWeight={800} fill="#7dd3fc">
+                    {fx.label}
+                  </text>
+                  {fx.subtitle && (
+                    <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm / 2 + 18} textAnchor="middle" fontSize={14} fontWeight={600} fill="#bae6fd">
+                      {fx.subtitle}
+                    </text>
+                  )}
+                </>
+              )}
+              {fx.kind === 'batten' && (
+                <>
+                  <rect
+                    x={fxX}
+                    y={fxY}
+                    width={fx.widthMm}
+                    height={fx.heightMm}
+                    rx={4}
+                    fill="#d97706"
+                    fillOpacity={0.85}
+                    stroke={sel ? '#2563eb' : '#92400e'}
+                    strokeWidth={sel ? 5 : 2}
+                  />
+                  <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm / 2 + 6} textAnchor="middle" fontSize={15} fontWeight={800} fill="#fef3c7">
+                    {fx.label}
+                  </text>
+                </>
+              )}
+              {fx.kind === 'soundbar' && (
+                <>
+                  <rect
+                    x={fxX}
+                    y={fxY}
+                    width={fx.widthMm}
+                    height={fx.heightMm}
+                    rx={8}
+                    fill="#1e293b"
+                    stroke={sel ? '#38bdf8' : '#0f172a'}
+                    strokeWidth={sel ? 6 : 3}
+                  />
+                  <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm / 2 + 7} textAnchor="middle" fontSize={20} fontWeight={800} fill="#e2e8f0">
+                    {fx.label}
+                  </text>
+                  {showDimensions && (
+                    <>
+                      <DimLineV
+                        x={fxX + fx.widthMm / 2 - 20}
+                        y1={fxY - 98}
+                        y2={fxY}
+                        label="98"
+                        color="#1d4ed8"
+                        fontSize={16}
+                      />
+                      <DimLineV
+                        x={fxX + fx.widthMm / 2 - 20}
+                        y1={fxY + fx.heightMm}
+                        y2={ELEV_Y + cz.y + cz.h}
+                        label={fmt(cz.h - fx.yMm - fx.heightMm)}
+                        color="#1d4ed8"
+                        fontSize={16}
+                      />
+                    </>
+                  )}
+                </>
+              )}
+              {fx.kind === 'custom' && (
+                <>
+                  <rect
+                    x={fxX}
+                    y={fxY}
+                    width={fx.widthMm}
+                    height={fx.heightMm}
+                    rx={6}
+                    fill="#334155"
+                    fillOpacity={0.2}
+                    stroke={sel ? '#2563eb' : '#334155'}
+                    strokeWidth={sel ? 6 : 3}
+                  />
+                  <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm / 2 + 6} textAnchor="middle" fontSize={18} fontWeight={700} fill="#1e293b">
+                    {fx.label}
+                  </text>
+                </>
+              )}
+            </g>
+          )
+        })}
+
+        {/* Wire Trunks (orthogonal dashed routing between grommets) */}
+        {showElectricalDetail &&
+          unit.wireTrunks.map((wt) => {
+            const toG = layout.grommetMap.get(wt.toGrommetId)
+            if (!toG) return null
+            const chanY = ELEV_Y + wt.channelYMm
+            const toX = ELEV_X + toG.xMm
+            const toY = ELEV_Y + toG.yMm
+            const sel = isSelected(selection, 'wireTrunk', wt.id)
+            return (
+              <g
+                key={wt.id}
+                className={interactive ? 'cursor-pointer' : undefined}
+                onClick={(e) => {
+                  if (!interactive) return
+                  e.stopPropagation()
+                  onSelect?.({ kind: 'wireTrunk', id: wt.id })
+                }}
+              >
+                {wt.fromGrommetIds.map((fid) => {
+                  const fg = layout.grommetMap.get(fid)
+                  if (!fg) return null
+                  const fx = ELEV_X + fg.xMm
+                  const fy = ELEV_Y + fg.yMm
+                  return (
+                    <polyline
+                      key={fid}
+                      points={`${fx},${fy} ${fx},${chanY} ${toX},${chanY} ${toX},${toY}`}
+                      fill="none"
+                      stroke={sel ? '#2563eb' : '#0284c7'}
+                      strokeWidth={sel ? 7 : 4}
+                      strokeDasharray="14 8"
+                    />
+                  )
+                })}
+                <rect x={toX - 360} y={chanY - 20} width={340} height={30} rx={6} fill="#e0f2fe" stroke="#0284c7" strokeWidth={2} />
+                <text x={toX - 190} y={chanY} textAnchor="middle" fontSize={14} fontWeight={800} fill="#0369a1">
+                  {wt.label}
+                </text>
+              </g>
+            )
+          })}
+
+        {/* Grommets */}
+        {showElectricalDetail &&
+          unit.grommets.map((g) => {
+            const gx = ELEV_X + g.xMm
+            const gy = ELEV_Y + g.yMm
+            const r = Math.max(16, g.diameterMm / 2)
+            const sel = isSelected(selection, 'grommet', g.id)
+            const isPower = g.purpose === 'power'
+            const ringColor = isPower ? '#d97706' : '#0284c7'
+            const placeAbove = g.yMm >= 1980 && g.yMm < 2100
+            const boxY = placeAbove ? gy - r - 48 : gy + r + 8
+            return (
+              <g
+                key={g.id}
+                className={interactive ? 'cursor-grab active:cursor-grabbing' : undefined}
+                onClick={(e) => {
+                  if (!interactive) return
+                  e.stopPropagation()
+                  onSelect?.({ kind: 'grommet', id: g.id })
+                }}
+                onPointerDown={(e) => {
+                  if (!interactive || !onMoveGrommet) return
+                  e.stopPropagation()
+                  const pt = clientToSvg(e)
+                  setDrag({ kind: 'grommet', id: g.id, startX: pt.x, startY: pt.y, originX: g.xMm, originY: g.yMm })
+                  onSelect?.({ kind: 'grommet', id: g.id })
+                }}
+              >
+                <circle cx={gx} cy={gy} r={r} fill={isPower ? '#fef3c7' : '#e0f2fe'} stroke={sel ? '#2563eb' : ringColor} strokeWidth={sel ? 6 : 4} />
+                <line x1={gx - r + 4} y1={gy} x2={gx + r - 4} y2={gy} stroke={ringColor} strokeWidth={1.5} />
+                <line x1={gx} y1={gy - r + 4} x2={gx} y2={gy + r - 4} stroke={ringColor} strokeWidth={1.5} />
+                <rect x={gx - 125} y={boxY} width={250} height={42} rx={6} fill="#ffffff" fillOpacity={0.94} stroke={ringColor} strokeWidth={1.5} />
+                <text x={gx} y={boxY + 18} textAnchor="middle" fontSize={14} fontWeight={800} fill={isPower ? '#92400e' : '#0369a1'}>
+                  {g.code}: {g.label} ({g.diameterMm}mm Ø)
+                </text>
+                {g.notes && (
+                  <text x={gx} y={boxY + 35} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#475569">
+                    {g.notes}
+                  </text>
+                )}
+              </g>
+            )
+          })}
+
+        {/* Wall Points (Sockets / Switches / LAN) */}
+        {showElectricalDetail &&
+          unit.wallPoints.map((wp) => {
+            const wx = ELEV_X + wp.xMm
+            const wy = ELEV_Y + unit.totalHeightMm - wp.heightFromFloorMm
+            const sel = isSelected(selection, 'wallPoint', wp.id)
+            const badgeColor = wp.kind === 'socket' ? '#dc2626' : wp.kind === 'switch' ? '#7c3aed' : '#0284c7'
+            return (
+              <g
+                key={wp.id}
+                className={interactive ? 'cursor-grab active:cursor-grabbing' : undefined}
+                onClick={(e) => {
+                  if (!interactive) return
+                  e.stopPropagation()
+                  onSelect?.({ kind: 'wallPoint', id: wp.id })
+                }}
+                onPointerDown={(e) => {
+                  if (!interactive || !onMoveWallPoint) return
+                  e.stopPropagation()
+                  const pt = clientToSvg(e)
+                  setDrag({
+                    kind: 'wallPoint',
+                    id: wp.id,
+                    startX: pt.x,
+                    startY: pt.y,
+                    originX: wp.xMm,
+                    originY: wp.heightFromFloorMm,
+                  })
+                  onSelect?.({ kind: 'wallPoint', id: wp.id })
+                }}
+              >
+                <rect x={wx - 22} y={wy - 22} width={44} height={44} rx={6} fill="#ffffff" stroke={sel ? '#2563eb' : badgeColor} strokeWidth={sel ? 5 : 3.5} />
+                <text x={wx} y={wy + 6} textAnchor="middle" fontSize={14} fontWeight={800} fill={badgeColor}>
+                  {wp.kind === 'socket' ? `${wp.gangs}G` : wp.kind === 'switch' ? 'SW' : 'LAN'}
+                </text>
+                <text x={wx} y={wy + 40} textAnchor="middle" fontSize={13} fontWeight={700} fill={badgeColor}>
+                  {wp.code} · {wp.heightFromFloorMm} FFL
+                </text>
+              </g>
+            )
+          })}
+      </g>
+
+      {/* SIDE CROSS-SECTION (Vertically Aligned with Elevation) */}
+      <g>
+        <text x={sectionRightX - maxDepth / 2} y={172} textAnchor="middle" fontSize={26} fontWeight={800} fill="#0f172a">
+          SIDE CROSS-SECTION
+        </text>
+        <text x={sectionRightX - maxDepth / 2} y={204} textAnchor="middle" fontSize={17} fontWeight={600} fill="#64748b">
+          (Depth Profile · Aligned External Callouts)
+        </text>
+
+        {/* Back Concrete Wall line */}
+        <line x1={sectionRightX} y1={ELEV_Y - 20} x2={sectionRightX} y2={ELEV_Y + unit.totalHeightMm + 20} stroke="#0f172a" strokeWidth={6} />
+        <rect x={sectionRightX} y={ELEV_Y} width={22} height={unit.totalHeightMm} fill="url(#cavity-hatch)" opacity={0.5} />
+
+        {/* Ceiling Track Light */}
+        {trackLight && showElectricalDetail && (
+          <g
+            className={interactive ? 'cursor-pointer' : undefined}
+            onClick={(e) => {
+              if (!interactive) return
+              e.stopPropagation()
+              onSelect?.({ kind: 'lighting', id: trackLight.id })
+            }}
+          >
+            <rect
+              x={sectionRightX - upperDepth - (trackLight.frontGapMm ?? 200)}
+              y={ELEV_Y}
+              width={24}
+              height={trackLight.dropMm ?? 50}
+              rx={3}
+              fill="#1e3a8a"
+            />
+            <text
+              x={sectionRightX - upperDepth - (trackLight.frontGapMm ?? 200) - 24}
+              y={ELEV_Y + 26}
+              textAnchor="end"
+              fontSize={16}
+              fontWeight={800}
+              fill="#1e3a8a"
+            >
+              {trackLight.label}
+            </text>
+            <text
+              x={sectionRightX - upperDepth - (trackLight.frontGapMm ?? 200) - 24}
+              y={ELEV_Y + 46}
+              textAnchor="end"
+              fontSize={14}
+              fontWeight={600}
+              fill="#475569"
+            >
+              {trackLight.railMm ?? 6} mm rail · {trackLight.dropMm ?? 50} mm drop
+            </text>
+            {showDimensions && (
+              <DimLineH
+                x1={sectionRightX - upperDepth - (trackLight.frontGapMm ?? 200)}
+                x2={sectionRightX - upperDepth}
+                y={230}
+                label={`${trackLight.frontGapMm ?? 200} mm GAP`}
+                color="#1d4ed8"
+                fontSize={17}
+                extTop={ELEV_Y}
+              />
+            )}
+          </g>
+        )}
+
+        {/* Section Zones */}
+        {layout.zones.map((cz, idx) => {
+          const z = cz.zone
+          const zx = sectionRightX - z.depthMm
+          const zy = ELEV_Y + cz.y
+          const prevDepth = idx > 0 ? layout.zones[idx - 1].zone.depthMm : z.depthMm
+          const stepOut = z.depthMm - prevDepth
+          return (
+            <g key={`sec-${z.id}`}>
+              <rect
+                x={zx}
+                y={zy}
+                width={z.depthMm}
+                height={cz.h}
+                fill={z.wireCavityMm ? '#f8fafc' : '#e2e8f0'}
+                fillOpacity={0.7}
+                stroke="#334155"
+                strokeWidth={3}
+              />
+              {z.wireCavityMm && z.wireCavityMm > 0 && (
+                <rect
+                  x={sectionRightX - z.wireCavityMm}
+                  y={zy}
+                  width={z.wireCavityMm}
+                  height={cz.h}
+                  fill="url(#cavity-hatch)"
+                  stroke="#64748b"
+                  strokeWidth={1.5}
+                />
+              )}
+              {z.topPanelThicknessMm > 0 && (
+                <rect x={zx} y={zy} width={z.depthMm} height={z.topPanelThicknessMm} fill="#fde68a" stroke="#b45309" strokeWidth={1.5} />
+              )}
+              {z.bottomPanelThicknessMm > 0 && (
+                <rect
+                  x={zx}
+                  y={zy + cz.h - z.bottomPanelThicknessMm}
+                  width={z.depthMm}
+                  height={z.bottomPanelThicknessMm}
+                  fill="#fde68a"
+                  stroke="#b45309"
+                  strokeWidth={1.5}
+                />
+              )}
+              {/* Internal shelf bars for multi-row zones */}
+              {cz.bays[0]?.compartments.slice(0, -1).map((cc) => (
+                <rect
+                  key={`sec-shelf-${cc.compartment.id}`}
+                  x={zx}
+                  y={ELEV_Y + cc.y + cc.h}
+                  width={z.depthMm}
+                  height={unit.panels.partition}
+                  fill="#fcd34d"
+                  stroke="#b45309"
+                  strokeWidth={1.2}
+                />
+              ))}
+              {showDimensions && stepOut > 0 && (
+                <g>
+                  <DimLineH
+                    x1={zx}
+                    x2={sectionRightX - prevDepth}
+                    y={zy - 26}
+                    label={`${fmt(stepOut)} mm`}
+                    color="#1d4ed8"
+                    fontSize={16}
+                    extTop={zy}
+                  />
+                  <rect x={zx - 190} y={zy - 72} width={175} height={32} rx={5} fill="#eff6ff" stroke="#93c5fd" strokeWidth={1.5} />
+                  <text x={zx - 102} y={zy - 51} textAnchor="middle" fontSize={14} fontWeight={800} fill="#1d4ed8">
+                    {fmt(stepOut)} mm STEP-OUT
+                  </text>
+                </g>
+              )}
+            </g>
+          )
+        })}
+
+        {/* TV & Soundbar depth profiles */}
+        {unit.fixtures
+          .filter((f) => f.kind === 'tv' || f.kind === 'soundbar')
+          .map((fx) => {
+            const cz = layout.zoneMap.get(fx.zoneId)
+            if (!cz) return null
+            const thickness = fx.kind === 'tv' ? 35 : 95
+            return (
+              <rect
+                key={`sec-fx-${fx.id}`}
+                x={sectionRightX - (cz.zone.wireCavityMm ?? 100) - thickness - 30}
+                y={ELEV_Y + cz.y + fx.yMm}
+                width={thickness}
+                height={fx.heightMm}
+                rx={4}
+                fill="#0f172a"
+              />
+            )
+          })}
+
+        {/* Section vertical + bottom depth dimensions */}
+        {showDimensions && (
+          <g>
+            <DimLineV
+              x={sectionRightX - maxDepth - 145}
+              y1={ELEV_Y}
+              y2={ELEV_Y + unit.totalHeightMm}
+              label={`${unit.totalHeightMm} mm TOTAL`}
+              color="#047857"
+              fontSize={22}
+              extRight={sectionRightX - maxDepth}
+            />
+            {layout.zones.map((cz, i) => (
+              <DimLineV
+                key={`secz-${cz.zone.id}`}
+                x={sectionRightX - maxDepth - 68}
+                y1={ELEV_Y + cz.y}
+                y2={ELEV_Y + cz.y + cz.h}
+                label={fmt(cz.h)}
+                color={i === 0 ? '#1d4ed8' : i === layout.zones.length - 1 ? '#047857' : '#334155'}
+                fontSize={18}
+              />
+            ))}
+            {upperDepth !== maxDepth && (
+              <DimLineH
+                x1={sectionRightX - upperDepth}
+                x2={sectionRightX}
+                y={ELEV_Y + unit.totalHeightMm + 52}
+                label={`${upperDepth} mm UPPER/MID`}
+                color="#334155"
+                fontSize={19}
+                extTop={ELEV_Y + unit.totalHeightMm}
+              />
+            )}
+            <DimLineH
+              x1={sectionRightX - maxDepth}
+              x2={sectionRightX}
+              y={ELEV_Y + unit.totalHeightMm + 112}
+              label={`${maxDepth} mm ${upperDepth !== maxDepth ? 'BOTTOM CONSOLE' : 'DEPTH'}`}
+              color="#047857"
+              fontSize={21}
+              extTop={ELEV_Y + unit.totalHeightMm}
+            />
+          </g>
+        )}
+
+        {/* Auto-placed non-overlapping Leader Callouts */}
+        {callouts.map((c) => {
+          const style = TONE_STYLES[c.tone]
+          const cardX = sectionRightX + 95
+          const targetY = ELEV_Y + c.targetY
+          const cardY = ELEV_Y + c.cardY
+          const cardMidY = cardY + 30
+          return (
+            <g key={c.id}>
+              <polyline
+                points={`${c.anchorX},${targetY} ${sectionRightX + 65},${targetY} ${cardX - 8},${cardMidY}`}
+                fill="none"
+                stroke={style.stroke}
+                strokeWidth={2}
+                opacity={0.85}
+              />
+              <circle cx={c.anchorX} cy={targetY} r={6} fill={style.stroke} stroke="#ffffff" strokeWidth={2} />
+              <rect x={cardX} y={cardY} width={CALLOUT_WIDTH} height={60} rx={8} fill={style.fill} stroke={style.border} strokeWidth={2} />
+              <text x={cardX + 16} y={cardY + 24} fontSize={16.5} fontWeight={800} fill={style.title}>
+                {c.title}
+              </text>
+              <text x={cardX + 16} y={cardY + 47} fontSize={14.5} fontWeight={600} fill="#475569">
+                {c.detail}
+              </text>
+            </g>
+          )
+        })}
+      </g>
+    </svg>
+  )
+}
