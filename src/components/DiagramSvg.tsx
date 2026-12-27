@@ -1263,7 +1263,7 @@ export function DiagramSvg({
           .map((fx) => {
             const cz = layout.zoneMap.get(fx.zoneId)
             if (!cz) return null
-            const thickness = fx.kind === 'tv' ? 35 : 95
+            const thickness = fx.kind === 'tv' ? 40 : 138
             return (
               <rect
                 key={`sec-fx-${fx.id}`}
