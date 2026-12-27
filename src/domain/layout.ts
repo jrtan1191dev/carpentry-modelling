@@ -1,6 +1,8 @@
 import {
+  DEFAULT_TRACK_GAP_MM,
   PARTITION_PANEL_MM,
   STRUCTURAL_PANEL_MM,
+  TRACK_LIGHT_MIN_CLEAR_MM,
   type CalloutItem,
   type ComputedBay,
   type ComputedCompartment,
@@ -40,7 +42,6 @@ export function selectTopDimensionZone(layout: ComputedLayout): ComputedZone | u
 
 const CALLOUT_CARD_HEIGHT = 60
 const CALLOUT_MIN_GAP = 10
-const TRACK_LIGHT_MIN_CLEAR_MM = 30
 /** Horizontal offset from back wall so LED strip sits just in front of the wire cavity. */
 export const LED_BACK_OFFSET_MM = 126
 
@@ -273,7 +274,7 @@ export function computeLayout(unit: Unit): ComputedLayout {
   for (const light of unit.lighting) {
     if (light.kind !== 'track-light' || !firstZone || light.dropMm === undefined) continue
     const clearMm = firstZone.h - light.dropMm
-    const gapMm = light.frontGapMm ?? 200
+    const gapMm = light.frontGapMm ?? DEFAULT_TRACK_GAP_MM
     if (clearMm < TRACK_LIGHT_MIN_CLEAR_MM) {
       const swingNote =
         maxOverheadLeafMm > gapMm

@@ -1,6 +1,15 @@
 import React, { useRef, useState } from 'react'
 import { computeCallouts, LED_BACK_OFFSET_MM, selectTopDimensionZone } from '../domain/layout'
-import type { ComputedLayout, SelectionTarget, TradeView, Unit } from '../domain/types'
+import {
+  DEFAULT_TRACK_DROP_MM,
+  DEFAULT_TRACK_GAP_MM,
+  DEFAULT_TRACK_RAIL_MM,
+  TRACK_LIGHT_MIN_CLEAR_MM,
+  type ComputedLayout,
+  type SelectionTarget,
+  type TradeView,
+  type Unit,
+} from '../domain/types'
 
 interface DiagramSvgProps {
   unit: Unit
@@ -1372,9 +1381,9 @@ export function DiagramSvg({
 
         {/* Ceiling Track Light & Overhead Door Swing Clearance (shown in all trade views) */}
         {trackLight && (() => {
-          const gapMm = trackLight.frontGapMm ?? 200
-          const dropMm = trackLight.dropMm ?? 50
-          const railMm = trackLight.railMm ?? 6
+          const gapMm = trackLight.frontGapMm ?? DEFAULT_TRACK_GAP_MM
+          const dropMm = trackLight.dropMm ?? DEFAULT_TRACK_DROP_MM
+          const railMm = trackLight.railMm ?? DEFAULT_TRACK_RAIL_MM
           const trackX = sectionRightX - upperDepth - gapMm
           const frontFaceX = sectionRightX - upperDepth
           const topFillerH = layout.zones[0]?.h ?? 90
@@ -1423,7 +1432,7 @@ export function DiagramSvg({
                     y1={ELEV_Y + topFillerH}
                     x2={frontFaceX}
                     y2={ELEV_Y + topFillerH}
-                    stroke={clearUnderLight < 30 ? '#dc2626' : '#047857'}
+                    stroke={clearUnderLight < TRACK_LIGHT_MIN_CLEAR_MM ? '#dc2626' : '#047857'}
                     strokeWidth={2.5}
                     strokeDasharray="10 6"
                   />
@@ -1432,7 +1441,7 @@ export function DiagramSvg({
                     y1={ELEV_Y + topFillerH}
                     x2={frontFaceX - maxDoorLeafMm}
                     y2={ELEV_Y + topFillerH + 40}
-                    stroke={clearUnderLight < 30 ? '#dc2626' : '#047857'}
+                    stroke={clearUnderLight < TRACK_LIGHT_MIN_CLEAR_MM ? '#dc2626' : '#047857'}
                     strokeWidth={2}
                     strokeDasharray="6 4"
                   />
@@ -1442,7 +1451,7 @@ export function DiagramSvg({
                     textAnchor="start"
                     fontSize={14}
                     fontWeight={700}
-                    fill={clearUnderLight < 30 ? '#dc2626' : '#047857'}
+                    fill={clearUnderLight < TRACK_LIGHT_MIN_CLEAR_MM ? '#dc2626' : '#047857'}
                   >
                     ~{fmt(maxDoorLeafMm)} mm door swing
                   </text>
@@ -1473,7 +1482,7 @@ export function DiagramSvg({
                     y1={ELEV_Y + dropMm}
                     y2={ELEV_Y + topFillerH}
                     label={`${fmt(clearUnderLight)}`}
-                    color={clearUnderLight < 30 ? '#dc2626' : '#047857'}
+                    color={clearUnderLight < TRACK_LIGHT_MIN_CLEAR_MM ? '#dc2626' : '#047857'}
                     fontSize={15}
                   />
                 </>
@@ -1515,7 +1524,7 @@ export function DiagramSvg({
                     strokeWidth={1.5}
                   />
                   <text
-                    x={sectionRightX - z.depthMm - 126}
+                    x={sectionRightX - z.depthMm - LED_BACK_OFFSET_MM}
                     y={zy + cz.h / 2 + 5}
                     textAnchor="middle"
                     fontSize={14}

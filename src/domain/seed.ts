@@ -1,4 +1,16 @@
-import { CORNER_CURVE_RADIUS_MM, DOOR_HANDLE_STYLE, PARTITION_PANEL_MM, STRUCTURAL_PANEL_MM, type Unit } from './types'
+import {
+  CEILING_HEIGHT_MM,
+  CORNER_CURVE_RADIUS_MM,
+  DEFAULT_DECK_PANEL_MM,
+  DEFAULT_PLINTH_PANEL_MM,
+  DEFAULT_TRACK_DROP_MM,
+  DEFAULT_TRACK_GAP_MM,
+  DEFAULT_TRACK_RAIL_MM,
+  DOOR_HANDLE_STYLE,
+  PARTITION_PANEL_MM,
+  STRUCTURAL_PANEL_MM,
+  type Unit,
+} from './types'
 
 /**
  * Starter TV Wall Unit matching every dimension, compartment, fixture, grommet,
@@ -12,12 +24,12 @@ export function createTvWallUnit(): Unit {
     subtitle: 'Unified 2D Elevation & Side Cross-Section',
     roomContext: 'Living Room · 2800 W × 5550 L × 2800 H mm (2.8m floor-to-ceiling)',
     totalWidthMm: 2150,
-    totalHeightMm: 2800,
+    totalHeightMm: CEILING_HEIGHT_MM,
     panels: {
       structural: STRUCTURAL_PANEL_MM,
       partition: PARTITION_PANEL_MM,
-      deck: 30,
-      plinth: 35,
+      deck: DEFAULT_DECK_PANEL_MM,
+      plinth: DEFAULT_PLINTH_PANEL_MM,
     },
     zones: [
       {
@@ -159,9 +171,9 @@ export function createTvWallUnit(): Unit {
         name: 'Bottom Console',
         heightMm: 760,
         depthMm: 500,
-        topPanelThicknessMm: 30,
+        topPanelThicknessMm: DEFAULT_DECK_PANEL_MM,
         topPanelLabel: 'TOP DECK',
-        bottomPanelThicknessMm: 35,
+        bottomPanelThicknessMm: DEFAULT_PLINTH_PANEL_MM,
         bottomPanelLabel: 'PLINTH',
         useOuterPanels: true,
         curveRadiusMm: CORNER_CURVE_RADIUS_MM,
@@ -347,10 +359,10 @@ export function createTvWallUnit(): Unit {
         xMm: 0,
         yMm: 0,
         widthMm: 2150,
-        railMm: 6,
-        dropMm: 50,
-        frontGapMm: 200,
-        notes: '6 mm rail · 50 mm drop · 200 mm (20 cm) gap',
+        railMm: DEFAULT_TRACK_RAIL_MM,
+        dropMm: DEFAULT_TRACK_DROP_MM,
+        frontGapMm: DEFAULT_TRACK_GAP_MM,
+        notes: `${DEFAULT_TRACK_RAIL_MM} mm rail · ${DEFAULT_TRACK_DROP_MM} mm drop · ${DEFAULT_TRACK_GAP_MM} mm (${DEFAULT_TRACK_GAP_MM / 10} cm) gap`,
       },
       {
         id: 'light-led-tv',
@@ -413,12 +425,12 @@ export function createBlankUnit(name = 'New Built-In Unit'): Unit {
     subtitle: '2D Elevation & Side Cross-Section',
     roomContext: 'Floor-to-ceiling: 2800 mm',
     totalWidthMm: 2000,
-    totalHeightMm: 2800,
+    totalHeightMm: CEILING_HEIGHT_MM,
     panels: {
       structural: STRUCTURAL_PANEL_MM,
       partition: PARTITION_PANEL_MM,
-      deck: 30,
-      plinth: 35,
+      deck: DEFAULT_DECK_PANEL_MM,
+      plinth: DEFAULT_PLINTH_PANEL_MM,
     },
     zones: [
       {
@@ -447,7 +459,7 @@ export function createBlankUnit(name = 'New Built-In Unit'): Unit {
         heightMm: 'auto',
         depthMm: 500,
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
-        bottomPanelThicknessMm: 35,
+        bottomPanelThicknessMm: DEFAULT_PLINTH_PANEL_MM,
         bottomPanelLabel: 'PLINTH',
         useOuterPanels: true,
         bays: [
@@ -493,12 +505,12 @@ export function createDiningUnit(): Unit {
     subtitle: 'Settee Storage Bench, Fluted Panel & Overhead Cabinets',
     roomContext: 'Dining Area · Adjacent to Kitchen Half-Wall · 2800 H mm (2.8m floor-to-ceiling)',
     totalWidthMm: 2000,
-    totalHeightMm: 2800,
+    totalHeightMm: CEILING_HEIGHT_MM,
     panels: {
       structural: STRUCTURAL_PANEL_MM,
       partition: PARTITION_PANEL_MM,
       deck: 50,
-      plinth: 35,
+      plinth: DEFAULT_PLINTH_PANEL_MM,
     },
     structuralBeam: {
       label: 'TOP STRUCTURAL BEAM (AVOID)',
@@ -545,7 +557,7 @@ export function createDiningUnit(): Unit {
             id: 'dn-top-r',
             name: 'Top Right (Combined, Curved)',
             widthMm: 'auto', // 907 mm exact (446 + 15 + 446)
-            compartments: [{ id: 'dc2', label: 'TOP RIGHT (COMBINED, CURVED)', type: 'double-hinged', heightMm: 364, number: 2, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×438.5 mm · bottom groove`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Combined bay (907 mm clear, no center divider); double-hinged flat doors (2×438.5 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
+            compartments: [{ id: 'dc2', label: 'TOP RIGHT (COMBINED, CURVED)', type: 'double-hinged', heightMm: 364, number: 2, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×438.5 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Combined bay (907 mm clear, no center divider); double-hinged flat doors (2×438.5 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
           },
         ],
       },
@@ -579,7 +591,7 @@ export function createDiningUnit(): Unit {
             id: 'dn-oh-r',
             name: 'Overhead Right (Curved)',
             widthMm: 640,
-            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (CURVED)', type: 'double-hinged', heightMm: 614, number: 5, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×305 mm · bottom groove`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-hinged flat doors (2×305 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return; right hinge mounts on straight square stile behind curve` }],
+            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (CURVED)', type: 'double-hinged', heightMm: 614, number: 5, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×305 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-hinged flat doors (2×305 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return; right hinge mounts on straight square stile behind curve` }],
           },
         ],
       },
@@ -778,12 +790,12 @@ export function createStudyAlcoveUnit(): Unit {
     subtitle: 'U-Shaped Desk, Fluted Panel & Wrap-Around Overhead Cabinets',
     roomContext: 'Study · 1500 W Back Wall × 2800 H mm (2.8m floor-to-ceiling)',
     totalWidthMm: 1500,
-    totalHeightMm: 2800,
+    totalHeightMm: CEILING_HEIGHT_MM,
     panels: {
       structural: STRUCTURAL_PANEL_MM,
       partition: PARTITION_PANEL_MM,
-      deck: 30,
-      plinth: 35,
+      deck: DEFAULT_DECK_PANEL_MM,
+      plinth: DEFAULT_PLINTH_PANEL_MM,
     },
     zones: [
       {
@@ -897,7 +909,7 @@ export function createStudyAlcoveUnit(): Unit {
         name: 'Floating Study Desk',
         heightMm: 200,
         depthMm: 600,
-        topPanelThicknessMm: 30,
+        topPanelThicknessMm: DEFAULT_DECK_PANEL_MM,
         topPanelLabel: 'OAK DESKTOP',
         bottomPanelThicknessMm: 0,
         useOuterPanels: true,

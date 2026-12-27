@@ -26,10 +26,19 @@ export type SelectionTarget =
 /** Global carpentry panel thickness rules (mm) reused across all units. */
 export const STRUCTURAL_PANEL_MM = 18
 export const PARTITION_PANEL_MM = 15
+export const DEFAULT_DECK_PANEL_MM = 30
+export const DEFAULT_PLINTH_PANEL_MM = 35
+/** Standard floor-to-ceiling height (mm) across units. */
+export const CEILING_HEIGHT_MM = 2800
 /** Global door/drawer hardware rule reused across all units (not push-to-open). */
 export const DOOR_HANDLE_STYLE = 'Handleless (bottom groove)'
 /** Global minimal rounded outer corner radius (mm) shared across TV, Dining & Study. */
 export const CORNER_CURVE_RADIUS_MM = 30
+/** Shared magnetic ceiling track light defaults and clearance threshold (mm). */
+export const DEFAULT_TRACK_GAP_MM = 200
+export const DEFAULT_TRACK_DROP_MM = 50
+export const DEFAULT_TRACK_RAIL_MM = 6
+export const TRACK_LIGHT_MIN_CLEAR_MM = 30
 
 export interface PanelThicknessProfile {
   structural: number

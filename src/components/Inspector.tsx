@@ -1,6 +1,12 @@
 import { useForm } from '@tanstack/react-form'
 import { Trash2 } from 'lucide-react'
 import { updateUnit } from '../store/unitsStore'
+import {
+  DEFAULT_TRACK_DROP_MM,
+  DEFAULT_TRACK_GAP_MM,
+  DEFAULT_TRACK_RAIL_MM,
+  TRACK_LIGHT_MIN_CLEAR_MM,
+} from '../domain/types'
 import type { CompartmentType, SelectionTarget, Unit } from '../domain/types'
 
 interface InspectorProps {
@@ -766,9 +772,9 @@ function LightingForm({ unit, lightingId }: { unit: Unit; lightingId: string }) 
     defaultValues: {
       label: light?.label ?? '',
       widthMm: light?.widthMm ?? 0,
-      frontGapMm: light?.frontGapMm ?? 200,
-      dropMm: light?.dropMm ?? 50,
-      railMm: light?.railMm ?? 6,
+      frontGapMm: light?.frontGapMm ?? DEFAULT_TRACK_GAP_MM,
+      dropMm: light?.dropMm ?? DEFAULT_TRACK_DROP_MM,
+      railMm: light?.railMm ?? DEFAULT_TRACK_RAIL_MM,
       notes: light?.notes ?? '',
     },
     onSubmit: ({ value }) => {
@@ -792,7 +798,7 @@ function LightingForm({ unit, lightingId }: { unit: Unit; lightingId: string }) 
   })
   if (!light) return null
   const isTrack = light.kind === 'track-light'
-  const clearMm = topFillerH - (light.dropMm ?? 50)
+  const clearMm = topFillerH - (light.dropMm ?? DEFAULT_TRACK_DROP_MM)
 
   return (
     <form
@@ -808,12 +814,12 @@ function LightingForm({ unit, lightingId }: { unit: Unit; lightingId: string }) 
       {isTrack && (
         <div
           className={`rounded-md border px-2.5 py-2 text-xs ${
-            clearMm < 30
+            clearMm < TRACK_LIGHT_MIN_CLEAR_MM
               ? 'border-rose-200 bg-rose-50 text-rose-800'
               : 'border-emerald-200 bg-emerald-50 text-emerald-800'
           }`}
         >
-          Door clearance under track: <strong className="font-mono-num">{clearMm} mm</strong> (Top filler {topFillerH} − drop {light.dropMm ?? 50})
+          Door clearance under track: <strong className="font-mono-num">{clearMm} mm</strong> (Top filler {topFillerH} − drop {light.dropMm ?? DEFAULT_TRACK_DROP_MM})
         </div>
       )}
       <form.Field name="label">

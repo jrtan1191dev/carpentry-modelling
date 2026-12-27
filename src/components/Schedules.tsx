@@ -6,7 +6,15 @@ import {
 } from '@tanstack/react-table'
 import { useMemo } from 'react'
 import { computeLayout, returnWallToUnit } from '../domain/layout'
-import { DOOR_HANDLE_STYLE, type ComputedLayout, type TradeView, type Unit } from '../domain/types'
+import {
+  DEFAULT_TRACK_DROP_MM,
+  DEFAULT_TRACK_GAP_MM,
+  DEFAULT_TRACK_RAIL_MM,
+  DOOR_HANDLE_STYLE,
+  type ComputedLayout,
+  type TradeView,
+  type Unit,
+} from '../domain/types'
 
 interface SchedulesProps {
   unit: Unit
@@ -177,8 +185,8 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
         code: l.kind === 'track-light' ? 'TRACK' : 'LED',
         kind: l.kind === 'track-light' ? 'Track Light' : 'LED Strip',
         label: l.label,
-        spec: l.kind === 'track-light' ? `${l.railMm ?? 6} mm rail · ${l.dropMm ?? 50} mm drop` : `${l.widthMm} mm run`,
-        location: l.kind === 'track-light' ? `Gap ${l.frontGapMm ?? 200} mm` : `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} mm from wall` : ''}`,
+        spec: l.kind === 'track-light' ? `${l.railMm ?? DEFAULT_TRACK_RAIL_MM} mm rail · ${l.dropMm ?? DEFAULT_TRACK_DROP_MM} mm drop` : `${l.widthMm} mm run`,
+        location: l.kind === 'track-light' ? `Gap ${l.frontGapMm ?? DEFAULT_TRACK_GAP_MM} mm` : `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} mm from wall` : ''}`,
         notes: l.notes ?? '—',
       })
     }
