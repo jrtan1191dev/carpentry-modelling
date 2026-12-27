@@ -22,9 +22,10 @@ import { useMemo, useRef, useState } from 'react'
 import { DiagramSvg } from '../components/DiagramSvg'
 import { Inspector } from '../components/Inspector'
 import { OutlineTree } from '../components/OutlineTree'
+import { PlanViewSvg } from '../components/PlanViewSvg'
 import { Schedules } from '../components/Schedules'
 import { exportSvgElement, exportUnitJson } from '../domain/export'
-import { computeLayout } from '../domain/layout'
+import { computeLayout, returnWallToUnit } from '../domain/layout'
 import type { TradeView } from '../domain/types'
 import {
   redo,
@@ -55,11 +56,18 @@ export function UnitEditorPage() {
 
   const [scheduleOpen, setScheduleOpen] = useState(false)
   const [mobilePanel, setMobilePanel] = useState<'none' | 'outline' | 'inspector'>('none')
+  const [activeView, setActiveView] = useState<'back' | 'plan' | string>('back')
   const [zoom, setZoom] = useState(1)
   const svgRef = useRef<SVGSVGElement | null>(null)
 
   const unit = units.find((u) => u.id === unitId)
   const layout = useMemo(() => (unit ? computeLayout(unit) : null), [unit])
+  const activeReturnWall = unit?.returnWalls?.find((rw) => rw.id === activeView)
+  const wallUnit = useMemo(
+    () => (unit && activeReturnWall ? returnWallToUnit(unit, activeReturnWall) : null),
+    [unit, activeReturnWall],
+  )
+  const wallLayout = useMemo(() => (wallUnit ? computeLayout(wallUnit) : null), [wallUnit])
 
   if (!unit || !layout) {
     return (
@@ -249,55 +257,110 @@ export function UnitEditorPage() {
 
         {/* Center Canvas + Collapsible Schedule Drawer */}
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          {unit.returnWalls && unit.returnWalls.length > 0 && (
+            <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-white px-2 py-1.5 sm:px-4">
+              <button
+                type="button"
+                onClick={() => setActiveView('back')}
+                className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                  activeView === 'back' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Back Elevation
+              </button>
+              {unit.returnWalls.map((rw) => (
+                <button
+                  key={rw.id}
+                  type="button"
+                  onClick={() => setActiveView(rw.id)}
+                  className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                    activeView === rw.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {rw.side === 'left' ? 'Left Return' : 'Right Return'}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setActiveView('plan')}
+                className={`shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                  activeView === 'plan' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                }`}
+              >
+                Plan View (Top-Down)
+              </button>
+            </div>
+          )}
           <div className="flex-1 overflow-auto p-1.5 sm:p-4">
             <div
               className="mx-auto rounded-lg border border-slate-200 bg-white p-1 shadow-xs sm:rounded-xl sm:p-2"
               style={{ width: zoom > 1 ? `${zoom * 100}%` : '100%', maxWidth: zoom > 1 ? 'none' : 1600 }}
             >
-              <DiagramSvg
-                unit={unit}
-                layout={layout}
-                tradeView={tradeView}
-                showDimensions={showDimensions}
-                showCallouts={showCallouts}
-                selection={selection}
-                svgRef={svgRef}
-                onSelect={(target) => {
-                  setSelection(target)
-                }}
-                onMoveFixture={(id, xMm, yMm) =>
-                  updateUnit(
-                    unit.id,
-                    (u) => ({
-                      ...u,
-                      fixtures: u.fixtures.map((f) => (f.id === id ? { ...f, xMm, yMm } : f)),
-                    }),
-                    false,
-                  )
-                }
-                onMoveGrommet={(id, xMm, yMm) =>
-                  updateUnit(
-                    unit.id,
-                    (u) => ({
-                      ...u,
-                      grommets: u.grommets.map((g) => (g.id === id ? { ...g, xMm, yMm } : g)),
-                    }),
-                    false,
-                  )
-                }
-                onMoveWallPoint={(id, xMm, heightFromFloorMm) =>
-                  updateUnit(
-                    unit.id,
-                    (u) => ({
-                      ...u,
-                      wallPoints: u.wallPoints.map((w) =>
-                        w.id === id ? { ...w, xMm, heightFromFloorMm } : w,
-                      ),
-                    }),
-                    false,
-                  )
-                }
-              />
+              {activeView === 'plan' ? (
+                <PlanViewSvg
+                  unit={unit}
+                  tradeView={tradeView}
+                  showDimensions={showDimensions}
+                  selection={selection}
+                  onSelect={setSelection}
+                />
+              ) : wallUnit && wallLayout ? (
+                <DiagramSvg
+                  unit={wallUnit}
+                  layout={wallLayout}
+                  tradeView={tradeView}
+                  showDimensions={showDimensions}
+                  showCallouts={showCallouts}
+                  selection={selection}
+                  svgRef={svgRef}
+                  onSelect={setSelection}
+                />
+              ) : (
+                <DiagramSvg
+                  unit={unit}
+                  layout={layout}
+                  tradeView={tradeView}
+                  showDimensions={showDimensions}
+                  showCallouts={showCallouts}
+                  selection={selection}
+                  svgRef={svgRef}
+                  onSelect={(target) => {
+                    setSelection(target)
+                  }}
+                  onMoveFixture={(id, xMm, yMm) =>
+                    updateUnit(
+                      unit.id,
+                      (u) => ({
+                        ...u,
+                        fixtures: u.fixtures.map((f) => (f.id === id ? { ...f, xMm, yMm } : f)),
+                      }),
+                      false,
+                    )
+                  }
+                  onMoveGrommet={(id, xMm, yMm) =>
+                    updateUnit(
+                      unit.id,
+                      (u) => ({
+                        ...u,
+                        grommets: u.grommets.map((g) => (g.id === id ? { ...g, xMm, yMm } : g)),
+                      }),
+                      false,
+                    )
+                  }
+                  onMoveWallPoint={(id, xMm, heightFromFloorMm) =>
+                    updateUnit(
+                      unit.id,
+                      (u) => ({
+                        ...u,
+                        wallPoints: u.wallPoints.map((w) =>
+                          w.id === id ? { ...w, xMm, heightFromFloorMm } : w,
+                        ),
+                      }),
+                      false,
+                    )
+                  }
+                />
+              )}
             </div>
           </div>
 

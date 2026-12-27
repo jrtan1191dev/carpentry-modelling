@@ -3,8 +3,9 @@ import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeft, Printer } from 'lucide-react'
 import { useMemo } from 'react'
 import { DiagramSvg } from '../components/DiagramSvg'
+import { PlanViewSvg } from '../components/PlanViewSvg'
 import { Schedules } from '../components/Schedules'
-import { computeLayout } from '../domain/layout'
+import { computeLayout, returnWallToUnit } from '../domain/layout'
 import type { TradeView } from '../domain/types'
 import { setTradeView, unitsStore } from '../store/unitsStore'
 
@@ -84,6 +85,27 @@ export function UnitPrintPage() {
           selection={null}
           interactive={false}
         />
+
+        {unit.returnWalls && unit.returnWalls.length > 0 && (
+          <>
+            <PlanViewSvg unit={unit} tradeView={tradeView} showDimensions selection={null} />
+            {unit.returnWalls.map((rw) => {
+              const rwUnit = returnWallToUnit(unit, rw)
+              return (
+                <DiagramSvg
+                  key={rw.id}
+                  unit={rwUnit}
+                  layout={computeLayout(rwUnit)}
+                  tradeView={tradeView}
+                  showDimensions
+                  showCallouts
+                  selection={null}
+                  interactive={false}
+                />
+              )
+            })}
+          </>
+        )}
 
         <Schedules unit={unit} layout={layout} tradeView={tradeView} />
       </div>
