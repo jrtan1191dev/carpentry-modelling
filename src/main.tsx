@@ -35,7 +35,13 @@ const unitPrintRoute = createRoute({
   component: UnitPrintPage,
 })
 
-const routeTree = rootRoute.addChildren([indexRoute, unitRoute, unitPrintRoute])
+const printAllRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/print',
+  component: UnitPrintPage,
+})
+
+const routeTree = rootRoute.addChildren([indexRoute, unitRoute, unitPrintRoute, printAllRoute])
 
 const router = createRouter({ routeTree, history: createHashHistory() })
 

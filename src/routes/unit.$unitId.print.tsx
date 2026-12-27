@@ -6,20 +6,81 @@ import { DiagramSvg } from '../components/DiagramSvg'
 import { PlanViewSvg } from '../components/PlanViewSvg'
 import { Schedules } from '../components/Schedules'
 import { computeLayout, returnWallToUnit } from '../domain/layout'
-import type { TradeView } from '../domain/types'
+import type { TradeView, Unit } from '../domain/types'
 import { setTradeView, unitsStore } from '../store/unitsStore'
 
+function UnitPrintSheet({ unit, tradeView, breakBefore }: { unit: Unit; tradeView: TradeView; breakBefore: boolean }) {
+  const layout = useMemo(() => computeLayout(unit), [unit])
+  return (
+    <div className={`space-y-6 ${breakBefore ? 'border-t-2 border-dashed border-slate-300 pt-8 print:border-t-0 print:pt-0 print:break-before-page' : ''}`}>
+      <div className="flex flex-wrap items-baseline justify-between border-b border-slate-300 pb-3">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">{unit.name} — Spec Sheet</h1>
+          <p className="text-xs text-slate-600">{unit.roomContext}</p>
+        </div>
+        <div className="text-right font-mono-num text-xs text-slate-600">
+          <div>
+            View: <strong className="uppercase">{tradeView}</strong>
+          </div>
+          <div>
+            {unit.totalWidthMm} W × {unit.totalHeightMm} H × {layout.maxDepthMm} D mm
+          </div>
+        </div>
+      </div>
+
+      <div className="break-inside-avoid">
+        <DiagramSvg
+          unit={unit}
+          layout={layout}
+          tradeView={tradeView}
+          showDimensions
+          showCallouts
+          selection={null}
+          interactive={false}
+        />
+      </div>
+
+      {unit.returnWalls && unit.returnWalls.length > 0 && (
+        <>
+          <div className="break-inside-avoid print:break-before-page">
+            <PlanViewSvg unit={unit} tradeView={tradeView} showDimensions selection={null} />
+          </div>
+          {unit.returnWalls.map((rw) => {
+            const rwUnit = returnWallToUnit(unit, rw)
+            return (
+              <div key={rw.id} className="break-inside-avoid print:break-before-page">
+                <DiagramSvg
+                  unit={rwUnit}
+                  layout={computeLayout(rwUnit)}
+                  tradeView={tradeView}
+                  showDimensions
+                  showCallouts
+                  selection={null}
+                  interactive={false}
+                />
+              </div>
+            )
+          })}
+        </>
+      )}
+
+      <div className="break-inside-avoid print:break-before-page">
+        <Schedules unit={unit} layout={layout} tradeView={tradeView} />
+      </div>
+    </div>
+  )
+}
+
 export function UnitPrintPage() {
-  const { unitId } = useParams({ strict: false }) as { unitId: string }
+  const { unitId } = useParams({ strict: false }) as { unitId?: string }
   const units = useStore(unitsStore, (s) => s.units)
   const tradeView = useStore(unitsStore, (s) => s.tradeView)
-  const unit = units.find((u) => u.id === unitId)
-  const layout = useMemo(() => (unit ? computeLayout(unit) : null), [unit])
+  const printUnits = useMemo(() => (unitId ? units.filter((u) => u.id === unitId) : units), [unitId, units])
 
-  if (!unit || !layout) {
+  if (printUnits.length === 0) {
     return (
       <div className="p-10 text-center">
-        <p className="text-slate-600">Unit not found.</p>
+        <p className="text-slate-600">{unitId ? 'Unit not found.' : 'No units to print.'}</p>
         <Link to="/" className="mt-2 inline-block text-sm font-semibold text-sky-700 hover:underline">
           ← Back to units
         </Link>
@@ -30,13 +91,19 @@ export function UnitPrintPage() {
   return (
     <div className="min-h-screen bg-slate-100 print:bg-white">
       <div className="no-print sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-6 py-3">
-        <Link
-          to="/unit/$unitId"
-          params={{ unitId: unit.id }}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-slate-900"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Editor
-        </Link>
+        {unitId ? (
+          <Link
+            to="/unit/$unitId"
+            params={{ unitId }}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-slate-900"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Editor
+          </Link>
+        ) : (
+          <Link to="/" className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-slate-900">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Units ({printUnits.length} sheets)
+          </Link>
+        )}
         <div className="flex items-center gap-2">
           {(['all', 'carpentry', 'electrical'] as TradeView[]).map((tv) => (
             <button
@@ -60,61 +127,10 @@ export function UnitPrintPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1400px] space-y-6 bg-white p-6 shadow-xs print:max-w-none print:p-0 print:shadow-none">
-        <div className="flex flex-wrap items-baseline justify-between border-b border-slate-300 pb-3">
-          <div>
-            <h1 className="text-xl font-extrabold text-slate-900">{unit.name} — Spec Sheet</h1>
-            <p className="text-xs text-slate-600">{unit.roomContext}</p>
-          </div>
-          <div className="text-right font-mono-num text-xs text-slate-600">
-            <div>
-              View: <strong className="uppercase">{tradeView}</strong>
-            </div>
-            <div>
-              {unit.totalWidthMm} W × {unit.totalHeightMm} H × {layout.maxDepthMm} D mm
-            </div>
-          </div>
-        </div>
-
-        <div className="break-inside-avoid">
-          <DiagramSvg
-            unit={unit}
-            layout={layout}
-            tradeView={tradeView}
-            showDimensions
-            showCallouts
-            selection={null}
-            interactive={false}
-          />
-        </div>
-
-        {unit.returnWalls && unit.returnWalls.length > 0 && (
-          <>
-            <div className="break-inside-avoid print:break-before-page">
-              <PlanViewSvg unit={unit} tradeView={tradeView} showDimensions selection={null} />
-            </div>
-            {unit.returnWalls.map((rw) => {
-              const rwUnit = returnWallToUnit(unit, rw)
-              return (
-                <div key={rw.id} className="break-inside-avoid print:break-before-page">
-                  <DiagramSvg
-                    unit={rwUnit}
-                    layout={computeLayout(rwUnit)}
-                    tradeView={tradeView}
-                    showDimensions
-                    showCallouts
-                    selection={null}
-                    interactive={false}
-                  />
-                </div>
-              )
-            })}
-          </>
-        )}
-
-        <div className="break-inside-avoid print:break-before-page">
-          <Schedules unit={unit} layout={layout} tradeView={tradeView} />
-        </div>
+      <div className="mx-auto max-w-[1400px] space-y-8 bg-white p-6 shadow-xs print:max-w-none print:space-y-0 print:p-0 print:shadow-none">
+        {printUnits.map((unit, idx) => (
+          <UnitPrintSheet key={unit.id} unit={unit} tradeView={tradeView} breakBefore={idx > 0} />
+        ))}
       </div>
     </div>
   )

@@ -1,8 +1,8 @@
 import { useStore } from '@tanstack/react-store'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Copy, FilePlus2, Printer, RotateCcw, Trash2, Upload } from 'lucide-react'
+import { Copy, Download, FilePlus2, Printer, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { useRef } from 'react'
-import { parseUnitJson } from '../domain/export'
+import { exportAllUnitsJson, parseUnitsJson } from '../domain/export'
 import { computeLayout } from '../domain/layout'
 import { addUnit, deleteUnit, duplicateUnit, resetToSeed, unitsStore } from '../store/unitsStore'
 
@@ -16,8 +16,10 @@ export function UnitListPage() {
     if (!file) return
     file.text().then((text) => {
       try {
-        const imported = addUnit(parseUnitJson(text))
-        void navigate({ to: '/unit/$unitId', params: { unitId: imported.id } })
+        const imported = parseUnitsJson(text).map((u) => addUnit(u))
+        if (imported.length === 1) {
+          void navigate({ to: '/unit/$unitId', params: { unitId: imported[0].id } })
+        }
       } catch (err) {
         alert(err instanceof Error ? err.message : 'Failed to import JSON.')
       }
@@ -46,12 +48,31 @@ export function UnitListPage() {
           <button
             type="button"
             onClick={() => {
+              try {
+                exportAllUnitsJson(units)
+              } catch (err) {
+                alert(err instanceof Error ? err.message : 'Failed to export JSON.')
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Download className="h-3.5 w-3.5" /> Export All JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               if (confirm('Reset units to the default TV Wall Unit example?')) resetToSeed()
             }}
             className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Reset Seed
           </button>
+          <Link
+            to="/print"
+            className="inline-flex items-center gap-1.5 rounded-md bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+          >
+            <Printer className="h-3.5 w-3.5" /> Generate All PDF
+          </Link>
           <button
             type="button"
             onClick={() => {
