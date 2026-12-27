@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import { computeCallouts } from '../domain/layout'
+import { computeCallouts, LED_BACK_OFFSET_MM } from '../domain/layout'
 import type { ComputedLayout, SelectionTarget, TradeView, Unit } from '../domain/types'
 
 interface DiagramSvgProps {
@@ -1174,6 +1174,42 @@ export function DiagramSvg({
             </g>
           )
         })}
+
+        {/* LED strip depth profiles */}
+        {showElectricalDetail &&
+          unit.lighting
+            .filter((l) => l.kind === 'led-strip')
+            .map((light) => {
+              const lx = sectionRightX - LED_BACK_OFFSET_MM
+              const ly = ELEV_Y + light.yMm
+              const sel = isSelected(selection, 'lighting', light.id)
+              return (
+                <g
+                  key={`sec-led-${light.id}`}
+                  className={interactive ? 'cursor-pointer' : undefined}
+                  onClick={(e) => {
+                    if (!interactive) return
+                    e.stopPropagation()
+                    onSelect?.({ kind: 'lighting', id: light.id })
+                  }}
+                >
+                  <polygon
+                    points={`${lx - 10},${ly} ${lx + 10},${ly} ${lx + 42},${ly + 110} ${lx - 42},${ly + 110}`}
+                    fill="url(#led-glow)"
+                  />
+                  <rect
+                    x={lx - 10}
+                    y={ly - 6}
+                    width={20}
+                    height={12}
+                    rx={3}
+                    fill="#f59e0b"
+                    stroke={sel ? '#2563eb' : '#b45309'}
+                    strokeWidth={sel ? 4 : 1.5}
+                  />
+                </g>
+              )
+            })}
 
         {/* TV & Soundbar depth profiles */}
         {unit.fixtures

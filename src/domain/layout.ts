@@ -13,6 +13,8 @@ import type {
 const CALLOUT_CARD_HEIGHT = 60
 const CALLOUT_MIN_GAP = 10
 const TRACK_LIGHT_MIN_CLEAR_MM = 30
+/** Horizontal offset from back wall so LED strip sits just in front of the wire cavity. */
+export const LED_BACK_OFFSET_MM = 126
 
 function resolveSizes(
   items: { heightOrWidth: Sizing }[],
@@ -270,7 +272,7 @@ export function computeCallouts(
     raw.push({
       id: `light-${light.id}`,
       targetY: light.yMm,
-      anchorX: sectionRightX - 126,
+      anchorX: sectionRightX - LED_BACK_OFFSET_MM,
       title: light.calloutTitle,
       detail: light.calloutDetail ?? light.notes ?? '',
       tone: 'amber',
