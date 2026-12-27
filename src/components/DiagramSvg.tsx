@@ -961,8 +961,18 @@ export function DiagramSvg({
                     strokeWidth={sel ? 4 : 1.5}
                   />
                   <text x={lx + light.widthMm / 2} y={ly + 24} textAnchor="middle" fontSize={14} fontWeight={800} fill="#92400e">
-                    {light.label}
+                    {light.label} · {fmt(light.widthMm)} mm
                   </text>
+                  {showDimensions && (
+                    <DimLineH
+                      x1={lx}
+                      x2={lx + light.widthMm}
+                      y={ly + 46}
+                      label={`${fmt(light.widthMm)} mm`}
+                      color="#b45309"
+                      fontSize={14}
+                    />
+                  )}
                 </g>
               )
             })}
