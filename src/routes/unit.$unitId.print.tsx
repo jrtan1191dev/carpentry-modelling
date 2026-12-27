@@ -1,7 +1,7 @@
 import { useStore } from '@tanstack/react-store'
 import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeft, Printer } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { DiagramSvg } from '../components/DiagramSvg'
 import { PlanViewSvg } from '../components/PlanViewSvg'
 import { Schedules } from '../components/Schedules'
@@ -9,7 +9,17 @@ import { computeLayout, returnWallToUnit } from '../domain/layout'
 import type { TradeView, Unit } from '../domain/types'
 import { setTradeView, unitsStore } from '../store/unitsStore'
 
-function UnitPrintSheet({ unit, tradeView, breakBefore }: { unit: Unit; tradeView: TradeView; breakBefore: boolean }) {
+function UnitPrintSheet({
+  unit,
+  tradeView,
+  breakBefore,
+  includeSchedules,
+}: {
+  unit: Unit
+  tradeView: TradeView
+  breakBefore: boolean
+  includeSchedules: boolean
+}) {
   const layout = useMemo(() => computeLayout(unit), [unit])
   return (
     <div className={`space-y-6 ${breakBefore ? 'border-t-2 border-dashed border-slate-300 pt-8 print:border-t-0 print:pt-0 print:break-before-page' : ''}`}>
@@ -64,9 +74,11 @@ function UnitPrintSheet({ unit, tradeView, breakBefore }: { unit: Unit; tradeVie
         </>
       )}
 
-      <div className="break-inside-avoid print:break-before-page">
-        <Schedules unit={unit} layout={layout} tradeView={tradeView} />
-      </div>
+      {includeSchedules && (
+        <div className="break-inside-avoid print:break-before-page">
+          <Schedules unit={unit} layout={layout} tradeView={tradeView} />
+        </div>
+      )}
     </div>
   )
 }
@@ -75,6 +87,7 @@ export function UnitPrintPage() {
   const { unitId } = useParams({ strict: false }) as { unitId?: string }
   const units = useStore(unitsStore, (s) => s.units)
   const tradeView = useStore(unitsStore, (s) => s.tradeView)
+  const [includeSchedules, setIncludeSchedules] = useState(true)
   const printUnits = useMemo(() => (unitId ? units.filter((u) => u.id === unitId) : units), [unitId, units])
 
   if (printUnits.length === 0) {
@@ -104,7 +117,7 @@ export function UnitPrintPage() {
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Units ({printUnits.length} sheets)
           </Link>
         )}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {(['all', 'carpentry', 'electrical'] as TradeView[]).map((tv) => (
             <button
               key={tv}
@@ -119,6 +132,18 @@ export function UnitPrintPage() {
           ))}
           <button
             type="button"
+            onClick={() => setIncludeSchedules((v) => !v)}
+            className={`rounded-md border px-3 py-1 text-xs font-semibold ${
+              includeSchedules
+                ? 'border-sky-300 bg-sky-50 text-sky-800'
+                : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+            title="Include or omit schedule tables when printing"
+          >
+            {includeSchedules ? 'Schedules: On' : 'Diagrams Only'}
+          </button>
+          <button
+            type="button"
             onClick={() => window.print()}
             className="inline-flex items-center gap-1.5 rounded-md bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
           >
@@ -129,7 +154,13 @@ export function UnitPrintPage() {
 
       <div className="mx-auto max-w-[1400px] space-y-8 bg-white p-6 shadow-xs print:max-w-none print:space-y-0 print:p-0 print:shadow-none">
         {printUnits.map((unit, idx) => (
-          <UnitPrintSheet key={unit.id} unit={unit} tradeView={tradeView} breakBefore={idx > 0} />
+          <UnitPrintSheet
+            key={unit.id}
+            unit={unit}
+            tradeView={tradeView}
+            breakBefore={idx > 0}
+            includeSchedules={includeSchedules}
+          />
         ))}
       </div>
     </div>
