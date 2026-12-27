@@ -167,6 +167,14 @@ export interface Unit {
   wireTrunks: WireTrunk[]
   lighting: LightingElement[]
   wallPoints: WallPoint[]
+  /** Optional ceiling structural beam to avoid (rendered on elevation & side cross-section). */
+  structuralBeam?: {
+    label: string
+    heightMm: number
+    depthMm: number
+    side?: 'top' | 'top-left' | 'top-right'
+    notes?: string
+  }
   updatedAt: string
 }
 

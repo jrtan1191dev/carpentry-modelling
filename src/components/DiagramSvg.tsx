@@ -1091,6 +1091,51 @@ export function DiagramSvg({
         <line x1={sectionRightX} y1={ELEV_Y - 20} x2={sectionRightX} y2={ELEV_Y + unit.totalHeightMm + 20} stroke="#0f172a" strokeWidth={6} />
         <rect x={sectionRightX} y={ELEV_Y} width={22} height={unit.totalHeightMm} fill="url(#cavity-hatch)" opacity={0.5} />
 
+        {/* Structural Ceiling Beam (to avoid) */}
+        {unit.structuralBeam && (() => {
+          const beam = unit.structuralBeam
+          const bx = sectionRightX - beam.depthMm
+          const by = ELEV_Y
+          return (
+            <g>
+              {/* Side Cross-Section beam profile */}
+              <rect
+                x={bx}
+                y={by}
+                width={beam.depthMm}
+                height={beam.heightMm}
+                fill="#ffe4e6"
+                fillOpacity={0.78}
+                stroke="#be123c"
+                strokeWidth={3.5}
+                strokeDasharray="12 6"
+              />
+              <rect x={bx} y={by} width={beam.depthMm} height={beam.heightMm} fill="url(#cavity-hatch)" opacity={0.35} />
+              <text x={bx + beam.depthMm / 2} y={by + beam.heightMm / 2 - 6} textAnchor="middle" fontSize={18} fontWeight={800} fill="#9f1239">
+                {beam.label}
+              </text>
+              <text x={bx + beam.depthMm / 2} y={by + beam.heightMm / 2 + 20} textAnchor="middle" fontSize={15} fontWeight={700} fill="#be123c">
+                {beam.depthMm} mm D × {beam.heightMm} mm H
+              </text>
+              {showDimensions && (
+                <>
+                  <DimLineH x1={bx} x2={sectionRightX} y={230} label={`${beam.depthMm} mm BEAM`} color="#be123c" fontSize={17} extTop={by} />
+                  <DimLineV x={bx - 26} y1={by} y2={by + beam.heightMm} label={`${beam.heightMm}`} color="#be123c" fontSize={16} />
+                </>
+              )}
+              {/* Elevation warning tag */}
+              <rect x={ELEV_X} y={ELEV_Y} width={290} height={beam.heightMm} fill="#ffe4e6" fillOpacity={0.28} stroke="#be123c" strokeWidth={2.5} strokeDasharray="10 6" />
+              <rect x={ELEV_X + 10} y={ELEV_Y + 10} width={270} height={46} rx={6} fill="#fff1f2" stroke="#fb7185" strokeWidth={1.5} />
+              <text x={ELEV_X + 145} y={ELEV_Y + 29} textAnchor="middle" fontSize={13} fontWeight={800} fill="#9f1239">
+                BEAM (AVOID)
+              </text>
+              <text x={ELEV_X + 145} y={ELEV_Y + 47} textAnchor="middle" fontSize={12} fontWeight={700} fill="#be123c">
+                {beam.depthMm} D × {beam.heightMm} H mm
+              </text>
+            </g>
+          )
+        })()}
+
         {/* Ceiling Track Light & Overhead Door Swing Clearance (shown in all trade views) */}
         {trackLight && (() => {
           const gapMm = trackLight.frontGapMm ?? 200
