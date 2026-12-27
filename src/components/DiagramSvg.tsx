@@ -713,27 +713,33 @@ export function DiagramSvg({
                           const dimY = cy + cc.h - 46
                           return (
                             <g>
-                              {bc && (
-                                <g>
-                                  <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="#a7f3d0" fillOpacity={0.28} stroke="#047857" strokeWidth={2} strokeDasharray="8 6" />
-                                  <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="url(#cavity-hatch)" opacity={0.3} />
-                                  <text x={bcX + bc.widthMm / 2} y={cy + 114} textAnchor="middle" fontSize={13} fontWeight={800} fill="#065f46">
-                                    BLIND CORNER
-                                  </text>
-                                  <text x={bcX + bc.widthMm / 2} y={cy + 134} textAnchor="middle" fontSize={12.5} fontWeight={700} fill="#047857">
-                                    {fmt(bc.widthMm)} × {fmt(ch)} mm
-                                  </text>
-                                  <text x={bcX + bc.widthMm / 2} y={cy + 152} textAnchor="middle" fontSize={11.5} fontWeight={700} fill="#047857">
-                                    NO DOOR
-                                  </text>
-                                  <text x={bcX + bc.widthMm / 2} y={cy + 168} textAnchor="middle" fontSize={11} fontWeight={600} fill="#047857">
-                                    (open inside)
-                                  </text>
-                                  {showDimensions && cc.h >= 200 && (
-                                    <DimLineH x1={bcX} x2={bcX + bc.widthMm} y={dimY} label={`${fmt(bc.widthMm)}`} color="#047857" fontSize={15} />
-                                  )}
-                                </g>
-                              )}
+                              {bc && (() => {
+                                const isVoidCorner = !comp.curveRadiusMm || bc.widthMm > comp.curveRadiusMm
+                                const bcFill = isVoidCorner ? '#ddd6fe' : '#a7f3d0'
+                                const bcStroke = isVoidCorner ? '#6d28d9' : '#047857'
+                                const bcTitle = isVoidCorner ? '#5b21b6' : '#065f46'
+                                return (
+                                  <g>
+                                    <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill={bcFill} fillOpacity={0.35} stroke={bcStroke} strokeWidth={2} strokeDasharray="8 6" />
+                                    <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="url(#cavity-hatch)" opacity={0.3} />
+                                    <text x={bcX + bc.widthMm / 2} y={cy + 114} textAnchor="middle" fontSize={13} fontWeight={800} fill={bcTitle}>
+                                      BLIND CORNER
+                                    </text>
+                                    <text x={bcX + bc.widthMm / 2} y={cy + 134} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={bcStroke}>
+                                      {fmt(bc.widthMm)} × {fmt(ch)} mm
+                                    </text>
+                                    <text x={bcX + bc.widthMm / 2} y={cy + 152} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={bcStroke}>
+                                      NO DOOR
+                                    </text>
+                                    <text x={bcX + bc.widthMm / 2} y={cy + 168} textAnchor="middle" fontSize={11} fontWeight={600} fill={bcStroke}>
+                                      (open inside)
+                                    </text>
+                                    {showDimensions && cc.h >= 200 && (
+                                      <DimLineH x1={bcX} x2={bcX + bc.widthMm} y={dimY} label={`${fmt(bc.widthMm)}`} color={bcStroke} fontSize={15} />
+                                    )}
+                                  </g>
+                                )
+                              })()}
                               {comp.type === 'double-hinged' ? (
                                 <line x1={doorMidX} y1={cy} x2={doorMidX} y2={cy + ch} stroke="#64748b" strokeWidth={2} opacity={0.55} />
                               ) : (
