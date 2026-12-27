@@ -1,14 +1,16 @@
-import type {
-  CalloutItem,
-  ComputedBay,
-  ComputedCompartment,
-  ComputedLayout,
-  ComputedZone,
-  Sizing,
-  TradeView,
-  ReturnWall,
-  Unit,
-  ValidationIssue,
+import {
+  PARTITION_PANEL_MM,
+  STRUCTURAL_PANEL_MM,
+  type CalloutItem,
+  type ComputedBay,
+  type ComputedCompartment,
+  type ComputedLayout,
+  type ComputedZone,
+  type ReturnWall,
+  type Sizing,
+  type TradeView,
+  type Unit,
+  type ValidationIssue,
 } from './types'
 
 /** Adapts a ReturnWall into a Unit-shaped slice so DiagramSvg renders it unchanged. */
@@ -78,6 +80,22 @@ export function computeLayout(unit: Unit): ComputedLayout {
     })
   }
 
+  if (unit.panels.structural !== STRUCTURAL_PANEL_MM) {
+    issues.push({
+      id: 'panel-structural',
+      severity: 'warning',
+      message: `Structural panel thickness is ${unit.panels.structural} mm (expected global rule ${STRUCTURAL_PANEL_MM} mm).`,
+    })
+  }
+  if (unit.panels.partition !== PARTITION_PANEL_MM) {
+    issues.push({
+      id: 'panel-partition',
+      severity: 'warning',
+      message: `Partition panel thickness is ${unit.panels.partition} mm (expected global rule ${PARTITION_PANEL_MM} mm).`,
+    })
+  }
+  const allowedHorizontal = new Set([0, STRUCTURAL_PANEL_MM, unit.panels.deck, unit.panels.plinth])
+
   const zones: ComputedZone[] = []
   const compartments: ComputedCompartment[] = []
   const zoneMap = new Map<string, ComputedZone>()
@@ -107,8 +125,23 @@ export function computeLayout(unit: Unit): ComputedLayout {
     const innerY = cursorY + zone.topPanelThicknessMm
     const innerH = Math.max(0, zoneH - zone.topPanelThicknessMm - zone.bottomPanelThicknessMm)
     const outerSide = zone.useOuterPanels ? unit.panels.structural : 0
+    const dividerT = zone.bayDividerMm ?? unit.panels.partition
+    if (!allowedHorizontal.has(zone.topPanelThicknessMm) || !allowedHorizontal.has(zone.bottomPanelThicknessMm)) {
+      issues.push({
+        id: `zone-panel-${zone.id}`,
+        severity: 'warning',
+        message: `${zone.name}: top/bottom panel thickness (${zone.topPanelThicknessMm}/${zone.bottomPanelThicknessMm} mm) violates allowed rules.`,
+      })
+    }
+    if (zone.bayDividerMm !== undefined && zone.bayDividerMm !== STRUCTURAL_PANEL_MM && zone.bayDividerMm !== PARTITION_PANEL_MM) {
+      issues.push({
+        id: `zone-divider-${zone.id}`,
+        severity: 'warning',
+        message: `${zone.name}: bay divider thickness ${zone.bayDividerMm} mm must be ${PARTITION_PANEL_MM} mm or ${STRUCTURAL_PANEL_MM} mm.`,
+      })
+    }
     const baySeparatorTotal =
-      outerSide * 2 + Math.max(0, zone.bays.length - 1) * unit.panels.partition
+      outerSide * 2 + Math.max(0, zone.bays.length - 1) * dividerT
 
     const bayWidths = resolveSizes(
       zone.bays.map((b) => ({ heightOrWidth: b.widthMm })),
@@ -153,10 +186,21 @@ export function computeLayout(unit: Unit): ComputedLayout {
       for (let ci = 0; ci < bay.compartments.length; ci++) {
         const comp = bay.compartments[ci]
         const compH = compHeights[ci]
+        if (comp.shelfHeightsMm && comp.shelfHeightsMm.length > 1) {
+          const shelfSum = comp.shelfHeightsMm.reduce((a, b) => a + b, 0) + (comp.shelfHeightsMm.length - 1) * unit.panels.partition
+          if (Math.abs(shelfSum - compH) > 0.5) {
+            issues.push({
+              id: `shelf-height-${comp.id}`,
+              severity: 'warning',
+              message: `${comp.label}: shelf tiers + ${unit.panels.partition} mm shelves sum to ${formatNumber(shelfSum)} mm vs ${formatNumber(compH)} mm.`,
+            })
+          }
+        }
         const isNumbered = comp.type !== 'filler' && comp.type !== 'cavity'
         const assignedNumber = comp.number ?? (isNumbered ? nextNumber++ : 0)
         const leafCount = comp.type === 'double-hinged' ? 2 : comp.type === 'single-hinged' ? 1 : 0
-        const leafWidthMm = leafCount > 0 ? bayW / leafCount : null
+        const doorOpeningW = Math.max(0, bayW - (comp.blindCorner?.widthMm ?? 0))
+        const leafWidthMm = leafCount > 0 ? doorOpeningW / leafCount : null
 
         const cc: ComputedCompartment = {
           compartment: comp,
@@ -180,7 +224,7 @@ export function computeLayout(unit: Unit): ComputedLayout {
       const cb: ComputedBay = { bay, zoneId: zone.id, x: cursorX, y: innerY, w: bayW, h: innerH, compartments: bayComps }
       computedBays.push(cb)
       bayMap.set(bay.id, cb)
-      cursorX += bayW + unit.panels.partition
+      cursorX += bayW + dividerT
     }
 
     const cz: ComputedZone = { zone, y: cursorY, h: zoneH, innerY, innerH, bays: computedBays }

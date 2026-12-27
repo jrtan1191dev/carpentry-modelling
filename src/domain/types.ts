@@ -23,6 +23,12 @@ export type SelectionTarget =
   | { kind: 'wallPoint'; id: string }
   | null
 
+/** Global carpentry panel thickness rules (mm) reused across all units. */
+export const STRUCTURAL_PANEL_MM = 18
+export const PARTITION_PANEL_MM = 15
+/** Global door/drawer hardware rule reused across all units (not push-to-open). */
+export const DOOR_HANDLE_STYLE = 'Handleless (bottom groove)'
+
 export interface PanelThicknessProfile {
   structural: number
   partition: number
@@ -48,6 +54,8 @@ export interface Compartment {
   curveRadiusMm?: number
   /** Optional blind-corner span (mm) that stays open inside with no door/partition. */
   blindCorner?: { side: 'left' | 'right'; widthMm: number }
+  /** Optional clear internal shelf tier heights (mm, top-to-bottom), separated by `unit.panels.partition`. */
+  shelfHeightsMm?: number[]
 }
 
 export interface Bay {
@@ -69,6 +77,8 @@ export interface Zone {
   /** Optional recessed cavity depth behind panels (e.g. 100 mm TV wire cavity). */
   wireCavityMm?: number
   useOuterPanels: boolean
+  /** Optional vertical bay divider thickness in mm (defaults to `unit.panels.partition`). */
+  bayDividerMm?: number
   bays: Bay[]
   showCallout?: boolean
   calloutTitle?: string
