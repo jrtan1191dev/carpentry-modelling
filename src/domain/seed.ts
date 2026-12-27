@@ -1012,7 +1012,7 @@ export function createStudyAlcoveUnit(): Unit {
         id: 'left-return',
         side: 'left',
         name: 'Left Return Wall',
-        widthMm: 1050,
+        widthMm: 1700,
         depthMm: 350,
         curveRadiusMm: 50,
         zones: [
@@ -1039,7 +1039,7 @@ export function createStudyAlcoveUnit(): Unit {
               {
                 id: 'stl-b1',
                 name: 'Left Return (Continuous)',
-                widthMm: 'auto', // 1014 mm continuous internal width
+                widthMm: 'auto', // 1664 mm continuous internal width
                 compartments: [
                   {
                     id: 'stl-c1',
@@ -1048,10 +1048,10 @@ export function createStudyAlcoveUnit(): Unit {
                     hingeSide: 'left',
                     heightMm: 1074,
                     number: 5,
-                    subtitle: '1014 W internal · 682 mm door opening · R50',
+                    subtitle: '1664 W internal · 1332 mm door opening · R50',
                     curveRadiusMm: 50,
                     blindCorner: { side: 'right', widthMm: 332 },
-                    notes: 'Full 1014 mm continuous interior (no divider); door opening limited to 682 mm clear of 350 mm back OH',
+                    notes: 'Full 1664 mm continuous interior (no divider); door opening limited to 1332 mm clear of 350 mm back OH',
                   },
                 ],
               },
@@ -1076,7 +1076,7 @@ export function createStudyAlcoveUnit(): Unit {
             kind: 'led-strip',
             xMm: 18,
             yMm: 1200,
-            widthMm: 1014,
+            widthMm: 1664,
             backOffsetMm: 220,
             notes: 'Warm under-cabinet task wash',
           },
@@ -1087,7 +1087,7 @@ export function createStudyAlcoveUnit(): Unit {
         id: 'right-return',
         side: 'right',
         name: 'Right Return Wall',
-        widthMm: 700,
+        widthMm: 1000,
         depthMm: 350,
         curveRadiusMm: 50,
         zones: [
@@ -1114,7 +1114,7 @@ export function createStudyAlcoveUnit(): Unit {
               {
                 id: 'str-b1',
                 name: 'Right Return (Continuous)',
-                widthMm: 'auto', // 664 mm continuous internal width
+                widthMm: 'auto', // 964 mm continuous internal width
                 compartments: [
                   {
                     id: 'str-c1',
@@ -1123,10 +1123,10 @@ export function createStudyAlcoveUnit(): Unit {
                     hingeSide: 'right',
                     heightMm: 1074,
                     number: 6,
-                    subtitle: '664 W internal · 332 mm door opening · R50',
+                    subtitle: '964 W internal · 632 mm door opening · R50',
                     curveRadiusMm: 50,
                     blindCorner: { side: 'left', widthMm: 332 },
-                    notes: 'Full 664 mm continuous interior (no divider); door opening limited to 332 mm clear of 350 mm back OH',
+                    notes: 'Full 964 mm continuous interior (no divider); door opening limited to 632 mm clear of 350 mm back OH',
                   },
                 ],
               },
@@ -1151,7 +1151,7 @@ export function createStudyAlcoveUnit(): Unit {
             kind: 'led-strip',
             xMm: 18,
             yMm: 1200,
-            widthMm: 664,
+            widthMm: 964,
             backOffsetMm: 220,
             notes: 'Warm under-cabinet task wash',
           },

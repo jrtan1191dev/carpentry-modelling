@@ -91,10 +91,10 @@ describe('TV Wall Unit layout reconciliation', () => {
       expect(rwLayout.zones[1].y + rwLayout.zones[1].h).toBe(1200) // 1600 mm FFL
     }
     const leftLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![0]))
-    expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(1014) // full continuous interior
+    expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(1664) // 1.7m continuous interior
     expect(leftLayout.compartments[1].compartment.blindCorner).toEqual({ side: 'right', widthMm: 332 })
     const rightLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![1]))
-    expect(rightLayout.bayMap.get('str-b1')?.w).toBe(664) // full continuous interior
+    expect(rightLayout.bayMap.get('str-b1')?.w).toBe(964) // 1.0m continuous interior
     expect(rightLayout.compartments[1].compartment.blindCorner).toEqual({ side: 'left', widthMm: 332 })
   })
 })
