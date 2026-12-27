@@ -30,15 +30,27 @@ _Avoid_: Hole, cutout, gap
 The front-to-back dimension of a **Zone** or **Compartment**, rendered in the **Side Cross-Section**; changes in **Depth** between adjacent **Zones** produce a step-out or setback.
 _Avoid_: Thickness (reserved for panels)
 
+**Return Wall**:
+An optional side wall (`left` or `right`) perpendicular to the back wall of a **Unit**, forming an L- or U-shaped alcove that shares the same ceiling height and **Panel Thickness Profile**.
+_Avoid_: Side panel, wing wall
+
 ### Views & Audience
 
 **Elevation**:
-The straight-on front view of a **Unit**, showing total width and height, **Zones**, **Bays**, **Compartments**, doors, mounted **Fixtures**, and **Electrical Elements**.
+The straight-on front view of a **Unit** (or one of its **Return Walls**), showing total width and height, **Zones**, **Bays**, **Compartments**, doors, mounted **Fixtures**, and **Electrical Elements**.
 _Avoid_: Front view, canvas
 
 **Side Cross-Section**:
 The depth-profile cut view aligned vertically beside the **Elevation**, showing ceiling clearances, **Depth** changes, internal shelf/plinth thicknesses, wall cavities, and **Leader Callouts**.
 _Avoid_: Profile view, side view, section
+
+**Plan View**:
+The top-down horizontal view of a **Unit**, showing wall footprint, **Return Walls**, desk/console **Depth**, curved corner radii, and horizontal-surface **Grommets**.
+_Avoid_: Overhead view, floor plan
+
+**View Suite**:
+The selectable set of 2D orthographic views available for a **Unit** (Back **Elevation**, Left/Right **Return Wall** **Elevations**, **Plan View**, and **Side Cross-Section**).
+_Avoid_: Multi-view mode, camera angles
 
 **Trade View**:
 A filtered rendering mode of the same **Unit** tailored to a specific audience: **All**, **Carpentry**, or **Electrical**.
@@ -55,7 +67,7 @@ A piece of client equipment or its mounting hardware placed on or inside a **Uni
 _Avoid_: Appliance, object, item
 
 **Grommet**:
-A circular cable pass-through hole drilled through a panel or back wall, identified by a code (such as `G1` or `G3`), diameter, purpose (power or AV/data), and slack or routing notes.
+A circular cable pass-through hole drilled through a vertical wall/panel or horizontal surface (such as a desk tabletop), identified by a code (such as `G1` or `G3`), diameter, purpose (power, AV/data, or open), and location coordinates.
 _Avoid_: Hole, port, outlet
 
 **Wire Trunk**:
