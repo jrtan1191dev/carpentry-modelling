@@ -477,3 +477,233 @@ export function createBlankUnit(name = 'New Built-In Unit'): Unit {
     updatedAt: new Date().toISOString(),
   }
 }
+
+/**
+ * Dining Bench / Settee & Overhead Cabinet Unit modeled from the attached photos
+ * (2800 H mm / 2.8m floor-to-ceiling), accounting for the 600 mm D × 400 mm H
+ * top structural beam to avoid.
+ */
+export function createDiningUnit(): Unit {
+  return {
+    id: 'dining-bench-unit',
+    name: 'DINING BENCH & OVERHEAD UNIT',
+    subtitle: 'Settee Storage Bench, Fluted Panel & Overhead Cabinets',
+    roomContext: 'Dining Area · Adjacent to Kitchen Half-Wall · 2800 H mm (2.8m floor-to-ceiling)',
+    totalWidthMm: 1800,
+    totalHeightMm: 2800,
+    panels: {
+      structural: 18,
+      partition: 15,
+      deck: 50,
+      plinth: 35,
+    },
+    structuralBeam: {
+      label: 'TOP STRUCTURAL BEAM (AVOID)',
+      heightMm: 400,
+      depthMm: 600,
+      side: 'top-left',
+      notes: 'Concrete beam 600 mm side/depth × 400 mm height — do not drill or cut into beam',
+    },
+    zones: [
+      {
+        id: 'dn-top',
+        name: 'Top Overhead Row',
+        heightMm: 400,
+        depthMm: 400,
+        topPanelThicknessMm: 18,
+        bottomPanelThicknessMm: 18,
+        useOuterPanels: true,
+        showCallout: true,
+        calloutTitle: 'TOP OVERHEAD (400 mm)',
+        calloutDetail: '400 mm D · flush with 400 mm beam height',
+        calloutTone: 'blue',
+        bays: [
+          {
+            id: 'dn-top-l',
+            name: 'Top Left',
+            widthMm: 570,
+            compartments: [{ id: 'dc1', label: 'TOP LEFT', type: 'double-hinged', heightMm: 364, number: 1, subtitle: 'Push-to-open matte' }],
+          },
+          {
+            id: 'dn-top-c',
+            name: 'Top Center',
+            widthMm: 'auto', // 594 mm exact
+            compartments: [{ id: 'dc2', label: 'TOP CENTER', type: 'double-hinged', heightMm: 364, number: 2, subtitle: 'Push-to-open matte' }],
+          },
+          {
+            id: 'dn-top-r',
+            name: 'Top Right (Curved)',
+            widthMm: 570,
+            compartments: [{ id: 'dc3', label: 'TOP RIGHT (CURVED)', type: 'single-hinged', hingeSide: 'right', heightMm: 364, number: 3, subtitle: 'Rounded corner return' }],
+          },
+        ],
+      },
+      {
+        id: 'dn-oh',
+        name: 'Main Overhead Cabinets',
+        heightMm: 700,
+        depthMm: 400,
+        topPanelThicknessMm: 18,
+        bottomPanelThicknessMm: 18,
+        useOuterPanels: true,
+        showCallout: true,
+        calloutTitle: 'MAIN OVERHEAD (700 mm)',
+        calloutDetail: '400 mm D · curved right outer corner',
+        calloutTone: 'slate',
+        bays: [
+          {
+            id: 'dn-oh-l',
+            name: 'Overhead Left',
+            widthMm: 570,
+            compartments: [{ id: 'dc4', label: 'OVERHEAD LEFT', type: 'double-hinged', heightMm: 664, number: 4, subtitle: 'Handleless matte' }],
+          },
+          {
+            id: 'dn-oh-c',
+            name: 'Overhead Center',
+            widthMm: 'auto', // 594 mm exact
+            compartments: [{ id: 'dc5', label: 'OVERHEAD CENTER', type: 'double-hinged', heightMm: 664, number: 5, subtitle: 'Handleless matte' }],
+          },
+          {
+            id: 'dn-oh-r',
+            name: 'Overhead Right (Curved)',
+            widthMm: 570,
+            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (CURVED)', type: 'single-hinged', hingeSide: 'right', heightMm: 664, number: 6, subtitle: 'Rounded outer return' }],
+          },
+        ],
+      },
+      {
+        id: 'dn-mid',
+        name: 'Fluted Feature Wall & Backrest',
+        heightMm: 1200,
+        depthMm: 45,
+        topPanelThicknessMm: 0,
+        bottomPanelThicknessMm: 0,
+        useOuterPanels: false,
+        showCallout: true,
+        calloutTitle: 'FLUTED TIMBER PANEL',
+        calloutDetail: '45 mm vertical oak slats + LED wash',
+        calloutTone: 'amber',
+        bays: [
+          {
+            id: 'dn-mid-bay',
+            name: 'Fluted Wall Bay',
+            widthMm: 'auto',
+            compartments: [
+              {
+                id: 'dn-mid-cavity',
+                label: 'FLUTED TIMBER SLATS',
+                type: 'cavity',
+                heightMm: 'auto',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'dn-bench',
+        name: 'Storage Bench / Settee',
+        heightMm: 500,
+        depthMm: 550,
+        topPanelThicknessMm: 50,
+        topPanelLabel: 'FLIP-UP CUSHION LID',
+        bottomPanelThicknessMm: 35,
+        bottomPanelLabel: 'PLINTH',
+        useOuterPanels: true,
+        showCallout: true,
+        calloutTitle: 'STORAGE BENCH (550 mm D)',
+        calloutDetail: 'Hydraulic gas-strut flip-up lid · 3 tubs',
+        calloutTone: 'slate',
+        bays: [
+          {
+            id: 'dn-bn-l',
+            name: 'Bench Left',
+            widthMm: 570,
+            compartments: [{ id: 'dc7', label: 'BENCH BIN 1', type: 'open-niche', heightMm: 415, number: 7, subtitle: 'Lift-up lid (gas strut)' }],
+          },
+          {
+            id: 'dn-bn-c',
+            name: 'Bench Center',
+            widthMm: 'auto', // 594 mm exact
+            compartments: [{ id: 'dc8', label: 'BENCH BIN 2', type: 'open-niche', heightMm: 415, number: 8, subtitle: 'Lift-up lid (gas strut)' }],
+          },
+          {
+            id: 'dn-bn-r',
+            name: 'Bench Right',
+            widthMm: 570,
+            compartments: [{ id: 'dc9', label: 'BENCH BIN 3', type: 'open-niche', heightMm: 415, number: 9, subtitle: 'Lift-up lid (gas strut)' }],
+          },
+        ],
+      },
+    ],
+    fixtures: [
+      {
+        id: 'dn-backrest',
+        label: 'UPHOLSTERED BACKREST CUSHION',
+        subtitle: '1800 W × 400 H × ~80 D mm fabric cushion',
+        zoneId: 'dn-mid',
+        bayId: 'dn-mid-bay',
+        xMm: 0,
+        yMm: 800,
+        widthMm: 1800,
+        heightMm: 400,
+        kind: 'custom',
+        notes: 'Flush-mounted against vertical fluted timber panel above flip-up seat',
+        showCallout: true,
+        calloutTitle: 'BACKREST CUSHION (400 mm H)',
+        calloutDetail: 'Fabric upholstered · 500–900 mm FFL',
+      },
+    ],
+    grommets: [],
+    wireTrunks: [],
+    lighting: [
+      {
+        id: 'dn-led',
+        label: 'WARM LED STRIP (UNDER OVERHEAD — FLUTED PANEL WASH)',
+        kind: 'led-strip',
+        xMm: 0,
+        yMm: 1106,
+        widthMm: 1800,
+        notes: 'Recessed aluminium channel washing down vertical oak slats',
+        showCallout: true,
+        calloutTitle: 'LED Strip (Fluted Wall Wash)',
+        calloutDetail: 'Recessed under overhead cabinet lip',
+      },
+    ],
+    wallPoints: [
+      {
+        id: 'dn-sw1',
+        code: 'SW1',
+        label: '2-Gang Light Switch',
+        kind: 'switch',
+        status: 'new',
+        gangs: 2,
+        xMm: 1650,
+        heightFromFloorMm: 1150,
+        notes: 'Mounted on right fluted panel above backrest (pendant + LED strip)',
+      },
+      {
+        id: 'dn-pp1',
+        code: 'PP1',
+        label: '13A Double Socket (Left Face)',
+        kind: 'socket',
+        status: 'new',
+        gangs: 2,
+        xMm: 180,
+        heightFromFloorMm: 220,
+        notes: 'Front-left panel of bench carcass for laptop/appliances',
+      },
+      {
+        id: 'dn-pp2',
+        code: 'PP2',
+        label: '13A Double Socket (Right Side)',
+        kind: 'socket',
+        status: 'new',
+        gangs: 2,
+        xMm: 1750,
+        heightFromFloorMm: 220,
+        notes: 'Outer right side panel of bench carcass facing doorway',
+      },
+    ],
+    updatedAt: new Date().toISOString(),
+  }
+}

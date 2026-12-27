@@ -1,5 +1,5 @@
 import { Store } from '@tanstack/react-store'
-import { createBlankUnit, createTvWallUnit } from '../domain/seed'
+import { createBlankUnit, createDiningUnit, createTvWallUnit } from '../domain/seed'
 import type { SelectionTarget, TradeView, Unit } from '../domain/types'
 
 const STORAGE_KEY = 'carpentry-modelling.units.v1'
@@ -20,12 +20,17 @@ function loadInitialUnits(): Unit[] {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Unit[]
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        if (!parsed.some((u) => u.id === 'dining-bench-unit')) {
+          return [...parsed, createDiningUnit()]
+        }
+        return parsed
+      }
     }
   } catch {
-    // Corrupt storage falls back to seeded starter unit
+    // Corrupt storage falls back to seeded starter units
   }
-  return [createTvWallUnit()]
+  return [createTvWallUnit(), createDiningUnit()]
 }
 
 function persist(units: Unit[]) {
@@ -131,6 +136,6 @@ export function toggleCallouts() {
 }
 
 export function resetToSeed() {
-  commitUnits([createTvWallUnit()])
+  commitUnits([createTvWallUnit(), createDiningUnit()])
   setSelection(null)
 }

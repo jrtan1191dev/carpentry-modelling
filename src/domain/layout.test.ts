@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { computeCallouts, computeLayout } from './layout'
-import { createTvWallUnit } from './seed'
+import { createDiningUnit, createTvWallUnit } from './seed'
 
 describe('TV Wall Unit layout reconciliation', () => {
   it('reconciles exact dimensions from carpentry-tv.svg with zero warnings', () => {
@@ -59,5 +59,16 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(issue).toBeDefined()
     expect(issue?.message).toContain('350 mm')
     expect(issue?.message).toContain('200 mm')
+  })
+
+  it('reconciles Dining Bench & Overhead Unit to 1800x2800 mm with 600x400 beam and zero warnings', () => {
+    const unit = createDiningUnit()
+    const layout = computeLayout(unit)
+    expect(layout.issues).toEqual([])
+    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(9)
+    expect(unit.structuralBeam?.depthMm).toBe(600)
+    expect(unit.structuralBeam?.heightMm).toBe(400)
+    expect(layout.bayMap.get('dn-top-c')?.w).toBe(594)
+    expect(layout.bayMap.get('dn-bn-c')?.w).toBe(594)
   })
 })
