@@ -22,23 +22,23 @@ function UnitPrintSheet({
 }) {
   const layout = useMemo(() => computeLayout(unit), [unit])
   return (
-    <div className={`space-y-6 ${breakBefore ? 'border-t-2 border-dashed border-slate-300 pt-8 print:border-t-0 print:pt-0 print:break-before-page' : ''}`}>
-      <div className="flex flex-wrap items-baseline justify-between border-b border-slate-300 pb-3">
-        <div>
-          <h1 className="text-xl font-extrabold text-slate-900">{unit.name} — Spec Sheet</h1>
-          <p className="text-xs text-slate-600">{unit.roomContext}</p>
-        </div>
-        <div className="text-right font-mono-num text-xs text-slate-600">
+    <div className={`space-y-6 print:space-y-0 ${breakBefore ? 'border-t-2 border-dashed border-slate-300 pt-8 print:border-t-0 print:pt-0 print:break-before-page' : ''}`}>
+      <div className="space-y-6 break-inside-avoid print:p-[10mm]">
+        <div className="flex flex-wrap items-baseline justify-between border-b border-slate-300 pb-3">
           <div>
-            View: <strong className="uppercase">{tradeView}</strong>
+            <h1 className="text-xl font-extrabold text-slate-900">{unit.name} — Spec Sheet</h1>
+            <p className="text-xs text-slate-600">{unit.roomContext}</p>
           </div>
-          <div>
-            {unit.totalWidthMm} W × {unit.totalHeightMm} H × {layout.maxDepthMm} D mm
+          <div className="text-right font-mono-num text-xs text-slate-600">
+            <div>
+              View: <strong className="uppercase">{tradeView}</strong>
+            </div>
+            <div>
+              {unit.totalWidthMm} W × {unit.totalHeightMm} H × {layout.maxDepthMm} D mm
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="break-inside-avoid">
         <DiagramSvg
           unit={unit}
           layout={layout}
@@ -52,13 +52,13 @@ function UnitPrintSheet({
 
       {unit.returnWalls && unit.returnWalls.length > 0 && (
         <>
-          <div className="break-inside-avoid print:break-before-page">
+          <div className="break-inside-avoid print:break-before-page print:p-[10mm]">
             <PlanViewSvg unit={unit} tradeView={tradeView} showDimensions selection={null} />
           </div>
           {unit.returnWalls.map((rw) => {
             const rwUnit = returnWallToUnit(unit, rw)
             return (
-              <div key={rw.id} className="break-inside-avoid print:break-before-page">
+              <div key={rw.id} className="break-inside-avoid print:break-before-page print:p-[10mm]">
                 <DiagramSvg
                   unit={rwUnit}
                   layout={computeLayout(rwUnit)}
@@ -75,7 +75,7 @@ function UnitPrintSheet({
       )}
 
       {includeSchedules && (
-        <div className="break-inside-avoid print:break-before-page">
+        <div className="break-inside-avoid print:break-before-page print:p-[10mm]">
           <Schedules unit={unit} layout={layout} tradeView={tradeView} />
         </div>
       )}
