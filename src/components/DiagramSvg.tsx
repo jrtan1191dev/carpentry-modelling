@@ -1045,57 +1045,117 @@ export function DiagramSvg({
         <line x1={sectionRightX} y1={ELEV_Y - 20} x2={sectionRightX} y2={ELEV_Y + unit.totalHeightMm + 20} stroke="#0f172a" strokeWidth={6} />
         <rect x={sectionRightX} y={ELEV_Y} width={22} height={unit.totalHeightMm} fill="url(#cavity-hatch)" opacity={0.5} />
 
-        {/* Ceiling Track Light */}
-        {trackLight && showElectricalDetail && (
-          <g
-            className={interactive ? 'cursor-pointer' : undefined}
-            onClick={(e) => {
-              if (!interactive) return
-              e.stopPropagation()
-              onSelect?.({ kind: 'lighting', id: trackLight.id })
-            }}
-          >
-            <rect
-              x={sectionRightX - upperDepth - (trackLight.frontGapMm ?? 200)}
-              y={ELEV_Y}
-              width={24}
-              height={trackLight.dropMm ?? 50}
-              rx={3}
-              fill="#1e3a8a"
-            />
-            <text
-              x={sectionRightX - upperDepth - (trackLight.frontGapMm ?? 200) - 24}
-              y={ELEV_Y + 26}
-              textAnchor="end"
-              fontSize={16}
-              fontWeight={800}
-              fill="#1e3a8a"
+        {/* Ceiling Track Light & Overhead Door Swing Clearance (shown in all trade views) */}
+        {trackLight && (() => {
+          const gapMm = trackLight.frontGapMm ?? 200
+          const dropMm = trackLight.dropMm ?? 50
+          const railMm = trackLight.railMm ?? 6
+          const trackX = sectionRightX - upperDepth - gapMm
+          const frontFaceX = sectionRightX - upperDepth
+          const topFillerH = layout.zones[0]?.h ?? 90
+          const clearUnderLight = topFillerH - dropMm
+          const overheadZone = layout.zones[1]
+          const maxDoorLeafMm = overheadZone
+            ? Math.max(0, ...overheadZone.bays.flatMap((b) => b.compartments.map((c) => c.leafWidthMm ?? 0)))
+            : 0
+          const trackSel = isSelected(selection, 'lighting', trackLight.id)
+          return (
+            <g
+              className={interactive ? 'cursor-pointer' : undefined}
+              onClick={(e) => {
+                if (!interactive) return
+                e.stopPropagation()
+                onSelect?.({ kind: 'lighting', id: trackLight.id })
+              }}
             >
-              {trackLight.label}
-            </text>
-            <text
-              x={sectionRightX - upperDepth - (trackLight.frontGapMm ?? 200) - 24}
-              y={ELEV_Y + 46}
-              textAnchor="end"
-              fontSize={14}
-              fontWeight={600}
-              fill="#475569"
-            >
-              {trackLight.railMm ?? 6} mm rail · {trackLight.dropMm ?? 50} mm drop
-            </text>
-            {showDimensions && (
-              <DimLineH
-                x1={sectionRightX - upperDepth - (trackLight.frontGapMm ?? 200)}
-                x2={sectionRightX - upperDepth}
-                y={230}
-                label={`${trackLight.frontGapMm ?? 200} mm GAP`}
-                color="#1d4ed8"
-                fontSize={17}
-                extTop={ELEV_Y}
+              {/* Ceiling datum line */}
+              <line
+                x1={trackX - Math.max(180, maxDoorLeafMm - gapMm + 40)}
+                y1={ELEV_Y}
+                x2={sectionRightX + 22}
+                y2={ELEV_Y}
+                stroke="#0f172a"
+                strokeWidth={3}
               />
-            )}
-          </g>
-        )}
+              {/* Track body + 6mm recessed rail */}
+              <rect
+                x={trackX}
+                y={ELEV_Y}
+                width={28}
+                height={dropMm}
+                rx={3}
+                fill="#1e3a8a"
+                stroke={trackSel ? '#38bdf8' : '#0f172a'}
+                strokeWidth={trackSel ? 5 : 1.5}
+              />
+              <rect x={trackX + 8} y={ELEV_Y + dropMm - railMm} width={12} height={railMm} fill="#93c5fd" />
+
+              {/* Overhead door swing projection (horizontal dashed envelope) */}
+              {maxDoorLeafMm > 0 && overheadZone && (
+                <g opacity={0.85}>
+                  <line
+                    x1={frontFaceX - maxDoorLeafMm}
+                    y1={ELEV_Y + topFillerH}
+                    x2={frontFaceX}
+                    y2={ELEV_Y + topFillerH}
+                    stroke={clearUnderLight < 30 ? '#dc2626' : '#047857'}
+                    strokeWidth={2.5}
+                    strokeDasharray="10 6"
+                  />
+                  <line
+                    x1={frontFaceX - maxDoorLeafMm}
+                    y1={ELEV_Y + topFillerH}
+                    x2={frontFaceX - maxDoorLeafMm}
+                    y2={ELEV_Y + topFillerH + 40}
+                    stroke={clearUnderLight < 30 ? '#dc2626' : '#047857'}
+                    strokeWidth={2}
+                    strokeDasharray="6 4"
+                  />
+                  <text
+                    x={frontFaceX - maxDoorLeafMm}
+                    y={ELEV_Y + topFillerH + 62}
+                    textAnchor="start"
+                    fontSize={14}
+                    fontWeight={700}
+                    fill={clearUnderLight < 30 ? '#dc2626' : '#047857'}
+                  >
+                    ~{fmt(maxDoorLeafMm)} mm door swing
+                  </text>
+                </g>
+              )}
+
+              {/* Labels */}
+              <text x={trackX - 20} y={ELEV_Y + 24} textAnchor="end" fontSize={16} fontWeight={800} fill="#1e3a8a">
+                {trackLight.label}
+              </text>
+              <text x={trackX - 20} y={ELEV_Y + 44} textAnchor="end" fontSize={14} fontWeight={600} fill="#475569">
+                {railMm} mm rail · {dropMm} mm drop · {fmt(clearUnderLight)} mm clear
+              </text>
+
+              {showDimensions && (
+                <>
+                  <DimLineH
+                    x1={trackX}
+                    x2={frontFaceX}
+                    y={230}
+                    label={`${gapMm} mm GAP`}
+                    color="#1d4ed8"
+                    fontSize={17}
+                    extTop={ELEV_Y}
+                  />
+                  <DimLineV
+                    x={trackX + 44}
+                    y1={ELEV_Y + dropMm}
+                    y2={ELEV_Y + topFillerH}
+                    label={`${fmt(clearUnderLight)}`}
+                    color={clearUnderLight < 30 ? '#dc2626' : '#047857'}
+                    fontSize={15}
+                  />
+                </>
+              )}
+            </g>
+          )
+        })()}
 
         {/* Section Zones */}
         {layout.zones.map((cz, idx) => {

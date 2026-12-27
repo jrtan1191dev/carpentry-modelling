@@ -187,18 +187,31 @@ export function computeLayout(unit: Unit): ComputedLayout {
     }
   }
 
-  // Track light clearance check against top zone
+  // Track light clearance check against top filler and overhead door leaf swing
   const firstZone = zones[0]
+  const overheadZone = zones[1]
+  const maxOverheadLeafMm = overheadZone
+    ? Math.max(
+        0,
+        ...overheadZone.bays.flatMap((b) =>
+          b.compartments.map((c) => c.leafWidthMm ?? 0),
+        ),
+      )
+    : 0
   for (const light of unit.lighting) {
-    if (light.kind === 'track-light' && firstZone && light.dropMm !== undefined) {
-      const clearMm = firstZone.h - light.dropMm
-      if (clearMm < TRACK_LIGHT_MIN_CLEAR_MM) {
-        issues.push({
-          id: `track-clear-${light.id}`,
-          severity: 'warning',
-          message: `${light.label} leaves only ${formatNumber(clearMm)} mm under rail (recommended ≥ ${TRACK_LIGHT_MIN_CLEAR_MM} mm).`,
-        })
-      }
+    if (light.kind !== 'track-light' || !firstZone || light.dropMm === undefined) continue
+    const clearMm = firstZone.h - light.dropMm
+    const gapMm = light.frontGapMm ?? 200
+    if (clearMm < TRACK_LIGHT_MIN_CLEAR_MM) {
+      const swingNote =
+        maxOverheadLeafMm > gapMm
+          ? ` Door leaf (~${formatNumber(maxOverheadLeafMm)} mm) swings past ${gapMm} mm track gap.`
+          : ''
+      issues.push({
+        id: `track-clear-${light.id}`,
+        severity: 'warning',
+        message: `${light.label} leaves only ${formatNumber(clearMm)} mm under rail (recommended ≥ ${TRACK_LIGHT_MIN_CLEAR_MM} mm).${swingNote}`,
+      })
     }
   }
 

@@ -758,6 +758,123 @@ function WallPointForm({ unit, wallPointId, onDelete }: { unit: Unit; wallPointI
   )
 }
 
+function LightingForm({ unit, lightingId }: { unit: Unit; lightingId: string }) {
+  const light = unit.lighting.find((item) => item.id === lightingId)
+  const topFillerH = typeof unit.zones[0]?.heightMm === 'number' ? unit.zones[0].heightMm : 90
+  const form = useForm({
+    defaultValues: {
+      label: light?.label ?? '',
+      widthMm: light?.widthMm ?? 0,
+      frontGapMm: light?.frontGapMm ?? 200,
+      dropMm: light?.dropMm ?? 50,
+      railMm: light?.railMm ?? 6,
+      notes: light?.notes ?? '',
+    },
+    onSubmit: ({ value }) => {
+      updateUnit(unit.id, (u) => ({
+        ...u,
+        lighting: u.lighting.map((item) =>
+          item.id === lightingId
+            ? {
+                ...item,
+                label: value.label,
+                widthMm: Number(value.widthMm),
+                frontGapMm: Number(value.frontGapMm),
+                dropMm: Number(value.dropMm),
+                railMm: Number(value.railMm),
+                notes: value.notes || undefined,
+              }
+            : item,
+        ),
+      }))
+    },
+  })
+  if (!light) return null
+  const isTrack = light.kind === 'track-light'
+  const clearMm = topFillerH - (light.dropMm ?? 50)
+
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void form.handleSubmit()
+      }}
+    >
+      <div className="text-xs font-bold tracking-wide text-amber-700 uppercase">
+        {isTrack ? 'Magnetic Track Light' : 'LED Light Strip'}
+      </div>
+      {isTrack && (
+        <div
+          className={`rounded-md border px-2.5 py-2 text-xs ${
+            clearMm < 30
+              ? 'border-rose-200 bg-rose-50 text-rose-800'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+          }`}
+        >
+          Door clearance under track: <strong className="font-mono-num">{clearMm} mm</strong> (Top filler {topFillerH} − drop {light.dropMm ?? 50})
+        </div>
+      )}
+      <form.Field name="label">
+        {(f) => (
+          <div>
+            <label className={LABEL_CLS}>Label</label>
+            <input className={INPUT_CLS} value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} />
+          </div>
+        )}
+      </form.Field>
+      {isTrack ? (
+        <div className="grid grid-cols-3 gap-2">
+          <form.Field name="frontGapMm">
+            {(f) => (
+              <div>
+                <label className={LABEL_CLS}>Gap (mm)</label>
+                <input type="number" className={INPUT_CLS} value={f.state.value} onChange={(e) => f.handleChange(Number(e.target.value))} />
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="dropMm">
+            {(f) => (
+              <div>
+                <label className={LABEL_CLS}>Drop (mm)</label>
+                <input type="number" className={INPUT_CLS} value={f.state.value} onChange={(e) => f.handleChange(Number(e.target.value))} />
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="railMm">
+            {(f) => (
+              <div>
+                <label className={LABEL_CLS}>Rail (mm)</label>
+                <input type="number" className={INPUT_CLS} value={f.state.value} onChange={(e) => f.handleChange(Number(e.target.value))} />
+              </div>
+            )}
+          </form.Field>
+        </div>
+      ) : (
+        <form.Field name="widthMm">
+          {(f) => (
+            <div>
+              <label className={LABEL_CLS}>Run Width (mm)</label>
+              <input type="number" className={INPUT_CLS} value={f.state.value} onChange={(e) => f.handleChange(Number(e.target.value))} />
+            </div>
+          )}
+        </form.Field>
+      )}
+      <form.Field name="notes">
+        {(f) => (
+          <div>
+            <label className={LABEL_CLS}>Notes</label>
+            <textarea rows={2} className={INPUT_CLS} value={f.state.value} onChange={(e) => f.handleChange(e.target.value)} />
+          </div>
+        )}
+      </form.Field>
+      <button type="submit" className="w-full rounded-md bg-amber-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-800">
+        Apply Lighting
+      </button>
+    </form>
+  )
+}
+
 /**
  * Right-hand TanStack Form inspector keyed by the active SelectionTarget.
  */
@@ -784,6 +901,9 @@ export function Inspector({ unit, selection, onClearSelection }: InspectorProps)
   }
   if (selection.kind === 'fixture') {
     return <FixtureForm key={`fx-${selection.id}-${unit.updatedAt}`} unit={unit} fixtureId={selection.id} onDelete={onClearSelection} />
+  }
+  if (selection.kind === 'lighting') {
+    return <LightingForm key={`light-${selection.id}-${unit.updatedAt}`} unit={unit} lightingId={selection.id} />
   }
   if (selection.kind === 'wallPoint') {
     return <WallPointForm key={`wp-${selection.id}-${unit.updatedAt}`} unit={unit} wallPointId={selection.id} onDelete={onClearSelection} />

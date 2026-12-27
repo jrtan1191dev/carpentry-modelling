@@ -49,4 +49,15 @@ describe('TV Wall Unit layout reconciliation', () => {
       expect(all[i].cardY).toBeGreaterThanOrEqual(all[i - 1].cardY + 60)
     }
   })
+
+  it('warns when magnetic track light drop leaves insufficient clearance for overhead door swing', () => {
+    const unit = createTvWallUnit()
+    const track = unit.lighting.find((l) => l.kind === 'track-light')!
+    track.dropMm = 70 // 90 - 70 = 20 mm < 30 mm recommended
+    const layout = computeLayout(unit)
+    const issue = layout.issues.find((i) => i.id === `track-clear-${track.id}`)
+    expect(issue).toBeDefined()
+    expect(issue?.message).toContain('350 mm')
+    expect(issue?.message).toContain('200 mm')
+  })
 })
