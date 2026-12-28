@@ -350,14 +350,14 @@ export function createTvWallUnit(): Unit {
     lighting: [
       {
         id: 'light-fan-living',
-        label: 'POINT ONE CYCLONE 52" FAN',
+        label: 'POINT ONE CYCLONE 46" FAN',
         kind: 'ceiling-fan',
         xMm: 0,
         yMm: 0,
-        widthMm: 1321,
+        widthMm: 1168,
         dropMm: 300,
         backOffsetMm: 1400,
-        notes: '52" (1321 mm Ø, ~660.5 mm radius) · ~300 mm ceiling drop · centered in 2800 mm living room',
+        notes: '46" (1168 mm Ø, 584 mm radius) · ~300 mm ceiling drop · centered in 2800 mm living room',
       },
       {
         id: 'light-led-tv',

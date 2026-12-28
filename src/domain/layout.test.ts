@@ -9,7 +9,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     const unit = createTvWallUnit()
     const layout = computeLayout(unit)
 
-    expect(layout.issues.filter((i) => !i.id.startsWith('fan-clear-'))).toEqual([])
+    expect(layout.issues).toEqual([])
     expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(18)
 
     // Overhead center bay auto-width: 2150 - 18*2 - 700*2 - 15*2 = 684
@@ -74,10 +74,13 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(issue?.message).toContain('200 mm')
   })
 
-  it('warns when living room Point One Cyclone 52" fan overlaps open TV overhead door and clears at ≥ 320 mm filler', () => {
+  it('clears TV overhead door with seeded Point One Cyclone 46" fan and warns when enlarged to 52"', () => {
     const unit = createTvWallUnit()
     const fan = unit.lighting.find((l) => l.kind === 'ceiling-fan')!
-    expect(fan).toMatchObject({ widthMm: 1321, dropMm: 300, backOffsetMm: 1400 })
+    expect(fan).toMatchObject({ widthMm: 1168, dropMm: 300, backOffsetMm: 1400 })
+    expect(computeLayout(unit).issues.some((i) => i.id === `fan-clear-${fan.id}`)).toBe(false)
+
+    fan.widthMm = 1321
     const layout = computeLayout(unit)
     const issue = layout.issues.find((i) => i.id === `fan-clear-${fan.id}`)
     expect(issue).toBeDefined()
@@ -331,7 +334,7 @@ describe('Dimensions & material rule verification across all units', () => {
 
   it.each(allWalls)('satisfies exact panel, width, height, and zero-warning invariants for $name', ({ unit }) => {
     const layout = computeLayout(unit)
-    expect(layout.issues.filter((i) => !i.id.startsWith('fan-clear-'))).toEqual([])
+    expect(layout.issues).toEqual([])
     expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
     expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
 
