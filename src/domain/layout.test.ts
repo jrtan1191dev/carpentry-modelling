@@ -9,7 +9,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     const unit = createTvWallUnit()
     const layout = computeLayout(unit)
 
-    expect(layout.issues).toEqual([])
+    expect(layout.issues.filter((i) => !i.id.startsWith('fan-clear-'))).toEqual([])
     expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(18)
 
     // Overhead center bay auto-width: 2150 - 18*2 - 700*2 - 15*2 = 684
@@ -54,13 +54,40 @@ describe('TV Wall Unit layout reconciliation', () => {
 
   it('warns when magnetic track light drop leaves insufficient clearance for overhead door swing', () => {
     const unit = createTvWallUnit()
-    const track = unit.lighting.find((l) => l.kind === 'track-light')!
-    track.dropMm = 70 // 90 - 70 = 20 mm < 30 mm recommended
+    expect(unit.lighting.some((l) => l.kind === 'track-light')).toBe(false)
+    const track = {
+      id: 'light-track-test',
+      label: 'MAGNETIC TRACK',
+      kind: 'track-light' as const,
+      xMm: 0,
+      yMm: 0,
+      widthMm: 2150,
+      railMm: 6,
+      dropMm: 70, // 90 - 70 = 20 mm < 30 mm recommended
+      frontGapMm: 200,
+    }
+    unit.lighting.push(track)
     const layout = computeLayout(unit)
     const issue = layout.issues.find((i) => i.id === `track-clear-${track.id}`)
     expect(issue).toBeDefined()
     expect(issue?.message).toContain('350 mm')
     expect(issue?.message).toContain('200 mm')
+  })
+
+  it('warns when living room Point One Cyclone 52" fan overlaps open TV overhead door and clears at ≥ 320 mm filler', () => {
+    const unit = createTvWallUnit()
+    const fan = unit.lighting.find((l) => l.kind === 'ceiling-fan')!
+    expect(fan).toMatchObject({ widthMm: 1321, dropMm: 300, backOffsetMm: 1400 })
+    const layout = computeLayout(unit)
+    const issue = layout.issues.find((i) => i.id === `fan-clear-${fan.id}`)
+    expect(issue).toBeDefined()
+    expect(issue?.message).toContain('739.5 mm')
+    expect(issue?.message).toContain('60.5 mm')
+    expect(issue?.message).toContain('320 mm')
+
+    // Raising top filler to 330 mm clears the 300 mm fan drop by ≥ 30 mm
+    unit.zones[0].heightMm = 330
+    expect(computeLayout(unit).issues.some((i) => i.id === `fan-clear-${fan.id}`)).toBe(false)
   })
 
   it('reconciles Dining Bench & Overhead Unit to 2000x2800 mm with 600x400 beam and zero warnings', () => {
@@ -304,7 +331,7 @@ describe('Dimensions & material rule verification across all units', () => {
 
   it.each(allWalls)('satisfies exact panel, width, height, and zero-warning invariants for $name', ({ unit }) => {
     const layout = computeLayout(unit)
-    expect(layout.issues).toEqual([])
+    expect(layout.issues.filter((i) => !i.id.startsWith('fan-clear-'))).toEqual([])
     expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
     expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
 

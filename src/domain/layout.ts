@@ -272,19 +272,34 @@ export function computeLayout(unit: Unit): ComputedLayout {
       )
     : 0
   for (const light of unit.lighting) {
-    if (light.kind !== 'track-light' || !firstZone || light.dropMm === undefined) continue
-    const clearMm = firstZone.h - light.dropMm
-    const gapMm = light.frontGapMm ?? DEFAULT_TRACK_GAP_MM
-    if (clearMm < TRACK_LIGHT_MIN_CLEAR_MM) {
-      const swingNote =
-        maxOverheadLeafMm > gapMm
-          ? ` Door leaf (~${formatNumber(maxOverheadLeafMm)} mm) swings past ${gapMm} mm track gap.`
-          : ''
-      issues.push({
-        id: `track-clear-${light.id}`,
-        severity: 'warning',
-        message: `${light.label} leaves only ${formatNumber(clearMm)} mm under rail (recommended ≥ ${TRACK_LIGHT_MIN_CLEAR_MM} mm).${swingNote}`,
-      })
+    if (!firstZone || light.dropMm === undefined) continue
+    if (light.kind === 'track-light') {
+      const clearMm = firstZone.h - light.dropMm
+      const gapMm = light.frontGapMm ?? DEFAULT_TRACK_GAP_MM
+      if (clearMm < TRACK_LIGHT_MIN_CLEAR_MM) {
+        const swingNote =
+          maxOverheadLeafMm > gapMm
+            ? ` Door leaf (~${formatNumber(maxOverheadLeafMm)} mm) swings past ${gapMm} mm track gap.`
+            : ''
+        issues.push({
+          id: `track-clear-${light.id}`,
+          severity: 'warning',
+          message: `${light.label} leaves only ${formatNumber(clearMm)} mm under rail (recommended ≥ ${TRACK_LIGHT_MIN_CLEAR_MM} mm).${swingNote}`,
+        })
+      }
+    } else if (light.kind === 'ceiling-fan' && overheadZone && light.backOffsetMm !== undefined) {
+      const bladeTipFromWallMm = light.backOffsetMm - light.widthMm / 2
+      const doorReachMm = overheadZone.zone.depthMm + maxOverheadLeafMm
+      const horizOverlapMm = doorReachMm - bladeTipFromWallMm
+      const vertClearMm = firstZone.h - light.dropMm
+      if (horizOverlapMm > 0 && vertClearMm < TRACK_LIGHT_MIN_CLEAR_MM) {
+        const recFillerMm = Math.ceil((light.dropMm + 20) / 10) * 10
+        issues.push({
+          id: `fan-clear-${light.id}`,
+          severity: 'warning',
+          message: `${light.label} blade tip (${formatNumber(bladeTipFromWallMm)} mm from wall) overlaps open door (~${formatNumber(doorReachMm)} mm reach) by ${formatNumber(horizOverlapMm)} mm within ${light.dropMm} mm fan drop. Use ≥ ${recFillerMm} mm top filler, narrower doors, or a smaller fan.`,
+        })
+      }
     }
   }
 

@@ -191,11 +191,21 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
     for (const l of unit.lighting) {
       rows.push({
         wall: 'Back',
-        code: l.kind === 'track-light' ? 'TRACK' : 'LED',
-        kind: l.kind === 'track-light' ? 'Track Light' : 'LED Strip',
+        code: l.kind === 'track-light' ? 'TRACK' : l.kind === 'ceiling-fan' ? 'FAN' : 'LED',
+        kind: l.kind === 'track-light' ? 'Track Light' : l.kind === 'ceiling-fan' ? 'Ceiling Fan' : 'LED Strip',
         label: l.label,
-        spec: l.kind === 'track-light' ? `${l.railMm ?? DEFAULT_TRACK_RAIL_MM} mm rail · ${l.dropMm ?? DEFAULT_TRACK_DROP_MM} mm drop` : `${l.widthMm} mm run`,
-        location: l.kind === 'track-light' ? `Gap ${l.frontGapMm ?? DEFAULT_TRACK_GAP_MM} mm` : `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} mm from wall` : ''}`,
+        spec:
+          l.kind === 'track-light'
+            ? `${l.railMm ?? DEFAULT_TRACK_RAIL_MM} mm rail · ${l.dropMm ?? DEFAULT_TRACK_DROP_MM} mm drop`
+            : l.kind === 'ceiling-fan'
+              ? `Ø${l.widthMm} mm (${Math.round(l.widthMm / 25.4)}") · ${l.dropMm ?? 0} mm drop`
+              : `${l.widthMm} mm run`,
+        location:
+          l.kind === 'track-light'
+            ? `Gap ${l.frontGapMm ?? DEFAULT_TRACK_GAP_MM} mm`
+            : l.kind === 'ceiling-fan'
+              ? `Center ${l.backOffsetMm ?? 0} mm from wall`
+              : `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} mm from wall` : ''}`,
         notes: l.notes ?? '—',
       })
     }

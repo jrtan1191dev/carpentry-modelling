@@ -180,11 +180,15 @@ export function DiagramSvg({
   const showCarpentryDetail = tradeView !== 'electrical'
   const showElectricalDetail = tradeView !== 'carpentry'
 
-  const sectionRightX = ELEV_X + unit.totalWidthMm + SECTION_GAP + layout.maxDepthMm
+  const trackLight = unit.lighting.find((l) => l.kind === 'track-light')
+  const ceilingFan = unit.lighting.find((l) => l.kind === 'ceiling-fan')
+  const sectionGap = ceilingFan
+    ? Math.max(SECTION_GAP, (ceilingFan.backOffsetMm ?? 0) - layout.maxDepthMm + 220)
+    : SECTION_GAP
+  const sectionRightX = ELEV_X + unit.totalWidthMm + sectionGap + layout.maxDepthMm
   const viewWidth = sectionRightX + (showCallouts ? CALLOUT_WIDTH + 140 : 120)
   const callouts = showCallouts ? computeCallouts(unit, layout, tradeView, sectionRightX) : []
 
-  const trackLight = unit.lighting.find((l) => l.kind === 'track-light')
   const firstOverhead = selectTopDimensionZone(layout)
   const lastConsole = layout.zones[layout.zones.length - 1]
   const upperDepth = layout.zones[0]?.zone.depthMm ?? 450
@@ -1508,6 +1512,75 @@ export function DiagramSvg({
                     color={clearUnderLight < TRACK_LIGHT_MIN_CLEAR_MM ? '#dc2626' : '#047857'}
                     fontSize={15}
                   />
+                </>
+              )}
+            </g>
+          )
+        })()}
+
+        {/* Living Room Ceiling Fan & Overhead Door Swing Clearance */}
+        {ceilingFan && ceilingFan.backOffsetMm !== undefined && ceilingFan.dropMm !== undefined && (() => {
+          const fanCenterX = sectionRightX - ceilingFan.backOffsetMm
+          const fanRadius = ceilingFan.widthMm / 2
+          const bladeTipX = fanCenterX + fanRadius
+          const fanY = ELEV_Y + ceilingFan.dropMm
+          const frontFaceX = sectionRightX - upperDepth
+          const topFillerH = layout.zones[0]?.h ?? 90
+          const overheadZone = layout.zones[1]
+          const maxDoorLeafMm = overheadZone
+            ? Math.max(0, ...overheadZone.bays.flatMap((b) => b.compartments.map((c) => c.leafWidthMm ?? 0)))
+            : 0
+          const doorTipX = frontFaceX - maxDoorLeafMm
+          const isOverlap = maxDoorLeafMm > 0 && doorTipX < bladeTipX && topFillerH - ceilingFan.dropMm < TRACK_LIGHT_MIN_CLEAR_MM
+          const clrColor = isOverlap ? '#dc2626' : '#047857'
+          const sel = isSelected(selection, 'lighting', ceilingFan.id)
+          return (
+            <g
+              className={interactive ? 'cursor-pointer' : undefined}
+              onClick={(e) => {
+                if (!interactive) return
+                e.stopPropagation()
+                onSelect?.({ kind: 'lighting', id: ceilingFan.id })
+              }}
+            >
+              {/* Ceiling datum to fan center */}
+              <line x1={fanCenterX - 60} y1={ELEV_Y} x2={sectionRightX + 22} y2={ELEV_Y} stroke="#0f172a" strokeWidth={3} />
+              {/* Fan downrod, motor & 52" blade sweep (toward TV wall) */}
+              <rect x={fanCenterX - 10} y={ELEV_Y} width={20} height={ceilingFan.dropMm - 55} fill="#475569" />
+              <rect
+                x={fanCenterX - 65}
+                y={fanY - 55}
+                width={130}
+                height={55}
+                rx={12}
+                fill="#1e293b"
+                stroke={sel ? '#38bdf8' : '#0f172a'}
+                strokeWidth={sel ? 5 : 2}
+              />
+              <rect x={fanCenterX} y={fanY - 22} width={fanRadius} height={14} rx={5} fill="#334155" opacity={0.9} />
+              <line x1={bladeTipX} y1={ELEV_Y} x2={bladeTipX} y2={fanY + 12} stroke={clrColor} strokeWidth={2} strokeDasharray="6 5" />
+              <text x={fanCenterX} y={fanY + 34} textAnchor="middle" fontSize={15} fontWeight={800} fill="#0f172a">
+                {ceilingFan.label}
+              </text>
+              <text x={fanCenterX} y={fanY + 54} textAnchor="middle" fontSize={13} fontWeight={600} fill="#475569">
+                Ø{fmt(ceilingFan.widthMm)} mm ({fmt(fanRadius)} radius) · {fmt(ceilingFan.dropMm)} mm drop
+              </text>
+              {/* Door swing dashed envelope */}
+              {maxDoorLeafMm > 0 && (
+                <g opacity={0.9}>
+                  <line x1={doorTipX} y1={ELEV_Y + topFillerH} x2={frontFaceX} y2={ELEV_Y + topFillerH} stroke={clrColor} strokeWidth={2.5} strokeDasharray="10 6" />
+                  <line x1={doorTipX} y1={ELEV_Y + topFillerH} x2={doorTipX} y2={fanY + 6} stroke={clrColor} strokeWidth={2} strokeDasharray="6 4" />
+                  <text x={frontFaceX - maxDoorLeafMm / 2} y={ELEV_Y + topFillerH + 28} textAnchor="middle" fontSize={13.5} fontWeight={800} fill={clrColor}>
+                    {isOverlap ? `OVERLAP ${fmt(bladeTipX - doorTipX)} mm` : `~${fmt(maxDoorLeafMm)} mm door`}
+                  </text>
+                </g>
+              )}
+              {showDimensions && (
+                <>
+                  <DimLineH x1={fanCenterX} x2={sectionRightX} y={190} label={`${fmt(ceilingFan.backOffsetMm)} mm TO ROOM CENTER`} color="#1d4ed8" fontSize={16} extTop={ELEV_Y} />
+                  <DimLineH x1={fanCenterX} x2={bladeTipX} y={230} label={`${fmt(fanRadius)} mm RADIUS`} color="#334155" fontSize={15} extTop={ELEV_Y} />
+                  <DimLineH x1={bladeTipX} x2={frontFaceX} y={230} label={`${fmt(frontFaceX - bladeTipX)} mm GAP`} color={clrColor} fontSize={15} extTop={ELEV_Y} />
+                  <DimLineV x={fanCenterX - 90} y1={ELEV_Y} y2={fanY} label={`${fmt(ceilingFan.dropMm)}`} color="#334155" fontSize={15} />
                 </>
               )}
             </g>
