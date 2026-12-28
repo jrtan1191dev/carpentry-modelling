@@ -22,6 +22,7 @@ export function createTvWallUnit(): Unit {
     roomContext: 'Living Room · 2800 W × 5550 L × 2800 H mm · 2275 mm TV wall (150 mm curtain gap)',
     totalWidthMm: 2125,
     totalHeightMm: CEILING_HEIGHT_MM,
+    leftWallGap: { widthMm: 150, label: 'CURTAIN GAP' },
     panels: {
       structural: STRUCTURAL_PANEL_MM,
       partition: PARTITION_PANEL_MM,
@@ -499,7 +500,7 @@ export function createDiningUnit(): Unit {
     name: 'DINING BENCH & OVERHEAD UNIT',
     subtitle: 'Settee Storage Bench, Fluted Panel & Overhead Cabinets',
     roomContext: 'Dining Area · Adjacent to Kitchen Half-Wall · 2800 H mm (2.8m floor-to-ceiling)',
-    totalWidthMm: 2000,
+    totalWidthMm: 2075,
     totalHeightMm: CEILING_HEIGHT_MM,
     panels: {
       structural: STRUCTURAL_PANEL_MM,
@@ -545,14 +546,14 @@ export function createDiningUnit(): Unit {
           {
             id: 'dn-top-l',
             name: 'Top Left',
-            widthMm: 400,
+            widthMm: 638.5,
             compartments: [{ id: 'dc1', label: 'TOP LEFT', type: 'single-hinged', hingeSide: 'left', heightMm: 364, number: 1, subtitle: `Hinged left · ${DOOR_HANDLE_STYLE}` }],
           },
           {
             id: 'dn-top-r',
             name: 'Top Right (Combined, Curved)',
-            widthMm: 'auto', // 802 mm exact (1934 - 732 - 400)
-            compartments: [{ id: 'dc2', label: 'TOP RIGHT (COMBINED, CURVED)', type: 'double-hinged', heightMm: 364, number: 2, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×386 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Combined bay (802 mm clear, no center divider); double-hinged flat doors (2×386 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
+            widthMm: 'auto', // 638.5 mm exact (half of 1277 mm clear in 1325 mm span after 750 mm beam)
+            compartments: [{ id: 'dc2', label: 'TOP RIGHT (COMBINED, CURVED)', type: 'double-hinged', heightMm: 364, number: 2, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×304.25 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Combined bay (638.5 mm clear, no center divider); double-hinged flat doors (2×304.25 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
           },
         ],
       },
@@ -579,14 +580,14 @@ export function createDiningUnit(): Unit {
           {
             id: 'dn-oh-c',
             name: 'Overhead Center',
-            widthMm: 601, // half of 1202 mm remaining clear width
+            widthMm: 638.5, // half of 1277 mm clear in 1325 mm span after 750 mm beam
             compartments: [{ id: 'dc5', label: 'OVERHEAD CENTER', type: 'double-hinged', heightMm: 614, number: 4, subtitle: DOOR_HANDLE_STYLE }],
           },
           {
             id: 'dn-oh-r',
             name: 'Overhead Right (Curved)',
-            widthMm: 'auto', // 601 mm exact (matches Overhead Center)
-            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (CURVED)', type: 'double-hinged', heightMm: 614, number: 5, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×285.5 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-hinged flat doors (2×285.5 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return; right hinge mounts on straight square stile behind curve` }],
+            widthMm: 'auto', // 638.5 mm exact (matches Overhead Center)
+            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (CURVED)', type: 'double-hinged', heightMm: 614, number: 5, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×304.25 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-hinged flat doors (2×304.25 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return; right hinge mounts on straight square stile behind curve` }],
           },
         ],
       },
@@ -594,6 +595,7 @@ export function createDiningUnit(): Unit {
         id: 'dn-fluted',
         name: 'Fluted Timber Panel',
         heightMm: 780,
+        widthMm: 2025,
         depthMm: 45,
         topPanelThicknessMm: 0,
         bottomPanelThicknessMm: 0,
@@ -622,6 +624,7 @@ export function createDiningUnit(): Unit {
         id: 'dn-mid',
         name: 'Flat Wood Backing & Backrest',
         heightMm: 520,
+        widthMm: 2025,
         depthMm: STRUCTURAL_PANEL_MM,
         topPanelThicknessMm: 0,
         bottomPanelThicknessMm: 0,
@@ -650,6 +653,7 @@ export function createDiningUnit(): Unit {
         id: 'dn-bench',
         name: 'Storage Bench / Settee',
         heightMm: 450,
+        widthMm: 2025,
         depthMm: 550,
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
         topPanelLabel: 'FLIP-UP LID (+30 mm GLUED CUSHION)',
@@ -664,20 +668,20 @@ export function createDiningUnit(): Unit {
           {
             id: 'dn-bn-l',
             name: 'Bench Left',
-            widthMm: 640,
+            widthMm: 653,
             compartments: [{ id: 'dc7', label: 'BENCH BIN 1', type: 'open-niche', heightMm: 414, number: 6, subtitle: 'Lift-up lid (gas strut)' }],
           },
           {
             id: 'dn-bn-c',
             name: 'Bench Center',
-            widthMm: 'auto', // 654 mm exact
+            widthMm: 'auto', // 653 mm exact
             compartments: [{ id: 'dc8', label: 'BENCH BIN 2', type: 'open-niche', heightMm: 414, number: 7, subtitle: 'Lift-up lid (gas strut)' }],
           },
           {
             id: 'dn-bn-r',
             name: 'Bench Right (Curved)',
-            widthMm: 640,
-            compartments: [{ id: 'dc9', label: 'BENCH BIN 3 (CURVED)', type: 'open-niche', heightMm: 414, number: 8, subtitle: `R${CORNER_CURVE_RADIUS_MM} · Lift-up lid (gas strut)`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Lift-up lid (610 mm clear) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
+            widthMm: 653,
+            compartments: [{ id: 'dc9', label: 'BENCH BIN 3 (CURVED)', type: 'open-niche', heightMm: 414, number: 8, subtitle: `R${CORNER_CURVE_RADIUS_MM} · Lift-up lid (gas strut)`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Lift-up lid (623 mm clear) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
           },
         ],
       },
@@ -691,7 +695,7 @@ export function createDiningUnit(): Unit {
         bayId: 'dn-mid-bay',
         xMm: 0,
         yMm: 490,
-        widthMm: 2000,
+        widthMm: 2025,
         heightMm: 30,
         kind: 'custom',
         notes: 'Glued directly onto 18 mm flip-up lid (finished seat height 480 mm FFL)',
@@ -702,12 +706,12 @@ export function createDiningUnit(): Unit {
       {
         id: 'dn-backrest',
         label: 'UPHOLSTERED BACKREST CUSHION',
-        subtitle: '2000 W × 460 H × 50 D mm fabric cushion',
+        subtitle: '2025 W × 460 H × 50 D mm fabric cushion',
         zoneId: 'dn-mid',
         bayId: 'dn-mid-bay',
         xMm: 0,
         yMm: 0,
-        widthMm: 2000,
+        widthMm: 2025,
         heightMm: 460,
         kind: 'custom',
         notes: '30 mm flip-up lid clearance above seat cushion · mounted on flat 18 mm backing',
@@ -725,7 +729,7 @@ export function createDiningUnit(): Unit {
         kind: 'led-strip',
         xMm: 0,
         yMm: 1056,
-        widthMm: 2000,
+        widthMm: 2075,
         backOffsetMm: 60,
         notes: 'Recessed aluminium channel near back of overhead, washing down 45 mm fluted oak slats',
         showCallout: true,

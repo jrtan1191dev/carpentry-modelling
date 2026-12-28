@@ -80,6 +80,8 @@ export interface Zone {
   id: string
   name: string
   heightMm: Sizing
+  /** Optional width override in mm when narrower than unit.totalWidthMm (e.g. Dining bench under wider overhead). */
+  widthMm?: number
   depthMm: number
   topPanelThicknessMm: number
   topPanelLabel?: string
@@ -221,6 +223,11 @@ export interface Unit {
     depthMm: number
     side?: 'top' | 'top-left' | 'top-right'
     notes?: string
+  }
+  /** Optional gap between the left wall and unit edge (e.g. curtain space). */
+  leftWallGap?: {
+    widthMm: number
+    label: string
   }
   /** Optional perpendicular return walls for L- or U-shaped alcoves. */
   returnWalls?: ReturnWall[]

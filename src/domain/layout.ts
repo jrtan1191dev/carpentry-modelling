@@ -149,18 +149,19 @@ export function computeLayout(unit: Unit): ComputedLayout {
     const baySeparatorTotal =
       outerSide * 2 + Math.max(0, zone.bays.length - 1) * dividerT
 
+    const zoneW = zone.widthMm ?? unit.totalWidthMm
     const bayWidths = resolveSizes(
       zone.bays.map((b) => ({ heightOrWidth: b.widthMm })),
-      unit.totalWidthMm,
+      zoneW,
       baySeparatorTotal,
     )
 
     const baySum = bayWidths.reduce((a, b) => a + b, 0) + baySeparatorTotal
-    if (zone.bays.length > 0 && Math.abs(baySum - unit.totalWidthMm) > 0.5) {
+    if (zone.bays.length > 0 && Math.abs(baySum - zoneW) > 0.5) {
       issues.push({
         id: `zone-width-${zone.id}`,
         severity: 'warning',
-        message: `${zone.name}: bay widths + panels sum to ${formatNumber(baySum)} mm vs ${unit.totalWidthMm} mm.`,
+        message: `${zone.name}: bay widths + panels sum to ${formatNumber(baySum)} mm vs ${zoneW} mm.`,
       })
     }
 
@@ -243,7 +244,7 @@ export function computeLayout(unit: Unit): ComputedLayout {
     const cz = zoneMap.get(fx.zoneId)
     if (!cz) continue
     const cb = fx.bayId ? bayMap.get(fx.bayId) : undefined
-    const containerW = cb ? cb.w : unit.totalWidthMm
+    const containerW = cb ? cb.w : (cz.zone.widthMm ?? unit.totalWidthMm)
     if (fx.xMm < 0 || fx.xMm + fx.widthMm > containerW + 0.5) {
       issues.push({
         id: `fixture-width-${fx.id}`,

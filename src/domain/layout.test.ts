@@ -93,24 +93,27 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(computeLayout(unit).issues.some((i) => i.id === `fan-clear-${fan.id}`)).toBe(false)
   })
 
-  it('reconciles Dining Bench & Overhead Unit to 2000x2800 mm with 750x400 beam and 970 mm backrest', () => {
+  it('reconciles Dining Bench & Overhead Unit to 2075 top / 2025 bench × 2800 mm with 750x400 beam and 970 mm backrest', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
     expect(layout.issues).toEqual([])
     expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(8)
     expect(unit.structuralBeam?.depthMm).toBe(750)
     expect(unit.structuralBeam?.heightMm).toBe(400)
+    expect(unit.totalWidthMm - unit.structuralBeam!.depthMm).toBe(1325)
     expect(layout.bayMap.get('dn-top-l')?.x).toBe(765) // right of 750 mm beam + 15 mm partition
-    expect(layout.bayMap.get('dn-top-r')?.w).toBe(802)
+    expect(layout.bayMap.get('dn-top-l')?.w).toBe(638.5)
+    expect(layout.bayMap.get('dn-top-r')?.w).toBe(638.5)
     expect(layout.bayMap.get('dn-oh-l')?.w).toBe(732) // 18 outer + 732 = 750 mm exact beam edge
     expect(layout.bayMap.get('dn-oh-c')?.x).toBe(765) // flush with dn-top-l divider
-    expect(layout.bayMap.get('dn-oh-c')?.w).toBe(601)
-    expect(layout.bayMap.get('dn-oh-r')?.w).toBe(601)
+    expect(layout.bayMap.get('dn-oh-c')?.w).toBe(638.5)
+    expect(layout.bayMap.get('dn-oh-r')?.w).toBe(638.5)
     expect(layout.zoneMap.get('dn-fluted')?.y).toBe(1050) // top unit: 1750–2800 mm FFL
     expect(layout.zoneMap.get('dn-fluted')?.h).toBe(780) // 970–1750 mm FFL
     expect(layout.zoneMap.get('dn-mid')?.h).toBe(520) // 450–970 mm FFL
     expect(unit.fixtures.find((f) => f.id === 'dn-backrest')?.heightMm).toBe(460)
-    expect(layout.bayMap.get('dn-bn-c')?.w).toBe(654)
+    expect(unit.zones.find((z) => z.id === 'dn-bench')?.widthMm).toBe(2025)
+    expect(layout.bayMap.get('dn-bn-c')?.w).toBe(653)
     expect(unit.zones.find((z) => z.id === 'dn-bench')?.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
     expect(layout.compartments.find((c) => c.compartment.id === 'dc9')?.compartment.blindCorner).toEqual({
       side: 'right',
@@ -218,8 +221,8 @@ describe('Global rules, shelf math & edge-case warnings', () => {
       blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM },
     })
     const diningLayout = computeLayout(dining)
-    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc2')?.leafWidthMm).toBe(386)
-    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBe(285.5)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc2')?.leafWidthMm).toBe(304.25)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBe(304.25)
   })
 
   it('reconciles every shelfHeightsMm spec against its compartment height using 15 mm partition shelves', () => {
@@ -361,7 +364,7 @@ describe('Dimensions & material rule verification across all units', () => {
         outerSide * 2 +
         cz.bays.reduce((sum, b) => sum + b.w, 0) +
         Math.max(0, cz.bays.length - 1) * dividerT
-      expect(widthSum).toBeCloseTo(unit.totalWidthMm, 1)
+      expect(widthSum).toBeCloseTo(z.widthMm ?? unit.totalWidthMm, 1)
 
       for (const cb of cz.bays) {
         expect(cb.w).toBeGreaterThan(0)
@@ -427,12 +430,12 @@ describe('Dimensions & material rule verification across all units', () => {
     const dining = createDiningUnit()
     const diningTopDim = selectTopDimensionZone(computeLayout(dining))
     expect(diningTopDim?.zone.id).toBe('dn-top')
-    expect(diningTopDim?.bays.map((b) => b.w)).toEqual([732, 400, 802])
+    expect(diningTopDim?.bays.map((b) => b.w)).toEqual([732, 638.5, 638.5])
 
     // Resizing a top compartment bay must propagate straight into the top dimension values
     dining.zones[0].bays[1].widthMm = 500
     const resizedTopDim = selectTopDimensionZone(computeLayout(dining))
-    expect(resizedTopDim?.bays.map((b) => b.w)).toEqual([732, 500, 702])
+    expect(resizedTopDim?.bays.map((b) => b.w)).toEqual([732, 500, 777])
 
     // Units with a single-bay 90 mm top filler skip to their overhead multi-bay zone
     const tvTopDim = selectTopDimensionZone(computeLayout(createTvWallUnit()))

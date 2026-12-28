@@ -185,6 +185,7 @@ export function DiagramSvg({
   const sectionGap = ceilingFan
     ? Math.max(SECTION_GAP, (ceilingFan.backOffsetMm ?? 0) - layout.maxDepthMm + 220)
     : SECTION_GAP
+  const leftGapW = unit.leftWallGap?.widthMm ?? 0
   const sectionRightX = ELEV_X + unit.totalWidthMm + sectionGap + layout.maxDepthMm
   const viewWidth = sectionRightX + (showCallouts ? CALLOUT_WIDTH + 140 : 120)
   const callouts = showCallouts ? computeCallouts(unit, layout, tradeView, sectionRightX) : []
@@ -229,7 +230,7 @@ export function DiagramSvg({
       ref={activeRef}
       role="img"
       aria-label={`${unit.name} 2D elevation and cross-section diagram`}
-      viewBox={`0 0 ${viewWidth} ${VIEW_HEIGHT}`}
+      viewBox={`${-leftGapW} 0 ${viewWidth + leftGapW} ${VIEW_HEIGHT}`}
       className="h-auto w-full rounded-lg bg-white select-none"
       onPointerMove={interactive ? handlePointerMove : undefined}
       onPointerUp={interactive ? handlePointerUp : undefined}
@@ -334,7 +335,7 @@ export function DiagramSvg({
                 {unit.panels.structural}
               </text>
               <text
-                x={ELEV_X + unit.totalWidthMm - unit.panels.structural / 2}
+                x={ELEV_X + (lastConsole.zone.widthMm ?? unit.totalWidthMm) - unit.panels.structural / 2}
                 y={ELEV_Y + unit.totalHeightMm + 52}
                 textAnchor="middle"
                 fontSize={18}
@@ -374,9 +375,9 @@ export function DiagramSvg({
           ))}
           <DimLineH
             x1={ELEV_X}
-            x2={ELEV_X + unit.totalWidthMm}
+            x2={ELEV_X + (lastConsole.zone.widthMm ?? unit.totalWidthMm)}
             y={ELEV_Y + unit.totalHeightMm + 112}
-            label={`${unit.totalWidthMm} mm TOTAL WIDTH (BOTTOM CONSOLE)`}
+            label={`${lastConsole.zone.widthMm ?? unit.totalWidthMm} mm TOTAL WIDTH (BOTTOM CONSOLE)`}
             color="#047857"
             fontSize={23}
             extTop={ELEV_Y + unit.totalHeightMm}
@@ -386,7 +387,7 @@ export function DiagramSvg({
 
       {/* Left-side vertical dimension chains */}
       {showDimensions && (
-        <g>
+        <g transform={leftGapW > 0 ? `translate(${-leftGapW}, 0)` : undefined}>
           <DimLineV
             x={240}
             y1={ELEV_Y}
@@ -470,6 +471,81 @@ export function DiagramSvg({
         </g>
       )}
 
+      {/* Optional Left Wall Gap (e.g. 150 mm Curtain Gap) */}
+      {unit.leftWallGap && leftGapW > 0 && (
+        <g>
+          <rect
+            x={ELEV_X - leftGapW}
+            y={ELEV_Y}
+            width={leftGapW}
+            height={unit.totalHeightMm}
+            fill="#e0f2fe"
+            fillOpacity={0.55}
+            stroke="#0284c7"
+            strokeWidth={2}
+            strokeDasharray="10 8"
+          />
+          <rect
+            x={ELEV_X - leftGapW}
+            y={ELEV_Y}
+            width={leftGapW}
+            height={unit.totalHeightMm}
+            fill="url(#cavity-hatch)"
+            opacity={0.25}
+          />
+          <line
+            x1={ELEV_X - leftGapW}
+            y1={ELEV_Y - 12}
+            x2={ELEV_X - leftGapW}
+            y2={ELEV_Y + unit.totalHeightMm + 12}
+            stroke="#0f172a"
+            strokeWidth={5}
+          />
+          <text
+            x={ELEV_X - leftGapW / 2}
+            y={ELEV_Y + unit.totalHeightMm / 2}
+            textAnchor="middle"
+            fontSize={22}
+            fontWeight={800}
+            fill="#0369a1"
+            transform={`rotate(-90 ${ELEV_X - leftGapW / 2} ${ELEV_Y + unit.totalHeightMm / 2})`}
+          >
+            {unit.leftWallGap.label} ({fmt(leftGapW)} mm / {fmt(leftGapW / 10)} cm)
+          </text>
+          {showDimensions && (
+            <>
+              <DimLineH
+                x1={ELEV_X - leftGapW}
+                x2={ELEV_X}
+                y={198}
+                label={fmt(leftGapW)}
+                color="#0369a1"
+                fontSize={18}
+              />
+              <DimLineH
+                x1={ELEV_X - leftGapW}
+                x2={ELEV_X}
+                y={142}
+                label={`${fmt(leftGapW)} mm`}
+                color="#0369a1"
+                fontSize={18}
+                extTop={ELEV_Y}
+              />
+              <text
+                x={ELEV_X - leftGapW + (unit.totalWidthMm + leftGapW) / 2}
+                y={122}
+                textAnchor="middle"
+                fontSize={16}
+                fontWeight={700}
+                fill="#0369a1"
+              >
+                {fmt(unit.totalWidthMm + leftGapW)} mm TOTAL WALL ({fmt(leftGapW)} mm {unit.leftWallGap.label.toLowerCase()} + {fmt(unit.totalWidthMm)} mm unit)
+              </text>
+            </>
+          )}
+        </g>
+      )}
+
       {/* ELEVATION BODY */}
       <g>
         {/* Outer silhouette */}
@@ -485,6 +561,7 @@ export function DiagramSvg({
 
         {layout.zones.map((cz) => {
           const z = cz.zone
+          const zoneW = z.widthMm ?? unit.totalWidthMm
           const zoneSel = isSelected(selection, 'zone', z.id)
           const beam = unit.structuralBeam
           const beamLeftOffset = beam && cz.y < beam.heightMm ? beam.depthMm : 0
@@ -494,7 +571,7 @@ export function DiagramSvg({
               <rect
                 x={ELEV_X + beamLeftOffset}
                 y={ELEV_Y + cz.y}
-                width={unit.totalWidthMm - beamLeftOffset}
+                width={zoneW - beamLeftOffset}
                 height={cz.h}
                 fill={z.useOuterPanels ? '#d97706' : '#eff6ff'}
                 fillOpacity={z.useOuterPanels ? 0.16 : 0.7}
@@ -511,7 +588,7 @@ export function DiagramSvg({
               {z.curveRadiusMm && z.curveRadiusMm > 0 && (
                 <g pointerEvents="none">
                   <rect
-                    x={ELEV_X + unit.totalWidthMm - Math.min(z.curveRadiusMm, 70)}
+                    x={ELEV_X + zoneW - Math.min(z.curveRadiusMm, 70)}
                     y={ELEV_Y + cz.y}
                     width={Math.min(z.curveRadiusMm, 70)}
                     height={cz.h}
@@ -522,7 +599,7 @@ export function DiagramSvg({
                     strokeDasharray="8 6"
                   />
                   <rect
-                    x={ELEV_X + unit.totalWidthMm - 68}
+                    x={ELEV_X + zoneW - 68}
                     y={ELEV_Y + cz.y + 12}
                     width={58}
                     height={24}
@@ -533,7 +610,7 @@ export function DiagramSvg({
                     strokeWidth={1.5}
                   />
                   <text
-                    x={ELEV_X + unit.totalWidthMm - 39}
+                    x={ELEV_X + zoneW - 39}
                     y={ELEV_Y + cz.y + 29}
                     textAnchor="middle"
                     fontSize={14}
@@ -551,7 +628,7 @@ export function DiagramSvg({
                   <rect
                     x={ELEV_X + beamLeftOffset}
                     y={ELEV_Y + cz.y}
-                    width={unit.totalWidthMm - beamLeftOffset}
+                    width={zoneW - beamLeftOffset}
                     height={z.topPanelThicknessMm}
                     fill="#fde68a"
                     stroke="#b45309"
@@ -559,7 +636,7 @@ export function DiagramSvg({
                   />
                   {z.topPanelLabel && (
                     <text
-                      x={ELEV_X + beamLeftOffset + (unit.totalWidthMm - beamLeftOffset) / 2}
+                      x={ELEV_X + beamLeftOffset + (zoneW - beamLeftOffset) / 2}
                       y={ELEV_Y + cz.y + z.topPanelThicknessMm / 2 + 7}
                       textAnchor="middle"
                       fontSize={18}
@@ -578,7 +655,7 @@ export function DiagramSvg({
                   <rect
                     x={ELEV_X + beamLeftOffset}
                     y={ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm}
-                    width={unit.totalWidthMm - beamLeftOffset}
+                    width={zoneW - beamLeftOffset}
                     height={z.bottomPanelThicknessMm}
                     fill="#fde68a"
                     stroke="#b45309"
@@ -586,7 +663,7 @@ export function DiagramSvg({
                   />
                   {z.bottomPanelLabel && (
                     <text
-                      x={ELEV_X + beamLeftOffset + (unit.totalWidthMm - beamLeftOffset) / 2}
+                      x={ELEV_X + beamLeftOffset + (zoneW - beamLeftOffset) / 2}
                       y={ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm / 2 + 7}
                       textAnchor="middle"
                       fontSize={18}
