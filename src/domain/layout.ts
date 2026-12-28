@@ -301,6 +301,21 @@ export function computeLayout(unit: Unit): ComputedLayout {
           message: `${light.label} blade tip (${formatNumber(bladeTipFromWallMm)} mm from wall) overlaps open door (~${formatNumber(doorReachMm)} mm reach) by ${formatNumber(horizOverlapMm)} mm within ${light.dropMm} mm fan drop. Use ≥ ${recFillerMm} mm top filler, narrower doors, or a smaller fan.`,
         })
       }
+    } else if (light.kind === 'ceiling-light' && light.backOffsetMm !== undefined) {
+      const doorZone = zones.find((cz) => cz.bays.some((b) => b.compartments.some((c) => (c.leafWidthMm ?? 0) > 0)))
+      if (!doorZone) continue
+      const maxLeafMm = Math.max(0, ...doorZone.bays.flatMap((b) => b.compartments.map((c) => c.leafWidthMm ?? 0)))
+      const lightEdgeFromWallMm = light.backOffsetMm - light.widthMm / 2
+      const doorReachMm = doorZone.zone.depthMm + maxLeafMm
+      const horizOverlapMm = doorReachMm - lightEdgeFromWallMm
+      const vertClearMm = doorZone.y - light.dropMm
+      if (horizOverlapMm > 0 && vertClearMm < 0) {
+        issues.push({
+          id: `light-clear-${light.id}`,
+          severity: 'warning',
+          message: `${light.label} (${formatNumber(lightEdgeFromWallMm)} mm from wall, ${light.dropMm} mm drop) clashes with open door (~${formatNumber(doorReachMm)} mm reach, ${formatNumber(doorZone.y)} mm filler) by ${formatNumber(horizOverlapMm)} mm horizontally.`,
+        })
+      }
     }
   }
 

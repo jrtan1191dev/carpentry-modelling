@@ -182,9 +182,20 @@ export function DiagramSvg({
 
   const trackLight = unit.lighting.find((l) => l.kind === 'track-light')
   const ceilingFan = unit.lighting.find((l) => l.kind === 'ceiling-fan')
-  const sectionGap = ceilingFan
-    ? Math.max(SECTION_GAP, (ceilingFan.backOffsetMm ?? 0) - layout.maxDepthMm + 220)
-    : SECTION_GAP
+  const ceilingLight = unit.lighting.find((l) => l.kind === 'ceiling-light')
+  const doorZone = layout.zones.find((cz) =>
+    cz.bays.some((b) => b.compartments.some((c) => (c.leafWidthMm ?? 0) > 0)),
+  )
+  const doorMaxLeafMm = doorZone
+    ? Math.max(0, ...doorZone.bays.flatMap((b) => b.compartments.map((c) => c.leafWidthMm ?? 0)))
+    : 0
+  const doorFrontOverhangMm = doorZone
+    ? Math.max(0, doorZone.zone.depthMm + doorMaxLeafMm - layout.maxDepthMm)
+    : 0
+  const overheadFixtureOffset = Math.max(ceilingFan?.backOffsetMm ?? 0, ceilingLight?.backOffsetMm ?? 0)
+  const sectionGap = overheadFixtureOffset > 0
+    ? Math.max(SECTION_GAP, overheadFixtureOffset - layout.maxDepthMm + 240, doorFrontOverhangMm + 160)
+    : Math.max(SECTION_GAP, doorFrontOverhangMm + 160)
   const leftGapW = unit.leftWallGap?.widthMm ?? 0
   const sectionRightX = ELEV_X + unit.totalWidthMm + sectionGap + layout.maxDepthMm
   const viewWidth = sectionRightX + (showCallouts ? CALLOUT_WIDTH + 140 : 120)
@@ -1675,6 +1686,132 @@ export function DiagramSvg({
                   <DimLineH x1={fanCenterX} x2={bladeTipX} y={230} label={`${fmt(fanRadius)} mm RADIUS`} color="#334155" fontSize={15} extTop={ELEV_Y} />
                   <DimLineH x1={bladeTipX} x2={frontFaceX} y={230} label={`${fmt(frontFaceX - bladeTipX)} mm GAP`} color={clrColor} fontSize={15} extTop={ELEV_Y} />
                   <DimLineV x={fanCenterX - 90} y1={ELEV_Y} y2={fanY} label={`${fmt(ceilingFan.dropMm)}`} color="#334155" fontSize={15} />
+                </>
+              )}
+            </g>
+          )
+        })()}
+
+        {/* Overhead Door Swing & Room-Center Ceiling Light Clearance */}
+        {!trackLight && !ceilingFan && doorZone && doorMaxLeafMm > 0 && (() => {
+          const frontFaceX = sectionRightX - doorZone.zone.depthMm
+          const doorTipX = frontFaceX - doorMaxLeafMm
+          const doorTopY = ELEV_Y + doorZone.y
+          const topClearMm = doorZone.y
+          const lightOffset = ceilingLight?.backOffsetMm
+          const lightRadius = (ceilingLight?.widthMm ?? 0) / 2
+          const lightDrop = ceilingLight?.dropMm ?? 0
+          const isPendant = lightDrop > 120
+          const lightCenterX = lightOffset !== undefined ? sectionRightX - lightOffset : undefined
+          const lightRightEdgeX = lightCenterX !== undefined ? lightCenterX + lightRadius : undefined
+          const lightGapMm = lightRightEdgeX !== undefined ? frontFaceX - lightRightEdgeX : 0
+          const doorClearToLightMm = lightRightEdgeX !== undefined ? doorTipX - lightRightEdgeX : Infinity
+          const vertClearMm = ceilingLight ? topClearMm - lightDrop : topClearMm
+          const isOverlap = ceilingLight
+            ? doorClearToLightMm < 0 && vertClearMm < TRACK_LIGHT_MIN_CLEAR_MM
+            : topClearMm < TRACK_LIGHT_MIN_CLEAR_MM
+          const clrColor = isOverlap ? '#dc2626' : '#047857'
+          const sel = ceilingLight ? isSelected(selection, 'lighting', ceilingLight.id) : false
+          const datumLeftX = lightCenterX !== undefined ? Math.min(doorTipX, lightCenterX - lightRadius) - 40 : doorTipX - 40
+          return (
+            <g>
+              <line x1={datumLeftX} y1={ELEV_Y} x2={sectionRightX + 22} y2={ELEV_Y} stroke="#0f172a" strokeWidth={3} />
+
+              {/* Room-center ceiling light fixture (flush disc or 3-head globe pendant) */}
+              {ceilingLight && lightCenterX !== undefined && lightRightEdgeX !== undefined && (
+                <g
+                  className={interactive ? 'cursor-pointer' : undefined}
+                  onClick={(e) => {
+                    if (!interactive) return
+                    e.stopPropagation()
+                    onSelect?.({ kind: 'lighting', id: ceilingLight.id })
+                  }}
+                >
+                  {isPendant ? (
+                    <>
+                      <rect
+                        x={lightCenterX - lightRadius}
+                        y={ELEV_Y}
+                        width={ceilingLight.widthMm}
+                        height={28}
+                        rx={8}
+                        fill="#f8fafc"
+                        stroke={sel ? '#38bdf8' : '#334155'}
+                        strokeWidth={sel ? 5 : 2.5}
+                      />
+                      {[-80, 0, 80].map((dx, gi) => {
+                        const cordEndY = ELEV_Y + lightDrop - (gi === 1 ? 0 : gi === 0 ? 180 : 120)
+                        return (
+                          <g key={`globe-${gi}`}>
+                            <line x1={lightCenterX + dx} y1={ELEV_Y + 28} x2={lightCenterX + dx} y2={cordEndY} stroke="#94a3b8" strokeWidth={3} />
+                            <rect x={lightCenterX + dx - 14} y={cordEndY - 12} width={28} height={18} rx={4} fill="#b45309" />
+                            <circle cx={lightCenterX + dx} cy={cordEndY + 75} r={75} fill="#fef3c7" stroke="#d97706" strokeWidth={2.5} />
+                          </g>
+                        )
+                      })}
+                      <line x1={lightRightEdgeX} y1={ELEV_Y} x2={lightRightEdgeX} y2={ELEV_Y + 120} stroke={clrColor} strokeWidth={2} strokeDasharray="6 5" />
+                      <text x={lightCenterX} y={ELEV_Y + lightDrop + 186} textAnchor="middle" fontSize={14} fontWeight={800} fill="#0f172a">
+                        {ceilingLight.label}
+                      </text>
+                      <text x={lightCenterX} y={ELEV_Y + lightDrop + 206} textAnchor="middle" fontSize={13} fontWeight={600} fill="#475569">
+                        Ø{fmt(ceilingLight.widthMm)} mm canopy · 3×Ø150 mm globes · {fmt(lightDrop)} mm drop
+                      </text>
+                    </>
+                  ) : (
+                    <>
+                      <rect
+                        x={lightCenterX - lightRadius}
+                        y={ELEV_Y}
+                        width={ceilingLight.widthMm}
+                        height={lightDrop}
+                        rx={12}
+                        fill="#fef9c3"
+                        stroke={sel ? '#38bdf8' : '#ca8a04'}
+                        strokeWidth={sel ? 5 : 2.5}
+                      />
+                      <line x1={lightRightEdgeX} y1={ELEV_Y} x2={lightRightEdgeX} y2={ELEV_Y + Math.max(lightDrop, topClearMm) + 18} stroke={clrColor} strokeWidth={2} strokeDasharray="6 5" />
+                      <text x={lightCenterX} y={ELEV_Y + lightDrop + 44} textAnchor="middle" fontSize={14} fontWeight={800} fill="#0f172a">
+                        {ceilingLight.label}
+                      </text>
+                      <text x={lightCenterX} y={ELEV_Y + lightDrop + 64} textAnchor="middle" fontSize={13} fontWeight={600} fill="#475569">
+                        Ø{fmt(ceilingLight.widthMm)} × {fmt(lightDrop)} mm H
+                      </text>
+                    </>
+                  )}
+                </g>
+              )}
+
+              {/* Door swing dashed envelope */}
+              <g pointerEvents="none">
+                <line x1={doorTipX} y1={doorTopY} x2={frontFaceX} y2={doorTopY} stroke={clrColor} strokeWidth={2.5} strokeDasharray="10 6" />
+                <line x1={doorTipX} y1={doorTopY} x2={doorTipX} y2={doorTopY + Math.min(doorZone.h, 180)} stroke={clrColor} strokeWidth={2} strokeDasharray="6 4" />
+                <text x={frontFaceX - doorMaxLeafMm / 2} y={doorTopY + 34} textAnchor="middle" fontSize={14} fontWeight={800} fill={clrColor}>
+                  {isOverlap ? `OVERLAP ${fmt(-doorClearToLightMm)} mm` : `~${fmt(doorMaxLeafMm)} mm door swing`}
+                </text>
+                <text x={frontFaceX - doorMaxLeafMm / 2} y={doorTopY + 56} textAnchor="middle" fontSize={13} fontWeight={700} fill={clrColor}>
+                  {ceilingLight && lightRightEdgeX !== undefined
+                    ? doorClearToLightMm >= 0
+                      ? `${fmt(doorClearToLightMm)} mm clear to light`
+                      : `${fmt(vertClearMm)} mm vertical clear`
+                    : `${fmt(topClearMm)} mm ceiling clear`}
+                </text>
+              </g>
+
+              {showDimensions && (
+                <>
+                  {ceilingLight && lightCenterX !== undefined && lightRightEdgeX !== undefined && lightOffset !== undefined ? (
+                    <>
+                      <DimLineH x1={lightCenterX} x2={sectionRightX} y={190} label={`${fmt(lightOffset)} mm TO CENTER`} color="#1d4ed8" fontSize={16} extTop={ELEV_Y} />
+                      <DimLineH x1={lightCenterX} x2={lightRightEdgeX} y={230} label={`${fmt(lightRadius)} mm`} color="#334155" fontSize={14} extTop={ELEV_Y} />
+                      <DimLineH x1={lightRightEdgeX} x2={frontFaceX} y={230} label={`${fmt(lightGapMm)} mm GAP`} color={clrColor} fontSize={14} extTop={ELEV_Y} />
+                      {!isPendant && <DimLineV x={lightCenterX - lightRadius - 28} y1={ELEV_Y} y2={ELEV_Y + lightDrop} label={`${fmt(lightDrop)}`} color="#334155" fontSize={14} />}
+                    </>
+                  ) : (
+                    <DimLineH x1={doorTipX} x2={frontFaceX} y={230} label={`${fmt(doorMaxLeafMm)} mm SWING`} color={clrColor} fontSize={15} extTop={ELEV_Y} />
+                  )}
+                  {topClearMm > 0 && (
+                    <DimLineV x={doorTipX - 24} y1={ELEV_Y} y2={doorTopY} label={`${fmt(topClearMm)}`} color={clrColor} fontSize={15} />
+                  )}
                 </>
               )}
             </g>

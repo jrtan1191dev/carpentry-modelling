@@ -139,9 +139,10 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(backLayout.bayMap.get('st-oh-void-l')?.w).toBe(282) // +18 outer = 300 mm Left Return depth
     expect(backLayout.bayMap.get('st-oh-void-r')?.w).toBe(282) // +18 outer = 300 mm Right Return depth
     expect(backLayout.bayMap.get('st-oh-b')?.w).toBe(854) // clear center opening between 18 mm structural walls
-    expect(unit.lighting).toHaveLength(2)
+    expect(unit.lighting).toHaveLength(3)
     expect(unit.lighting.find((l) => l.id === 'st-led-niche')).toMatchObject({ yMm: 1038, backOffsetMm: 35 })
     expect(unit.lighting.find((l) => l.id === 'st-led-under')).toMatchObject({ yMm: 1306, widthMm: 1490, backOffsetMm: 60 })
+    expect(unit.lighting.find((l) => l.id === 'st-ceiling-light')).toMatchObject({ kind: 'ceiling-light', widthMm: 220, dropMm: 49, backOffsetMm: 1400 })
     for (const rw of unit.returnWalls!) {
       const rwLayout = computeLayout(returnWallToUnit(unit, rw))
       expect(rwLayout.issues).toEqual([])
@@ -209,8 +210,8 @@ describe('Global rules, shelf math & edge-case warnings', () => {
     expect(diningTop.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
     expect(diningOh.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
     expect(diningTop.bays.find((b) => b.id === 'dn-top-l')!.compartments[0]).toMatchObject({
-      hingeSide: 'left',
-      subtitle: expect.stringContaining('Hinged left'),
+      type: 'double-hinged',
+      subtitle: expect.stringContaining('2×319.25 mm'),
     })
     expect(diningTop.bays.find((b) => b.id === 'dn-top-r')!.compartments[0]).toMatchObject({
       type: 'double-hinged',
@@ -223,6 +224,7 @@ describe('Global rules, shelf math & edge-case warnings', () => {
       blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM },
     })
     const diningLayout = computeLayout(dining)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc1')?.leafWidthMm).toBe(319.25)
     expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc2')?.leafWidthMm).toBe(304.25)
     expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBe(304.25)
   })
@@ -294,8 +296,12 @@ describe('Global rules, shelf math & edge-case warnings', () => {
   it('keeps Study Alcove return-wall LED callouts and 60 mm back offsets intact', () => {
     const unit = createStudyAlcoveUnit()
     for (const rw of unit.returnWalls!) {
-      expect(rw.lighting).toHaveLength(1)
-      expect(rw.lighting[0]).toMatchObject({ backOffsetMm: 60, showCallout: true })
+      const leds = rw.lighting.filter((l) => l.kind === 'led-strip')
+      expect(leds).toHaveLength(1)
+      expect(leds[0]).toMatchObject({ backOffsetMm: 60, showCallout: true })
+      const ceilingLights = rw.lighting.filter((l) => l.kind === 'ceiling-light')
+      expect(ceilingLights).toHaveLength(1)
+      expect(ceilingLights[0]).toMatchObject({ widthMm: 220, dropMm: 49, backOffsetMm: 750 })
     }
   })
 
@@ -462,5 +468,47 @@ describe('Dimensions & material rule verification across all units', () => {
       topZone!.bays.reduce((acc, b) => acc + b.w, 0) +
       Math.max(0, topZone!.bays.length - 1) * dividerT
     expect(sum).toBeCloseTo(unit.totalWidthMm, 1)
+  })
+
+  it('clears all seeded ceiling lights against overhead door swings and warns on clash', () => {
+    // Dining pendant (Ø250 mm @ 1400 mm from wall) clears split (1) door swing (600 + 319.25 = 919.25 mm)
+    const dining = createDiningUnit()
+    const dnLayout = computeLayout(dining)
+    expect(dnLayout.issues).toEqual([])
+    const dnLight = dining.lighting.find((l) => l.kind === 'ceiling-light')!
+    const dnEdge = dnLight.backOffsetMm! - dnLight.widthMm / 2
+    const dnTopReach = dnLayout.zones[0].zone.depthMm + dnLayout.compartments.find((c) => c.compartment.id === 'dc1')!.leafWidthMm!
+    const dnOhReach = dnLayout.zones[1].zone.depthMm + dnLayout.compartments.find((c) => c.compartment.id === 'dc4')!.leafWidthMm!
+    expect(dnEdge - dnTopReach).toBeCloseTo(355.75, 2)
+    expect(dnEdge - dnOhReach).toBeCloseTo(309, 2)
+
+    // Moving Dining pendant too close to wall must trigger light-clear warning
+    dnLight.backOffsetMm = 950
+    expect(computeLayout(dining).issues.some((i) => i.id === `light-clear-${dnLight.id}`)).toBe(true)
+
+    // Study Back Philips light (Ø220×49 mm @ 1400 mm) clears horizontally & vertically (70 - 49 = 21 mm)
+    const study = createStudyAlcoveUnit()
+    const stLayout = computeLayout(study)
+    expect(stLayout.issues).toEqual([])
+    const stLight = study.lighting.find((l) => l.kind === 'ceiling-light')!
+    const stOh = stLayout.zoneMap.get('st-overhead')!
+    const stMaxLeaf = Math.max(...stOh.bays.flatMap((b) => b.compartments.map((c) => c.leafWidthMm ?? 0)))
+    expect(stLight.backOffsetMm! - stLight.widthMm / 2 - (stOh.zone.depthMm + stMaxLeaf)).toBe(363)
+    expect(stOh.y - stLight.dropMm!).toBe(21)
+
+    // Study Left & Right Return Philips lights (Ø220×49 mm @ 750 mm) clear vertically under 70 mm filler
+    for (const rw of study.returnWalls!) {
+      const rwUnit = returnWallToUnit(study, rw)
+      expect(computeLayout(rwUnit).issues).toEqual([])
+      const rwLight = rwUnit.lighting.find((l) => l.kind === 'ceiling-light')!
+      expect(computeLayout(rwUnit).zones[1].y - rwLight.dropMm!).toBe(21)
+
+      // Drop exceeding 70 mm filler triggers clash warning when door reaches under light
+      rwLight.dropMm = 80
+      const hasClash = computeLayout(rwUnit).issues.some((i) => i.id === `light-clear-${rwLight.id}`)
+      const rwMaxLeaf = Math.max(...computeLayout(rwUnit).zones[1].bays.flatMap((b) => b.compartments.map((c) => c.leafWidthMm ?? 0)))
+      const reachesLight = rwUnit.zones[1].depthMm + rwMaxLeaf > rwLight.backOffsetMm! - rwLight.widthMm / 2
+      expect(hasClash).toBe(reachesLight)
+    }
   })
 })

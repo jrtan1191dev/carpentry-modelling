@@ -156,7 +156,7 @@ export interface WireTrunk {
 export interface LightingElement {
   id: string
   label: string
-  kind: 'led-strip' | 'track-light' | 'ceiling-fan'
+  kind: 'led-strip' | 'track-light' | 'ceiling-fan' | 'ceiling-light'
   /** X position in mm from unit's left edge. */
   xMm: number
   /** Y position in mm from unit's top edge (ceiling). */
