@@ -12,17 +12,17 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(layout.issues).toEqual([])
     expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(18)
 
-    // Overhead center bay auto-width: 1930 - 18*2 - 621*2 - 15*2 = 622
+    // Overhead center bay auto-width: 2125 - 18*2 - 686*2 - 15*2 = 687
     const ohCenter = layout.bayMap.get('bay-oh-center')
-    expect(ohCenter?.w).toBe(622)
+    expect(ohCenter?.w).toBe(687)
 
-    // Mid TV cavity bay auto-width: 1930 - 18*2 - 400 - 15 = 1479
+    // Mid TV cavity bay auto-width: 2125 - 18*2 - 400 - 15 = 1674
     const tvBay = layout.bayMap.get('bay-mid-tv')
-    expect(tvBay?.w).toBe(1479)
+    expect(tvBay?.w).toBe(1674)
 
-    // Console center bay auto-width: 1930 - 18*2 - 600*2 - 15*2 = 664
+    // Console center bay auto-width: 2125 - 18*2 - 660*2 - 15*2 = 739
     const conCenter = layout.bayMap.get('bay-con-center')
-    expect(conCenter?.w).toBe(664)
+    expect(conCenter?.w).toBe(739)
 
     // Total depth step-out: 450 upper/mid vs 500 bottom console
     expect(layout.maxDepthMm).toBe(500)
@@ -70,7 +70,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     const layout = computeLayout(unit)
     const issue = layout.issues.find((i) => i.id === `track-clear-${track.id}`)
     expect(issue).toBeDefined()
-    expect(issue?.message).toContain('311 mm')
+    expect(issue?.message).toContain('343.5 mm')
     expect(issue?.message).toContain('200 mm')
   })
 
@@ -85,7 +85,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     const issue = layout.issues.find((i) => i.id === `fan-clear-${fan.id}`)
     expect(issue).toBeDefined()
     expect(issue?.message).toContain('739.5 mm')
-    expect(issue?.message).toContain('21.5 mm')
+    expect(issue?.message).toContain('54 mm')
     expect(issue?.message).toContain('320 mm')
 
     // Raising top filler to 330 mm clears the 300 mm fan drop by ≥ 30 mm
@@ -152,9 +152,9 @@ describe('TV Wall Unit layout reconciliation', () => {
     })
     expect(leftCorner?.leafWidthMm).toBe(379) // (1240 - 482) / 2
     const rightLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![1]))
-    expect(rightLayout.bayMap.get('str-b1')?.w).toBe(1314) // 1.35m continuous interior
+    expect(rightLayout.bayMap.get('str-b1')?.w).toBe(999) // 1.035m continuous interior
     expect(rightLayout.compartments[1].compartment.blindCorner).toEqual({ side: 'left', widthMm: 482 })
-    expect(rightLayout.compartments[1].leafWidthMm).toBe(416) // double-hinged (832 / 2)
+    expect(rightLayout.compartments[1].leafWidthMm).toBe(517) // single hinged door (999 - 482)
     expect(backLayout.zoneMap.get('st-desk')?.h).toBe(200) // 600–800 mm FFL (170 mm drawers)
     expect(backLayout.zoneMap.get('st-desk')?.y).toBe(2000)
   })
@@ -437,7 +437,7 @@ describe('Dimensions & material rule verification across all units', () => {
     // Units with a single-bay 90 mm top filler skip to their overhead multi-bay zone
     const tvTopDim = selectTopDimensionZone(computeLayout(createTvWallUnit()))
     expect(tvTopDim?.zone.id).toBe('zone-overhead')
-    expect(tvTopDim?.bays.map((b) => b.w)).toEqual([621, 622, 621])
+    expect(tvTopDim?.bays.map((b) => b.w)).toEqual([686, 687, 686])
 
     const studyTopDim = selectTopDimensionZone(computeLayout(createStudyAlcoveUnit()))
     expect(studyTopDim?.zone.id).toBe('st-overhead')

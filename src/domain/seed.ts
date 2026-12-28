@@ -19,8 +19,8 @@ export function createTvWallUnit(): Unit {
     id: 'tv-wall-unit',
     name: 'TV WALL UNIT',
     subtitle: 'Unified 2D Elevation & Side Cross-Section',
-    roomContext: 'Living Room · 2800 W × 5550 L × 2800 H mm · 2080 mm TV wall (150 mm curtain gap)',
-    totalWidthMm: 1930,
+    roomContext: 'Living Room · 2800 W × 5550 L × 2800 H mm · 2275 mm TV wall (150 mm curtain gap)',
+    totalWidthMm: 2125,
     totalHeightMm: CEILING_HEIGHT_MM,
     panels: {
       structural: STRUCTURAL_PANEL_MM,
@@ -74,7 +74,7 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-oh-left',
             name: 'Left Overhead',
-            widthMm: 621,
+            widthMm: 686,
             compartments: [
               { id: 'c1', label: 'Overhead Left 1', type: 'double-hinged', heightMm: 245, number: 1 },
               { id: 'c4', label: 'Overhead Left 2', type: 'double-hinged', heightMm: 245, number: 4 },
@@ -84,7 +84,7 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-oh-center',
             name: 'Center Overhead',
-            widthMm: 'auto', // 622 mm exact
+            widthMm: 'auto', // 687 mm exact
             compartments: [
               { id: 'c2', label: 'Overhead Center 1', type: 'double-hinged', heightMm: 245, number: 2 },
               { id: 'c5', label: 'Overhead Center 2', type: 'double-hinged', heightMm: 245, number: 5 },
@@ -94,11 +94,11 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-oh-right',
             name: 'Right Overhead',
-            widthMm: 621,
+            widthMm: 686,
             compartments: [
-              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 245, number: 3, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×295.5 mm flat doors stopping before curve)` },
-              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 245, number: 6, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×295.5 mm flat doors stopping before curve)` },
-              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 244, number: 9, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×295.5 mm flat doors stopping before curve)` },
+              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 245, number: 3, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×328 mm flat doors stopping before curve)` },
+              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 245, number: 6, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×328 mm flat doors stopping before curve)` },
+              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 244, number: 9, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×328 mm flat doors stopping before curve)` },
             ],
           },
         ],
@@ -150,7 +150,7 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-mid-tv',
             name: 'TV Cavity',
-            widthMm: 'auto', // 1479 mm exact
+            widthMm: 'auto', // 1674 mm exact
             compartments: [
               {
                 id: 'comp-tv-cavity',
@@ -177,7 +177,7 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-con-left',
             name: 'Left Console',
-            widthMm: 600,
+            widthMm: 660,
             compartments: [
               { id: 'c13', label: 'LEFT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 13 },
               { id: 'c14', label: 'LEFT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 14 },
@@ -186,7 +186,7 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-con-center',
             name: 'Center Console',
-            widthMm: 'auto', // 664 mm exact
+            widthMm: 'auto', // 739 mm exact
             compartments: [
               {
                 id: 'c15',
@@ -209,10 +209,10 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-con-right',
             name: 'Right Console',
-            widthMm: 600,
+            widthMm: 660,
             compartments: [
-              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×285 mm flat doors stopping before curve)` },
-              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×285 mm flat doors stopping before curve)` },
+              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×315 mm flat doors stopping before curve)` },
+              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×315 mm flat doors stopping before curve)` },
             ],
           },
         ],
@@ -225,12 +225,12 @@ export function createTvWallUnit(): Unit {
         subtitle: '1444 W × 831 H mm · Centered 300×200 VESA',
         zoneId: 'zone-mid',
         bayId: 'bay-mid-tv',
-        xMm: 17.5,
+        xMm: 115,
         yMm: 100,
         widthMm: 1444,
         heightMm: 831,
         kind: 'tv',
-        notes: '17.5 mm side margin each side; 100 mm top clearance',
+        notes: '115 mm side margin each side; 100 mm top clearance',
       },
       {
         id: 'fx-vesa',
@@ -238,7 +238,7 @@ export function createTvWallUnit(): Unit {
         subtitle: 'Concrete anchors + spacer sleeves',
         zoneId: 'zone-mid',
         bayId: 'bay-mid-tv',
-        xMm: 589.5,
+        xMm: 687,
         yMm: 415.5,
         widthMm: 300,
         heightMm: 200,
@@ -252,7 +252,7 @@ export function createTvWallUnit(): Unit {
         label: '450 mm Q990H BRACKET BATTEN (CENTER)',
         zoneId: 'zone-mid',
         bayId: 'bay-mid-tv',
-        xMm: 514.5,
+        xMm: 612,
         yMm: 990,
         widthMm: 450,
         heightMm: 38,
@@ -263,7 +263,7 @@ export function createTvWallUnit(): Unit {
         label: 'HW-Q990H SOUNDBAR (1232 × 71 mm)',
         zoneId: 'zone-mid',
         bayId: 'bay-mid-tv',
-        xMm: 123.5,
+        xMm: 221,
         yMm: 1029,
         widthMm: 1232,
         heightMm: 71,
@@ -278,7 +278,7 @@ export function createTvWallUnit(): Unit {
         label: 'TV POWER',
         purpose: 'power',
         diameterMm: 40,
-        xMm: 650.5,
+        xMm: 748,
         yMm: 1580,
         zoneId: 'zone-mid',
         notes: 'S90H lower-left AC inlet',
@@ -289,7 +289,7 @@ export function createTvWallUnit(): Unit {
         label: 'TV AV BAY',
         purpose: 'av',
         diameterMm: 70,
-        xMm: 1726.5,
+        xMm: 1824,
         yMm: 1580,
         zoneId: 'zone-mid',
         notes: '4×HDMI/LAN + 400mm slack',
@@ -303,7 +303,7 @@ export function createTvWallUnit(): Unit {
         label: 'Q990H eARC',
         purpose: 'av',
         diameterMm: 40,
-        xMm: 1440,
+        xMm: 1537.5,
         yMm: 1905,
         zoneId: 'zone-mid',
         notes: 'Hidden behind soundbar (+267.5 right, clear of 450 mm bracket)',
@@ -317,7 +317,7 @@ export function createTvWallUnit(): Unit {
         label: 'Q990H AC',
         purpose: 'power',
         diameterMm: 40,
-        xMm: 1652.5,
+        xMm: 1750,
         yMm: 1905,
         zoneId: 'zone-mid',
         notes: 'Hidden behind soundbar right-rear (+480 mm right)',
@@ -328,7 +328,7 @@ export function createTvWallUnit(): Unit {
         label: 'OPEN BACK CUT-OUT (NO GROMMET)',
         purpose: 'open',
         diameterMm: 60,
-        xMm: 965,
+        xMm: 1062.5,
         yMm: 2345,
         zoneId: 'zone-console',
         notes: 'Empty open hole behind #15 exposing WP1/WP2/LAN1 directly for loose wires dropping from top cavity',
@@ -365,7 +365,7 @@ export function createTvWallUnit(): Unit {
         kind: 'led-strip',
         xMm: 433,
         yMm: 846,
-        widthMm: 1479,
+        widthMm: 1674,
         backOffsetMm: 110,
         notes: 'Flush against front face of 100 mm wire cavity at top of TV cavity',
         showCallout: true,
@@ -381,7 +381,7 @@ export function createTvWallUnit(): Unit {
         kind: 'lan',
         status: 'existing',
         gangs: 1,
-        xMm: 815,
+        xMm: 912.5,
         heightFromFloorMm: 455,
         notes: 'Existing ethernet wire on left side of center console (#15)',
       },
@@ -392,7 +392,7 @@ export function createTvWallUnit(): Unit {
         kind: 'socket',
         status: 'existing',
         gangs: 4,
-        xMm: 965,
+        xMm: 1062.5,
         heightFromFloorMm: 455,
         notes: 'Existing 4 plugs in center console behind dark glass panel (#15)',
       },
@@ -403,7 +403,7 @@ export function createTvWallUnit(): Unit {
         kind: 'socket',
         status: 'new',
         gangs: 2,
-        xMm: 1115,
+        xMm: 1212.5,
         heightFromFloorMm: 455,
         notes: 'New +2 plugs to bring total to 6 in center console (#15)',
       },
@@ -774,7 +774,7 @@ export function createDiningUnit(): Unit {
 
 /**
  * U-shaped Study Alcove modeled from the 4 attached photos (1490 W back wall ×
- * 2800 H mm ceiling, 1680 mm left return, 1350 mm right return, curved outer
+ * 2800 H mm ceiling, 1680 mm left return, 1035 mm right return, curved outer
  * corners, fluted oak wall, open LED display niche, floating desk with 2
  * drawers, under-desk wire tray, double power socket, and 2 horizontal desk
  * grommets visible in Plan View).
@@ -1158,7 +1158,7 @@ export function createStudyAlcoveUnit(): Unit {
         id: 'right-return',
         side: 'right',
         name: 'Right Return Wall',
-        widthMm: 1350,
+        widthMm: 1035,
         depthMm: 300,
         curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         zones: [
@@ -1185,19 +1185,20 @@ export function createStudyAlcoveUnit(): Unit {
               {
                 id: 'str-b1',
                 name: 'Right Return (Blind Corner)',
-                widthMm: 'auto', // 1314 mm continuous internal width
+                widthMm: 'auto', // 999 mm continuous internal width
                 compartments: [
                   {
                     id: 'str-c1',
-                    label: 'RIGHT RETURN (L/R BLIND CORNER)',
-                    type: 'double-hinged',
+                    label: 'RIGHT RETURN (BLIND CORNER)',
+                    type: 'single-hinged',
+                    hingeSide: 'right',
                     heightMm: 1194,
                     number: 7,
-                    subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×401 mm · 3 adj. shelves (15 mm)`,
+                    subtitle: `R${CORNER_CURVE_RADIUS_MM} · 3 adj. shelves (15 mm)`,
                     curveRadiusMm: CORNER_CURVE_RADIUS_MM,
                     blindCorner: { side: 'left', widthMm: 482 },
                     shelfHeightsMm: [239, 280, 290, 340],
-                    notes: `482 mm left blind corner + double-hinged flat doors (2×401 mm) stopping before ${CORNER_CURVE_RADIUS_MM} mm right R${CORNER_CURVE_RADIUS_MM} curved return (right hinge on square stile behind curve); 3 adj. 15 mm shelves (239 / 280 / 290 / 340 mm A4 tier) — add rear cleat/lip for 1314 mm span`,
+                    notes: `482 mm left blind corner + ~487 mm flat door stopping before ${CORNER_CURVE_RADIUS_MM} mm right R${CORNER_CURVE_RADIUS_MM} curved return (hinge on square stile behind curve); 3 adj. 15 mm shelves (239 / 280 / 290 / 340 mm A4 tier) — add rear cleat/lip for 999 mm span`,
                   },
                 ],
               },
@@ -1222,12 +1223,12 @@ export function createStudyAlcoveUnit(): Unit {
             kind: 'led-strip',
             xMm: STRUCTURAL_PANEL_MM,
             yMm: 1306,
-            widthMm: 1314,
+            widthMm: 999,
             backOffsetMm: 60,
-            notes: 'Flush under Right Return overhead (1494 mm FFL), 60 mm from back wall · 1314 mm run',
+            notes: 'Flush under Right Return overhead (1494 mm FFL), 60 mm from back wall · 999 mm run',
             showCallout: true,
             calloutTitle: 'Right Return LED Strip',
-            calloutDetail: 'Under unit · 60 mm from back wall · 1314 mm run',
+            calloutDetail: 'Under unit · 60 mm from back wall · 999 mm run',
           },
         ],
         wallPoints: [],
