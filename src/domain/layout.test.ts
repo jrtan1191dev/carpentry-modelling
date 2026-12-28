@@ -590,17 +590,17 @@ describe('Dimensions & material rule verification across all units', () => {
     expect(sum).toBeCloseTo(unit.totalWidthMm, 1)
   })
 
-  it('flags Dining pendant clash at 675 mm (mid of 1350 mm depth) and clears Study ceiling lights', () => {
-    // Dining pendant (Ø250 mm @ 675 mm from wall = mid of 1350 mm depth) clashes with 600 mm cabinet & split (1) door
+  it('flags Dining pendant clash at 700 mm (mid of 1400 mm depth) and clears Study ceiling lights', () => {
+    // Dining pendant (Ø250 mm @ 700 mm from wall = mid of 1400 mm depth) clashes with 600 mm cabinet & split (1) door
     const dining = createDiningUnit()
     const dnLayout = computeLayout(dining)
     const dnLight = dining.lighting.find((l) => l.kind === 'ceiling-light')!
     const dnEdge = dnLight.backOffsetMm! - dnLight.widthMm / 2
     const dnTopReach = dnLayout.zones[0].zone.depthMm + dnLayout.compartments.find((c) => c.compartment.id === 'dc1')!.leafWidthMm!
     const dnOhReach = dnLayout.zones[1].zone.depthMm + dnLayout.compartments.find((c) => c.compartment.id === 'dc4')!.leafWidthMm!
-    expect(dnEdge - dnLayout.zones[0].zone.depthMm).toBe(-50)
-    expect(dnEdge - dnTopReach).toBeCloseTo(-369.25, 2)
-    expect(dnEdge - dnOhReach).toBeCloseTo(-416, 2)
+    expect(dnEdge - dnLayout.zones[0].zone.depthMm).toBe(-25)
+    expect(dnEdge - dnTopReach).toBeCloseTo(-344.25, 2)
+    expect(dnEdge - dnOhReach).toBeCloseTo(-391, 2)
     expect(dnLayout.issues.some((i) => i.id === `light-clear-${dnLight.id}`)).toBe(true)
 
     // Relocating Dining pendant center to ≥ 1045 mm clears the split (1) door swing

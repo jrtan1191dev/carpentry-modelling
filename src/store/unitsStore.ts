@@ -2,7 +2,7 @@ import { Store } from '@tanstack/react-store'
 import { createBlankUnit, createDiningUnit, createStudyAlcoveUnit, createTvWallUnit } from '../domain/seed'
 import type { SelectionTarget, TradeView, Unit } from '../domain/types'
 
-const STORAGE_KEY = 'carpentry-modelling.units.v62'
+const STORAGE_KEY = 'carpentry-modelling.units.v63'
 const MAX_HISTORY = 40
 
 interface UnitsState {
