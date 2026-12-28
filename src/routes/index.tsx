@@ -2,6 +2,7 @@ import { useStore } from '@tanstack/react-store'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Copy, Download, FilePlus2, Printer, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { useRef } from 'react'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { exportAllUnitsJson, parseUnitsJson } from '../domain/export'
 import { computeLayout } from '../domain/layout'
 import { addUnit, deleteUnit, duplicateUnit, resetToSeed, unitsStore } from '../store/unitsStore'
@@ -37,6 +38,7 @@ export function UnitListPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ThemeToggle />
           <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={handleImport} />
           <button
             type="button"

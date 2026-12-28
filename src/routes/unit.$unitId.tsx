@@ -23,6 +23,7 @@ import { DiagramSvg } from '../components/DiagramSvg'
 import { Inspector } from '../components/Inspector'
 import { OutlineTree } from '../components/OutlineTree'
 import { PlanViewSvg } from '../components/PlanViewSvg'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { Schedules } from '../components/Schedules'
 import { exportSvgElement, exportUnitJson } from '../domain/export'
 import { computeLayout, returnWallToUnit } from '../domain/layout'
@@ -216,6 +217,7 @@ export function UnitEditorPage() {
             <Download className="h-3.5 w-3.5" />
             <span className="hidden md:inline">SVG</span>
           </button>
+          <ThemeToggle />
           <Link
             to="/unit/$unitId/print"
             params={{ unitId: unit.id }}
