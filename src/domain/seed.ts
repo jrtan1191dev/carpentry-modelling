@@ -32,14 +32,14 @@ export function createTvWallUnit(): Unit {
       {
         id: 'zone-filler',
         name: 'Top Filler',
-        heightMm: 90,
+        heightMm: 40,
         depthMm: 450,
         topPanelThicknessMm: 0,
         bottomPanelThicknessMm: 0,
         useOuterPanels: false,
         showCallout: true,
-        calloutTitle: 'TOP FILLER (90 mm)',
-        calloutDetail: '40 mm clear under light',
+        calloutTitle: 'TOP FILLER (40 mm)',
+        calloutDetail: 'Ceiling scribe & door clearance',
         calloutTone: 'blue',
         bays: [
           {
@@ -49,7 +49,7 @@ export function createTvWallUnit(): Unit {
             compartments: [
               {
                 id: 'comp-filler',
-                label: '90 mm TOP FILLER · 40 mm CLEAR · TRACK GAP 200 mm',
+                label: '40 mm TOP FILLER (CEILING SCRIBE)',
                 type: 'filler',
                 heightMm: 'auto',
               },
@@ -60,7 +60,7 @@ export function createTvWallUnit(): Unit {
       {
         id: 'zone-overhead',
         name: 'Overhead Cabinets',
-        heightMm: 750,
+        heightMm: 800,
         depthMm: 450,
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
         bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
@@ -76,9 +76,9 @@ export function createTvWallUnit(): Unit {
             name: 'Left Overhead',
             widthMm: 700,
             compartments: [
-              { id: 'c1', label: 'Overhead Left 1', type: 'double-hinged', heightMm: 228, number: 1 },
-              { id: 'c4', label: 'Overhead Left 2', type: 'double-hinged', heightMm: 228, number: 4 },
-              { id: 'c7', label: 'Overhead Left 3', type: 'double-hinged', heightMm: 228, number: 7 },
+              { id: 'c1', label: 'Overhead Left 1', type: 'double-hinged', heightMm: 245, number: 1 },
+              { id: 'c4', label: 'Overhead Left 2', type: 'double-hinged', heightMm: 245, number: 4 },
+              { id: 'c7', label: 'Overhead Left 3', type: 'double-hinged', heightMm: 244, number: 7 },
             ],
           },
           {
@@ -86,9 +86,9 @@ export function createTvWallUnit(): Unit {
             name: 'Center Overhead',
             widthMm: 'auto', // 684 mm exact
             compartments: [
-              { id: 'c2', label: 'Overhead Center 1', type: 'double-hinged', heightMm: 228, number: 2 },
-              { id: 'c5', label: 'Overhead Center 2', type: 'double-hinged', heightMm: 228, number: 5 },
-              { id: 'c8', label: 'Overhead Center 3', type: 'double-hinged', heightMm: 228, number: 8 },
+              { id: 'c2', label: 'Overhead Center 1', type: 'double-hinged', heightMm: 245, number: 2 },
+              { id: 'c5', label: 'Overhead Center 2', type: 'double-hinged', heightMm: 245, number: 5 },
+              { id: 'c8', label: 'Overhead Center 3', type: 'double-hinged', heightMm: 244, number: 8 },
             ],
           },
           {
@@ -96,9 +96,9 @@ export function createTvWallUnit(): Unit {
             name: 'Right Overhead',
             widthMm: 700,
             compartments: [
-              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 228, number: 3, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×335 mm flat doors stopping before curve)` },
-              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 228, number: 6, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×335 mm flat doors stopping before curve)` },
-              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 228, number: 9, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×335 mm flat doors stopping before curve)` },
+              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 245, number: 3, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×335 mm flat doors stopping before curve)` },
+              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 245, number: 6, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×335 mm flat doors stopping before curve)` },
+              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 244, number: 9, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×335 mm flat doors stopping before curve)` },
             ],
           },
         ],
