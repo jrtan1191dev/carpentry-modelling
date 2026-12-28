@@ -87,7 +87,7 @@ export function UnitPrintPage() {
   const { unitId } = useParams({ strict: false }) as { unitId?: string }
   const units = useStore(unitsStore, (s) => s.units)
   const tradeView = useStore(unitsStore, (s) => s.tradeView)
-  const [includeSchedules, setIncludeSchedules] = useState(true)
+  const [includeSchedules, setIncludeSchedules] = useState(false)
   const printUnits = useMemo(() => (unitId ? units.filter((u) => u.id === unitId) : units), [unitId, units])
 
   if (printUnits.length === 0) {
