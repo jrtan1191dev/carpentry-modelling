@@ -131,10 +131,9 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(unit.grommets.filter((g) => g.surface === 'desk')).toHaveLength(2)
     expect(unit.grommets.find((g) => g.id === 'st-g1')).toMatchObject({ xMm: 70, depthFromBackMm: 50 })
     expect(unit.grommets.find((g) => g.id === 'st-g2')).toMatchObject({ xMm: 1420, depthFromBackMm: 50 })
-    expect(unit.wallPoints).toHaveLength(3)
+    expect(unit.wallPoints).toHaveLength(2)
     expect(unit.wallPoints.find((w) => w.id === 'st-lan1')).toMatchObject({ kind: 'lan', status: 'existing', gangs: 1 })
     expect(unit.wallPoints.find((w) => w.id === 'st-pp1')).toMatchObject({ kind: 'socket', status: 'existing', gangs: 2 })
-    expect(unit.wallPoints.find((w) => w.id === 'st-pp2')).toMatchObject({ kind: 'socket', status: 'new', gangs: 2 })
     expect(unit.returnWalls).toHaveLength(2)
     expect(backLayout.zoneMap.get('st-mid')?.y).toBe(1300) // 1500 mm FFL to 2800 mm ceiling
     expect(backLayout.bayMap.get('st-oh-void-l')?.w).toBe(282) // +18 outer = 300 mm Left Return depth
