@@ -129,7 +129,7 @@ describe('TV Wall Unit layout reconciliation', () => {
   it('reconciles Dining Bench & Overhead Unit to 2075 top / 2025 bench × 2800 mm with 750x400 beam and 970 mm backrest', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
-    expect(layout.issues).toEqual([])
+    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
     expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(8)
     expect(unit.structuralBeam?.depthMm).toBe(750)
     expect(unit.structuralBeam?.heightMm).toBe(400)
@@ -160,7 +160,7 @@ describe('TV Wall Unit layout reconciliation', () => {
   it('enforces the fixed 970 mm FFL (97 cm) flush top height constraint on the Dining backrest cushion', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
-    expect(layout.issues).toEqual([])
+    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
 
     const backrest = unit.fixtures.find((f) => f.id === 'dn-backrest')!
     const midZone = layout.zoneMap.get('dn-mid')!
@@ -180,7 +180,7 @@ describe('TV Wall Unit layout reconciliation', () => {
   it('enforces the fixed 1750 mm FFL (175 cm) bottom start height constraint on the Dining overhead unit', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
-    expect(layout.issues).toEqual([])
+    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
 
     const ohZone = layout.zoneMap.get('dn-oh')!
     expect(ohZone.zone.bottomFromFloorMm).toBe(DINING_OVERHEAD_BOTTOM_FFL_MM)
@@ -468,7 +468,7 @@ describe('Dimensions & material rule verification across all units', () => {
 
   it.each(allWalls)('satisfies exact panel, width, height, and zero-warning invariants for $name', ({ unit }) => {
     const layout = computeLayout(unit)
-    expect(layout.issues).toEqual([])
+    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
     expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
     expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
 
@@ -590,21 +590,22 @@ describe('Dimensions & material rule verification across all units', () => {
     expect(sum).toBeCloseTo(unit.totalWidthMm, 1)
   })
 
-  it('clears all seeded ceiling lights against overhead door swings and warns on clash', () => {
-    // Dining pendant (Ø250 mm @ 1400 mm from wall) clears split (1) door swing (600 + 319.25 = 919.25 mm)
+  it('flags Dining pendant clash at 675 mm (mid of 1350 mm depth) and clears Study ceiling lights', () => {
+    // Dining pendant (Ø250 mm @ 675 mm from wall = mid of 1350 mm depth) clashes with 600 mm cabinet & split (1) door
     const dining = createDiningUnit()
     const dnLayout = computeLayout(dining)
-    expect(dnLayout.issues).toEqual([])
     const dnLight = dining.lighting.find((l) => l.kind === 'ceiling-light')!
     const dnEdge = dnLight.backOffsetMm! - dnLight.widthMm / 2
     const dnTopReach = dnLayout.zones[0].zone.depthMm + dnLayout.compartments.find((c) => c.compartment.id === 'dc1')!.leafWidthMm!
     const dnOhReach = dnLayout.zones[1].zone.depthMm + dnLayout.compartments.find((c) => c.compartment.id === 'dc4')!.leafWidthMm!
-    expect(dnEdge - dnTopReach).toBeCloseTo(355.75, 2)
-    expect(dnEdge - dnOhReach).toBeCloseTo(309, 2)
+    expect(dnEdge - dnLayout.zones[0].zone.depthMm).toBe(-50)
+    expect(dnEdge - dnTopReach).toBeCloseTo(-369.25, 2)
+    expect(dnEdge - dnOhReach).toBeCloseTo(-416, 2)
+    expect(dnLayout.issues.some((i) => i.id === `light-clear-${dnLight.id}`)).toBe(true)
 
-    // Moving Dining pendant too close to wall must trigger light-clear warning
-    dnLight.backOffsetMm = 950
-    expect(computeLayout(dining).issues.some((i) => i.id === `light-clear-${dnLight.id}`)).toBe(true)
+    // Relocating Dining pendant center to ≥ 1045 mm clears the split (1) door swing
+    dnLight.backOffsetMm = 1045
+    expect(computeLayout(dining).issues.some((i) => i.id === `light-clear-${dnLight.id}`)).toBe(false)
 
     // Study Back Philips light (Ø220×49 mm @ 1400 mm) clears horizontally & vertically (70 - 49 = 21 mm)
     const study = createStudyAlcoveUnit()
