@@ -171,6 +171,13 @@ export function computeLayout(unit: Unit): ComputedLayout {
     for (let bi = 0; bi < zone.bays.length; bi++) {
       const bay = zone.bays[bi]
       const bayW = bayWidths[bi]
+      if (bay.minWidthMm !== undefined && bayW < bay.minWidthMm - 0.5) {
+        issues.push({
+          id: `bay-min-width-${bay.id}`,
+          severity: 'warning',
+          message: `${zone.name} / ${bay.name}: clear width ${formatNumber(bayW)} mm is below minimum ${bay.minWidthMm} mm.`,
+        })
+      }
       const shelfTotal = Math.max(0, bay.compartments.length - 1) * unit.panels.partition
       const compHeights = resolveSizes(
         bay.compartments.map((c) => ({ heightOrWidth: c.heightMm })),
@@ -235,6 +242,23 @@ export function computeLayout(unit: Unit): ComputedLayout {
     }
 
     const cz: ComputedZone = { zone, y: cursorY, h: zoneH, innerY, innerH, bays: computedBays }
+    if (zone.bottomFromFloorMm !== undefined) {
+      const actualBottomFflMm = unit.totalHeightMm - (cursorY + zoneH)
+      if (Math.abs(actualBottomFflMm - zone.bottomFromFloorMm) > 0.5) {
+        issues.push({
+          id: `zone-bottom-ffl-${zone.id}`,
+          severity: 'warning',
+          message: `${zone.name} bottom sits at ${formatNumber(actualBottomFflMm)} mm FFL instead of fixed ${zone.bottomFromFloorMm} mm FFL.`,
+        })
+      }
+    }
+    if (zone.minHeightMm !== undefined && zoneH < zone.minHeightMm - 0.5) {
+      issues.push({
+        id: `zone-min-height-${zone.id}`,
+        severity: 'warning',
+        message: `${zone.name} height ${formatNumber(zoneH)} mm is below minimum ${zone.minHeightMm} mm.`,
+      })
+    }
     zones.push(cz)
     zoneMap.set(zone.id, cz)
     cursorY += zoneH
@@ -258,6 +282,16 @@ export function computeLayout(unit: Unit): ComputedLayout {
         severity: 'warning',
         message: `${fx.label} extends outside ${cz.zone.name} height (${formatNumber(cz.h)} mm).`,
       })
+    }
+    if (fx.topFromFloorMm !== undefined) {
+      const actualTopFflMm = unit.totalHeightMm - (cz.y + fx.yMm)
+      if (Math.abs(actualTopFflMm - fx.topFromFloorMm) > 0.5) {
+        issues.push({
+          id: `fixture-top-ffl-${fx.id}`,
+          severity: 'warning',
+          message: `${fx.label} top sits at ${formatNumber(actualTopFflMm)} mm FFL instead of fixed ${fx.topFromFloorMm} mm FFL.`,
+        })
+      }
     }
   }
 

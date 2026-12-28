@@ -39,6 +39,18 @@ export const DEFAULT_TRACK_GAP_MM = 200
 export const DEFAULT_TRACK_DROP_MM = 50
 export const DEFAULT_TRACK_RAIL_MM = 6
 export const TRACK_LIGHT_MIN_CLEAR_MM = 30
+/** Minimum clear width (mm) for bays holding 2× IKEA DRÖNA boxes (330×380×330 mm) side-by-side. */
+export const DRONA_DOUBLE_MIN_WIDTH_MM = 670
+/** Fixed flush top height (mm FFL) for the Dining backrest cushion (97 cm). */
+export const DINING_BACKREST_TOP_FFL_MM = 970
+/** Fixed bottom start height (mm FFL) for the Dining overhead unit (175 cm). */
+export const DINING_OVERHEAD_BOTTOM_FFL_MM = 1750
+/** Fixed bottom start height (mm FFL) for the Study Alcove U-shape overhead unit (1.5 m). */
+export const STUDY_OVERHEAD_BOTTOM_FFL_MM = 1500
+/** Fixed bottom start height (mm FFL) for the Study floating desk (60 cm). */
+export const STUDY_DESK_BOTTOM_FFL_MM = 600
+/** Minimum combined height (mm) for the Study floating desk (desktop + drawers, 20 cm). */
+export const STUDY_DESK_MIN_HEIGHT_MM = 200
 
 export interface PanelThicknessProfile {
   structural: number
@@ -73,6 +85,8 @@ export interface Bay {
   id: string
   name: string
   widthMm: Sizing
+  /** Optional hard minimum clear width (mm) enforced by computeLayout (e.g. storage box fit). */
+  minWidthMm?: number
   compartments: Compartment[]
 }
 
@@ -84,6 +98,10 @@ export interface Zone {
   widthMm?: number
   /** Optional X offset in mm from unit left edge (e.g. 50 mm left gap when aligned flush right). */
   xOffsetMm?: number
+  /** Optional fixed start height from floor (mm FFL) for the zone's bottom edge. */
+  bottomFromFloorMm?: number
+  /** Optional minimum combined height (mm) enforced by computeLayout. */
+  minHeightMm?: number
   depthMm: number
   topPanelThicknessMm: number
   topPanelLabel?: string
@@ -115,6 +133,8 @@ export interface Fixture {
   yMm: number
   widthMm: number
   heightMm: number
+  /** Optional fixed flush height from floor (mm FFL) for the fixture's top edge. */
+  topFromFloorMm?: number
   kind: 'tv' | 'soundbar' | 'vesa' | 'batten' | 'custom'
   notes?: string
   showCallout?: boolean

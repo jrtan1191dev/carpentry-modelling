@@ -2,7 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { parseUnitJson, parseUnitsJson, validateUnitSchema } from './export'
 import { computeCallouts, computeLayout, returnWallToUnit, selectTopDimensionZone } from './layout'
 import { createBlankUnit, createDiningUnit, createStudyAlcoveUnit, createTvWallUnit } from './seed'
-import { CORNER_CURVE_RADIUS_MM, DOOR_HANDLE_STYLE, PARTITION_PANEL_MM, STRUCTURAL_PANEL_MM } from './types'
+import {
+  CORNER_CURVE_RADIUS_MM,
+  DINING_BACKREST_TOP_FFL_MM,
+  DINING_OVERHEAD_BOTTOM_FFL_MM,
+  DOOR_HANDLE_STYLE,
+  DRONA_DOUBLE_MIN_WIDTH_MM,
+  PARTITION_PANEL_MM,
+  STRUCTURAL_PANEL_MM,
+  STUDY_DESK_BOTTOM_FFL_MM,
+  STUDY_DESK_MIN_HEIGHT_MM,
+  STUDY_OVERHEAD_BOTTOM_FFL_MM,
+} from './types'
 
 describe('TV Wall Unit layout reconciliation', () => {
   it('reconciles exact dimensions from carpentry-tv.svg with zero warnings', () => {
@@ -20,12 +31,34 @@ describe('TV Wall Unit layout reconciliation', () => {
     const tvBay = layout.bayMap.get('bay-mid-tv')
     expect(tvBay?.w).toBe(1674)
 
-    // Console center bay auto-width: 2125 - 18*2 - 660*2 - 15*2 = 739
+    // Console center bay auto-width: 2125 - 18*2 - 670*2 - 15*2 = 719
     const conCenter = layout.bayMap.get('bay-con-center')
-    expect(conCenter?.w).toBe(739)
+    expect(conCenter?.w).toBe(719)
 
     // Total depth step-out: 450 upper/mid vs 500 bottom console
     expect(layout.maxDepthMm).toBe(500)
+  })
+
+  it('enforces the 670 mm IKEA DRÖNA minimum width constraint consistently on TV console compartments 13, 14, 17 & 18', () => {
+    const unit = createTvWallUnit()
+    const layout = computeLayout(unit)
+    expect(layout.issues).toEqual([])
+
+    const targetIds = ['c13', 'c14', 'c17', 'c18']
+    for (const id of targetIds) {
+      const cc = layout.compartments.find((c) => c.compartment.id === id)
+      expect(cc?.w).toBe(DRONA_DOUBLE_MIN_WIDTH_MM)
+    }
+    expect(layout.compartments.find((c) => c.compartment.id === 'c17')?.leafWidthMm).toBe(320)
+    expect(layout.compartments.find((c) => c.compartment.id === 'c18')?.leafWidthMm).toBe(320)
+
+    // Shrinking either bay below 670 mm must emit a bay-min-width warning
+    const consoleZone = unit.zones.find((z) => z.id === 'zone-console')!
+    consoleZone.bays.find((b) => b.id === 'bay-con-left')!.widthMm = 660
+    consoleZone.bays.find((b) => b.id === 'bay-con-right')!.widthMm = 660
+    const issueIds = new Set(computeLayout(unit).issues.map((i) => i.id))
+    expect(issueIds.has('bay-min-width-bay-con-left')).toBe(true)
+    expect(issueIds.has('bay-min-width-bay-con-right')).toBe(true)
   })
 
   it('flags mismatched fixed widths as non-blocking warnings', () => {
@@ -122,6 +155,99 @@ describe('TV Wall Unit layout reconciliation', () => {
       side: 'right',
       widthMm: CORNER_CURVE_RADIUS_MM,
     })
+  })
+
+  it('enforces the fixed 970 mm FFL (97 cm) flush top height constraint on the Dining backrest cushion', () => {
+    const unit = createDiningUnit()
+    const layout = computeLayout(unit)
+    expect(layout.issues).toEqual([])
+
+    const backrest = unit.fixtures.find((f) => f.id === 'dn-backrest')!
+    const midZone = layout.zoneMap.get('dn-mid')!
+    expect(backrest.topFromFloorMm).toBe(DINING_BACKREST_TOP_FFL_MM)
+    expect(unit.totalHeightMm - (midZone.y + backrest.yMm)).toBe(DINING_BACKREST_TOP_FFL_MM)
+
+    // Shifting backrest down by 20 mm breaks the 970 mm FFL flush constraint
+    backrest.yMm = 20
+    expect(computeLayout(unit).issues.some((i) => i.id === 'fixture-top-ffl-dn-backrest')).toBe(true)
+
+    // Changing a zone height above dn-mid shifts backrest top away from 970 mm FFL
+    backrest.yMm = 0
+    unit.zones.find((z) => z.id === 'dn-fluted')!.heightMm = 750
+    expect(computeLayout(unit).issues.some((i) => i.id === 'fixture-top-ffl-dn-backrest')).toBe(true)
+  })
+
+  it('enforces the fixed 1750 mm FFL (175 cm) bottom start height constraint on the Dining overhead unit', () => {
+    const unit = createDiningUnit()
+    const layout = computeLayout(unit)
+    expect(layout.issues).toEqual([])
+
+    const ohZone = layout.zoneMap.get('dn-oh')!
+    expect(ohZone.zone.bottomFromFloorMm).toBe(DINING_OVERHEAD_BOTTOM_FFL_MM)
+    expect(unit.totalHeightMm - (ohZone.y + ohZone.h)).toBe(DINING_OVERHEAD_BOTTOM_FFL_MM)
+
+    // Resizing middle space in between leaves overhead bottom locked at 1750 mm FFL
+    unit.zones.find((z) => z.id === 'dn-fluted')!.heightMm = 760
+    unit.zones.find((z) => z.id === 'dn-mid')!.heightMm = 540
+    expect(computeLayout(unit).issues.some((i) => i.id === 'zone-bottom-ffl-dn-oh')).toBe(false)
+
+    // Changing dn-oh height breaks the 1750 mm FFL start height constraint
+    unit.zones.find((z) => z.id === 'dn-oh')!.heightMm = 680
+    expect(computeLayout(unit).issues.some((i) => i.id === 'zone-bottom-ffl-dn-oh')).toBe(true)
+  })
+
+  it('enforces the fixed 1500 mm FFL (1.5 m) bottom start height constraint across all 3 Study U-shape overhead walls', () => {
+    const study = createStudyAlcoveUnit()
+    const backLayout = computeLayout(study)
+    expect(backLayout.issues).toEqual([])
+    const backOh = backLayout.zoneMap.get('st-overhead')!
+    expect(backOh.zone.bottomFromFloorMm).toBe(STUDY_OVERHEAD_BOTTOM_FFL_MM)
+    expect(study.totalHeightMm - (backOh.y + backOh.h)).toBe(STUDY_OVERHEAD_BOTTOM_FFL_MM)
+
+    // Changing st-overhead height breaks the 1500 mm FFL start height constraint
+    study.zones.find((z) => z.id === 'st-overhead')!.heightMm = 1260
+    expect(computeLayout(study).issues.some((i) => i.id === 'zone-bottom-ffl-st-overhead')).toBe(true)
+
+    // Left and Right return walls must also lock bottom edge to 1500 mm FFL
+    const freshStudy = createStudyAlcoveUnit()
+    for (const rw of freshStudy.returnWalls!) {
+      const rwUnit = returnWallToUnit(freshStudy, rw)
+      const rwLayout = computeLayout(rwUnit)
+      expect(rwLayout.issues).toEqual([])
+      const rwOh = rwLayout.zones[1]
+      expect(rwOh.zone.bottomFromFloorMm).toBe(STUDY_OVERHEAD_BOTTOM_FFL_MM)
+      expect(rwUnit.totalHeightMm - (rwOh.y + rwOh.h)).toBe(STUDY_OVERHEAD_BOTTOM_FFL_MM)
+
+      rwUnit.zones[1].heightMm = 1200
+      expect(computeLayout(rwUnit).issues.some((i) => i.id === `zone-bottom-ffl-${rwOh.zone.id}`)).toBe(true)
+    }
+  })
+
+  it('enforces the Study floating desk 600 mm FFL start height and 200 mm minimum combined height', () => {
+    const study = createStudyAlcoveUnit()
+    const layout = computeLayout(study)
+    expect(layout.issues).toEqual([])
+    const desk = layout.zoneMap.get('st-desk')!
+    expect(desk.zone.bottomFromFloorMm).toBe(STUDY_DESK_BOTTOM_FFL_MM)
+    expect(desk.zone.minHeightMm).toBe(STUDY_DESK_MIN_HEIGHT_MM)
+    expect(study.totalHeightMm - (desk.y + desk.h)).toBe(STUDY_DESK_BOTTOM_FFL_MM)
+    expect(desk.h).toBeGreaterThanOrEqual(STUDY_DESK_MIN_HEIGHT_MM)
+
+    // Taller desk (220 mm) starting at 600 mm FFL stays valid (minimum-only constraint)
+    study.zones.find((z) => z.id === 'st-mid')!.heightMm = 680
+    study.zones.find((z) => z.id === 'st-desk')!.heightMm = 220
+    const tallerIssues = new Set(computeLayout(study).issues.map((i) => i.id))
+    expect(tallerIssues.has('zone-bottom-ffl-st-desk')).toBe(false)
+    expect(tallerIssues.has('zone-min-height-st-desk')).toBe(false)
+
+    // Shorter desk (180 mm) must emit zone-min-height-st-desk; shifting knee space emits zone-bottom-ffl-st-desk
+    study.zones.find((z) => z.id === 'st-mid')!.heightMm = 720
+    study.zones.find((z) => z.id === 'st-desk')!.heightMm = 180
+    expect(computeLayout(study).issues.some((i) => i.id === 'zone-min-height-st-desk')).toBe(true)
+
+    study.zones.find((z) => z.id === 'st-desk')!.heightMm = 200
+    study.zones.find((z) => z.id === 'st-knee')!.heightMm = 580
+    expect(computeLayout(study).issues.some((i) => i.id === 'zone-bottom-ffl-st-desk')).toBe(true)
   })
 
   it('reconciles Study Alcove Unit across Back, Left, and Right return walls with zero warnings', () => {

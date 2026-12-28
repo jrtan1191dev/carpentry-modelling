@@ -3,9 +3,15 @@ import {
   CORNER_CURVE_RADIUS_MM,
   DEFAULT_DECK_PANEL_MM,
   DEFAULT_PLINTH_PANEL_MM,
+  DINING_BACKREST_TOP_FFL_MM,
+  DINING_OVERHEAD_BOTTOM_FFL_MM,
   DOOR_HANDLE_STYLE,
+  DRONA_DOUBLE_MIN_WIDTH_MM,
   PARTITION_PANEL_MM,
   STRUCTURAL_PANEL_MM,
+  STUDY_DESK_BOTTOM_FFL_MM,
+  STUDY_DESK_MIN_HEIGHT_MM,
+  STUDY_OVERHEAD_BOTTOM_FFL_MM,
   type Unit,
 } from './types'
 
@@ -178,7 +184,8 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-con-left',
             name: 'Left Console',
-            widthMm: 660,
+            widthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
+            minWidthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             compartments: [
               { id: 'c13', label: 'LEFT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 13 },
               { id: 'c14', label: 'LEFT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 14 },
@@ -187,7 +194,7 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-con-center',
             name: 'Center Console',
-            widthMm: 'auto', // 739 mm exact
+            widthMm: 'auto', // 719 mm exact
             compartments: [
               {
                 id: 'c15',
@@ -210,10 +217,11 @@ export function createTvWallUnit(): Unit {
           {
             id: 'bay-con-right',
             name: 'Right Console',
-            widthMm: 660,
+            widthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
+            minWidthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             compartments: [
-              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×315 mm flat doors stopping before curve)` },
-              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×315 mm flat doors stopping before curve)` },
+              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×320 mm flat doors stopping before curve)` },
+              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×320 mm flat doors stopping before curve)` },
             ],
           },
         ],
@@ -550,6 +558,7 @@ export function createDiningUnit(): Unit {
         id: 'dn-oh',
         name: 'Main Overhead Cabinets',
         heightMm: 650,
+        bottomFromFloorMm: DINING_OVERHEAD_BOTTOM_FFL_MM,
         depthMm: 600,
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
         bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
@@ -717,6 +726,7 @@ export function createDiningUnit(): Unit {
         yMm: 0,
         widthMm: 2025,
         heightMm: 460,
+        topFromFloorMm: DINING_BACKREST_TOP_FFL_MM,
         kind: 'custom',
         notes: '30 mm flip-up lid clearance above seat cushion · mounted on flat 18 mm backing',
         showCallout: true,
@@ -841,6 +851,7 @@ export function createStudyAlcoveUnit(): Unit {
         id: 'st-overhead',
         name: 'Back Overhead Cabinets',
         heightMm: 1230,
+        bottomFromFloorMm: STUDY_OVERHEAD_BOTTOM_FFL_MM,
         depthMm: 500,
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
         bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
@@ -926,6 +937,8 @@ export function createStudyAlcoveUnit(): Unit {
         id: 'st-desk',
         name: 'Floating Study Desk',
         heightMm: 200,
+        bottomFromFloorMm: STUDY_DESK_BOTTOM_FFL_MM,
+        minHeightMm: STUDY_DESK_MIN_HEIGHT_MM,
         depthMm: 600,
         topPanelThicknessMm: DEFAULT_DECK_PANEL_MM,
         topPanelLabel: 'OAK DESKTOP',
@@ -1104,6 +1117,7 @@ export function createStudyAlcoveUnit(): Unit {
             id: 'stl-oh',
             name: 'Left Return Overhead',
             heightMm: 1230,
+            bottomFromFloorMm: STUDY_OVERHEAD_BOTTOM_FFL_MM,
             depthMm: 300,
             topPanelThicknessMm: STRUCTURAL_PANEL_MM,
             bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
@@ -1215,6 +1229,7 @@ export function createStudyAlcoveUnit(): Unit {
             id: 'str-oh',
             name: 'Right Return Overhead',
             heightMm: 1230,
+            bottomFromFloorMm: STUDY_OVERHEAD_BOTTOM_FFL_MM,
             depthMm: 300,
             topPanelThicknessMm: STRUCTURAL_PANEL_MM,
             bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
