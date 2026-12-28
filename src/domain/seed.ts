@@ -83,9 +83,9 @@ export function createTvWallUnit(): Unit {
             name: 'Left Overhead',
             widthMm: 686,
             compartments: [
-              { id: 'c1', label: 'Overhead Left 1', type: 'double-hinged', heightMm: 245, number: 1 },
-              { id: 'c4', label: 'Overhead Left 2', type: 'double-hinged', heightMm: 245, number: 4 },
-              { id: 'c7', label: 'Overhead Left 3', type: 'double-hinged', heightMm: 244, number: 7 },
+              { id: 'c1', label: 'Overhead Left 1', type: 'double-hinged', heightMm: 245, number: 1, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'c4', label: 'Overhead Left 2', type: 'double-hinged', heightMm: 245, number: 4, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'c7', label: 'Overhead Left 3', type: 'double-hinged', heightMm: 244, number: 7, subtitle: DOOR_HANDLE_STYLE },
             ],
           },
           {
@@ -93,9 +93,9 @@ export function createTvWallUnit(): Unit {
             name: 'Center Overhead',
             widthMm: 'auto', // 687 mm exact
             compartments: [
-              { id: 'c2', label: 'Overhead Center 1', type: 'double-hinged', heightMm: 245, number: 2 },
-              { id: 'c5', label: 'Overhead Center 2', type: 'double-hinged', heightMm: 245, number: 5 },
-              { id: 'c8', label: 'Overhead Center 3', type: 'double-hinged', heightMm: 244, number: 8 },
+              { id: 'c2', label: 'Overhead Center 1', type: 'double-hinged', heightMm: 245, number: 2, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'c5', label: 'Overhead Center 2', type: 'double-hinged', heightMm: 245, number: 5, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'c8', label: 'Overhead Center 3', type: 'double-hinged', heightMm: 244, number: 8, subtitle: DOOR_HANDLE_STYLE },
             ],
           },
           {
@@ -103,9 +103,9 @@ export function createTvWallUnit(): Unit {
             name: 'Right Overhead',
             widthMm: 686,
             compartments: [
-              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 245, number: 3, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×328 mm flat doors stopping before curve)` },
-              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 245, number: 6, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×328 mm flat doors stopping before curve)` },
-              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 244, number: 9, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×328 mm flat doors stopping before curve)` },
+              { id: 'c3', label: 'Overhead Right 1', type: 'double-hinged', heightMm: 245, number: 3, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×328 mm flat doors stopping before curve)` },
+              { id: 'c6', label: 'Overhead Right 2', type: 'double-hinged', heightMm: 245, number: 6, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×328 mm flat doors stopping before curve)` },
+              { id: 'c9', label: 'Overhead Right 3', type: 'double-hinged', heightMm: 244, number: 9, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×328 mm flat doors stopping before curve)` },
             ],
           },
         ],
@@ -128,7 +128,7 @@ export function createTvWallUnit(): Unit {
               {
                 id: 'c10',
                 label: 'SIDE UPPER CABINET',
-                subtitle: 'Single',
+                subtitle: `Single · ${DOOR_HANDLE_STYLE}`,
                 type: 'single-hinged',
                 hingeSide: 'right',
                 heightMm: 320,
@@ -146,7 +146,7 @@ export function createTvWallUnit(): Unit {
               {
                 id: 'c12',
                 label: 'SIDE LOWER CABINET',
-                subtitle: 'Single',
+                subtitle: `Single · ${DOOR_HANDLE_STYLE}`,
                 type: 'single-hinged',
                 hingeSide: 'right',
                 heightMm: 500,
@@ -187,8 +187,8 @@ export function createTvWallUnit(): Unit {
             widthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             minWidthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             compartments: [
-              { id: 'c13', label: 'LEFT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 13 },
-              { id: 'c14', label: 'LEFT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 14 },
+              { id: 'c13', label: 'LEFT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 13, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'c14', label: 'LEFT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 14, subtitle: DOOR_HANDLE_STYLE },
             ],
           },
           {
@@ -220,8 +220,8 @@ export function createTvWallUnit(): Unit {
             widthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             minWidthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             compartments: [
-              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×320 mm flat doors stopping before curve)` },
-              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×320 mm flat doors stopping before curve)` },
+              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×320 mm flat doors stopping before curve)` },
+              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} minimal rounded right outer corner return (2×320 mm flat doors stopping before curve)` },
             ],
           },
         ],
@@ -461,8 +461,8 @@ export function createBlankUnit(name = 'New Built-In Unit'): Unit {
             name: 'Left Bay',
             widthMm: 'auto',
             compartments: [
-              { id: `${id}-c1`, label: 'UPPER (L/R)', type: 'double-hinged', heightMm: 700 },
-              { id: `${id}-c2`, label: 'LOWER (L/R)', type: 'double-hinged', heightMm: 'auto' },
+              { id: `${id}-c1`, label: 'UPPER (L/R)', type: 'double-hinged', heightMm: 700, subtitle: DOOR_HANDLE_STYLE },
+              { id: `${id}-c2`, label: 'LOWER (L/R)', type: 'double-hinged', heightMm: 'auto', subtitle: DOOR_HANDLE_STYLE },
             ],
           },
           {
@@ -470,8 +470,8 @@ export function createBlankUnit(name = 'New Built-In Unit'): Unit {
             name: 'Right Bay',
             widthMm: 'auto',
             compartments: [
-              { id: `${id}-c3`, label: 'UPPER (L/R)', type: 'double-hinged', heightMm: 700 },
-              { id: `${id}-c4`, label: 'LOWER (L/R)', type: 'double-hinged', heightMm: 'auto' },
+              { id: `${id}-c3`, label: 'UPPER (L/R)', type: 'double-hinged', heightMm: 700, subtitle: DOOR_HANDLE_STYLE },
+              { id: `${id}-c4`, label: 'LOWER (L/R)', type: 'double-hinged', heightMm: 'auto', subtitle: DOOR_HANDLE_STYLE },
             ],
           },
         ],
@@ -1136,7 +1136,7 @@ export function createStudyAlcoveUnit(): Unit {
                     hingeSide: 'left',
                     heightMm: 1194,
                     number: 5,
-                    subtitle: `R${CORNER_CURVE_RADIUS_MM} · 3 adj. shelves (15 mm)`,
+                    subtitle: `R${CORNER_CURVE_RADIUS_MM} · 3 adj. shelves (15 mm) · ${DOOR_HANDLE_STYLE}`,
                     curveRadiusMm: CORNER_CURVE_RADIUS_MM,
                     blindCorner: { side: 'left', widthMm: CORNER_CURVE_RADIUS_MM },
                     shelfHeightsMm: [239, 280, 290, 340],
@@ -1155,7 +1155,7 @@ export function createStudyAlcoveUnit(): Unit {
                     type: 'double-hinged',
                     heightMm: 1194,
                     number: 6,
-                    subtitle: '3 adj. shelves (15 mm)',
+                    subtitle: `3 adj. shelves (15 mm) · ${DOOR_HANDLE_STYLE}`,
                     blindCorner: { side: 'right', widthMm: 482 },
                     shelfHeightsMm: [239, 280, 290, 340],
                     notes: '758 mm clear double-hinged opening + 482 mm blind corner; 3 adj. 15 mm shelves (239 / 280 / 290 / 340 mm A4 tier) — add rear cleat/lip for 1240 mm span',
@@ -1248,7 +1248,7 @@ export function createStudyAlcoveUnit(): Unit {
                     hingeSide: 'right',
                     heightMm: 1194,
                     number: 7,
-                    subtitle: `R${CORNER_CURVE_RADIUS_MM} · 3 adj. shelves (15 mm)`,
+                    subtitle: `R${CORNER_CURVE_RADIUS_MM} · 3 adj. shelves (15 mm) · ${DOOR_HANDLE_STYLE}`,
                     curveRadiusMm: CORNER_CURVE_RADIUS_MM,
                     blindCorner: { side: 'left', widthMm: 482 },
                     shelfHeightsMm: [239, 280, 290, 340],

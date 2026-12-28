@@ -303,7 +303,11 @@ describe('Global rules, shelf math & edge-case warnings', () => {
     for (const unit of [createTvWallUnit(), createDiningUnit(), createStudyAlcoveUnit(), createBlankUnit()]) {
       expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
       expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
-      for (const z of unit.zones) {
+      const allZones = [...unit.zones, ...(unit.returnWalls ?? []).flatMap((rw) => rw.zones)]
+      for (const rw of unit.returnWalls ?? []) {
+        if (rw.curveRadiusMm !== undefined) expect(rw.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
+      }
+      for (const z of allZones) {
         if (z.curveRadiusMm !== undefined) expect(z.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
         for (const b of z.bays) {
           for (const c of b.compartments) {
@@ -311,19 +315,9 @@ describe('Global rules, shelf math & edge-case warnings', () => {
               expect(c.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
               expect(c.blindCorner).toBeDefined()
             }
-          }
-        }
-      }
-      for (const rw of unit.returnWalls ?? []) {
-        if (rw.curveRadiusMm !== undefined) expect(rw.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
-        for (const z of rw.zones) {
-          if (z.curveRadiusMm !== undefined) expect(z.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
-          for (const b of z.bays) {
-            for (const c of b.compartments) {
-              if (c.curveRadiusMm !== undefined) {
-                expect(c.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
-                expect(c.blindCorner).toBeDefined()
-              }
+            if (c.type === 'double-hinged' || c.type === 'single-hinged') {
+              expect(c.subtitle, `${unit.name} / ${c.id}`).toContain(DOOR_HANDLE_STYLE)
+              expect(c.subtitle?.toLowerCase()).not.toContain('push-to-open')
             }
           }
         }

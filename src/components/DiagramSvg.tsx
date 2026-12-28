@@ -870,6 +870,16 @@ export function DiagramSvg({
                                   opacity={0.7}
                                 />
                               )}
+                              {/* Handleless bottom groove indicator */}
+                              <rect
+                                x={doorX + 8}
+                                y={cy + ch - 11}
+                                width={Math.max(0, doorW - 16)}
+                                height={6}
+                                rx={2}
+                                fill="#334155"
+                                opacity={0.75}
+                              />
                               {showDimensions && cc.h >= 200 && (
                                 comp.type === 'double-hinged' ? (
                                   <>
