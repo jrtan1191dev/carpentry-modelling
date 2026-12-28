@@ -112,7 +112,10 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(layout.zoneMap.get('dn-fluted')?.h).toBe(780) // 970–1750 mm FFL
     expect(layout.zoneMap.get('dn-mid')?.h).toBe(520) // 450–970 mm FFL
     expect(unit.fixtures.find((f) => f.id === 'dn-backrest')?.heightMm).toBe(460)
-    expect(unit.zones.find((z) => z.id === 'dn-bench')?.widthMm).toBe(2025)
+    expect(layout.bayMap.get('dn-fluted-bay')?.w).toBe(2075) // above 970 mm FFL
+    expect(unit.zones.find((z) => z.id === 'dn-mid')).toMatchObject({ widthMm: 2025, xOffsetMm: 50 })
+    expect(unit.zones.find((z) => z.id === 'dn-bench')).toMatchObject({ widthMm: 2025, xOffsetMm: 50 })
+    expect(layout.bayMap.get('dn-bn-l')?.x).toBe(68) // 50 mm left gap + 18 mm structural panel
     expect(layout.bayMap.get('dn-bn-c')?.w).toBe(653)
     expect(unit.zones.find((z) => z.id === 'dn-bench')?.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
     expect(layout.compartments.find((c) => c.compartment.id === 'dc9')?.compartment.blindCorner).toEqual({

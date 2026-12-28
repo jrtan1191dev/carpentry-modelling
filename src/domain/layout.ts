@@ -166,7 +166,7 @@ export function computeLayout(unit: Unit): ComputedLayout {
     }
 
     const computedBays: ComputedBay[] = []
-    let cursorX = outerSide
+    let cursorX = (zone.xOffsetMm ?? 0) + outerSide
 
     for (let bi = 0; bi < zone.bays.length; bi++) {
       const bay = zone.bays[bi]

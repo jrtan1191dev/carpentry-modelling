@@ -82,6 +82,8 @@ export interface Zone {
   heightMm: Sizing
   /** Optional width override in mm when narrower than unit.totalWidthMm (e.g. Dining bench under wider overhead). */
   widthMm?: number
+  /** Optional X offset in mm from unit left edge (e.g. 50 mm left gap when aligned flush right). */
+  xOffsetMm?: number
   depthMm: number
   topPanelThicknessMm: number
   topPanelLabel?: string

@@ -327,15 +327,28 @@ export function DiagramSvg({
       )}
 
       {/* Bottom Console bay width ticks */}
-      {showDimensions && lastConsole && lastConsole.bays.length > 1 && (
+      {showDimensions && lastConsole && lastConsole.bays.length > 1 && (() => {
+        const lastConsoleX = lastConsole.zone.xOffsetMm ?? 0
+        const lastConsoleW = lastConsole.zone.widthMm ?? unit.totalWidthMm
+        return (
         <g>
+          {lastConsoleX > 0 && (
+            <DimLineH
+              x1={ELEV_X}
+              x2={ELEV_X + lastConsoleX}
+              y={ELEV_Y + unit.totalHeightMm + 52}
+              label={`${fmt(lastConsoleX)} GAP`}
+              color="#64748b"
+              fontSize={16}
+            />
+          )}
           {lastConsole.zone.useOuterPanels && (
             <>
-              <text x={ELEV_X + unit.panels.structural / 2} y={ELEV_Y + unit.totalHeightMm + 52} textAnchor="middle" fontSize={18} fontWeight={700} fill="#78350f">
+              <text x={ELEV_X + lastConsoleX + unit.panels.structural / 2} y={ELEV_Y + unit.totalHeightMm + 52} textAnchor="middle" fontSize={18} fontWeight={700} fill="#78350f">
                 {unit.panels.structural}
               </text>
               <text
-                x={ELEV_X + (lastConsole.zone.widthMm ?? unit.totalWidthMm) - unit.panels.structural / 2}
+                x={ELEV_X + lastConsoleX + lastConsoleW - unit.panels.structural / 2}
                 y={ELEV_Y + unit.totalHeightMm + 52}
                 textAnchor="middle"
                 fontSize={18}
@@ -374,16 +387,17 @@ export function DiagramSvg({
             </g>
           ))}
           <DimLineH
-            x1={ELEV_X}
-            x2={ELEV_X + (lastConsole.zone.widthMm ?? unit.totalWidthMm)}
+            x1={ELEV_X + lastConsoleX}
+            x2={ELEV_X + lastConsoleX + lastConsoleW}
             y={ELEV_Y + unit.totalHeightMm + 112}
-            label={`${lastConsole.zone.widthMm ?? unit.totalWidthMm} mm TOTAL WIDTH (BOTTOM CONSOLE)`}
+            label={`${lastConsoleW} mm TOTAL WIDTH (BOTTOM CONSOLE)`}
             color="#047857"
             fontSize={23}
             extTop={ELEV_Y + unit.totalHeightMm}
           />
         </g>
-      )}
+        )
+      })()}
 
       {/* Left-side vertical dimension chains */}
       {showDimensions && (
@@ -561,17 +575,20 @@ export function DiagramSvg({
 
         {layout.zones.map((cz) => {
           const z = cz.zone
+          const zoneX = z.xOffsetMm ?? 0
           const zoneW = z.widthMm ?? unit.totalWidthMm
           const zoneSel = isSelected(selection, 'zone', z.id)
           const beam = unit.structuralBeam
           const beamLeftOffset = beam && cz.y < beam.heightMm ? beam.depthMm : 0
+          const leftOffset = Math.max(beamLeftOffset, zoneX)
+          const drawW = zoneX + zoneW - leftOffset
           return (
             <g key={z.id}>
               {/* Zone structural background */}
               <rect
-                x={ELEV_X + beamLeftOffset}
+                x={ELEV_X + leftOffset}
                 y={ELEV_Y + cz.y}
-                width={zoneW - beamLeftOffset}
+                width={drawW}
                 height={cz.h}
                 fill={z.useOuterPanels ? '#d97706' : '#eff6ff'}
                 fillOpacity={z.useOuterPanels ? 0.16 : 0.7}
@@ -588,7 +605,7 @@ export function DiagramSvg({
               {z.curveRadiusMm && z.curveRadiusMm > 0 && (
                 <g pointerEvents="none">
                   <rect
-                    x={ELEV_X + zoneW - Math.min(z.curveRadiusMm, 70)}
+                    x={ELEV_X + zoneX + zoneW - Math.min(z.curveRadiusMm, 70)}
                     y={ELEV_Y + cz.y}
                     width={Math.min(z.curveRadiusMm, 70)}
                     height={cz.h}
@@ -599,7 +616,7 @@ export function DiagramSvg({
                     strokeDasharray="8 6"
                   />
                   <rect
-                    x={ELEV_X + zoneW - 68}
+                    x={ELEV_X + zoneX + zoneW - 68}
                     y={ELEV_Y + cz.y + 12}
                     width={58}
                     height={24}
@@ -610,7 +627,7 @@ export function DiagramSvg({
                     strokeWidth={1.5}
                   />
                   <text
-                    x={ELEV_X + zoneW - 39}
+                    x={ELEV_X + zoneX + zoneW - 39}
                     y={ELEV_Y + cz.y + 29}
                     textAnchor="middle"
                     fontSize={14}
@@ -626,9 +643,9 @@ export function DiagramSvg({
               {z.topPanelThicknessMm > 0 && (
                 <g>
                   <rect
-                    x={ELEV_X + beamLeftOffset}
+                    x={ELEV_X + leftOffset}
                     y={ELEV_Y + cz.y}
-                    width={zoneW - beamLeftOffset}
+                    width={drawW}
                     height={z.topPanelThicknessMm}
                     fill="#fde68a"
                     stroke="#b45309"
@@ -636,7 +653,7 @@ export function DiagramSvg({
                   />
                   {z.topPanelLabel && (
                     <text
-                      x={ELEV_X + beamLeftOffset + (zoneW - beamLeftOffset) / 2}
+                      x={ELEV_X + leftOffset + drawW / 2}
                       y={ELEV_Y + cz.y + z.topPanelThicknessMm / 2 + 7}
                       textAnchor="middle"
                       fontSize={18}
@@ -653,9 +670,9 @@ export function DiagramSvg({
               {z.bottomPanelThicknessMm > 0 && (
                 <g>
                   <rect
-                    x={ELEV_X + beamLeftOffset}
+                    x={ELEV_X + leftOffset}
                     y={ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm}
-                    width={zoneW - beamLeftOffset}
+                    width={drawW}
                     height={z.bottomPanelThicknessMm}
                     fill="#fde68a"
                     stroke="#b45309"
@@ -663,7 +680,7 @@ export function DiagramSvg({
                   />
                   {z.bottomPanelLabel && (
                     <text
-                      x={ELEV_X + beamLeftOffset + (zoneW - beamLeftOffset) / 2}
+                      x={ELEV_X + leftOffset + drawW / 2}
                       y={ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm / 2 + 7}
                       textAnchor="middle"
                       fontSize={18}
