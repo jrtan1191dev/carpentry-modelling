@@ -49,8 +49,8 @@ export const DINING_OVERHEAD_BOTTOM_FFL_MM = 1750
 export const STUDY_OVERHEAD_BOTTOM_FFL_MM = 1500
 /** Fixed bottom start height (mm FFL) for the Study floating desk (60 cm). */
 export const STUDY_DESK_BOTTOM_FFL_MM = 600
-/** Minimum combined height (mm) for the Study floating desk (desktop + drawers, 20 cm). */
-export const STUDY_DESK_MIN_HEIGHT_MM = 200
+/** Minimum combined height (mm) for the Study floating desk (25 mm top + 125 mm drawers = 15 cm). */
+export const STUDY_DESK_MIN_HEIGHT_MM = 150
 
 export interface PanelThicknessProfile {
   structural: number

@@ -223,7 +223,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     }
   })
 
-  it('enforces the Study floating desk 600 mm FFL start height and 200 mm minimum combined height', () => {
+  it('enforces the Study floating desk 600 mm FFL start height and 150 mm minimum combined height (750 mm FFL)', () => {
     const study = createStudyAlcoveUnit()
     const layout = computeLayout(study)
     expect(layout.issues).toEqual([])
@@ -231,21 +231,22 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(desk.zone.bottomFromFloorMm).toBe(STUDY_DESK_BOTTOM_FFL_MM)
     expect(desk.zone.minHeightMm).toBe(STUDY_DESK_MIN_HEIGHT_MM)
     expect(study.totalHeightMm - (desk.y + desk.h)).toBe(STUDY_DESK_BOTTOM_FFL_MM)
+    expect(study.totalHeightMm - desk.y).toBe(750)
     expect(desk.h).toBeGreaterThanOrEqual(STUDY_DESK_MIN_HEIGHT_MM)
 
-    // Taller desk (220 mm) starting at 600 mm FFL stays valid (minimum-only constraint)
-    study.zones.find((z) => z.id === 'st-mid')!.heightMm = 680
-    study.zones.find((z) => z.id === 'st-desk')!.heightMm = 220
+    // Taller desk (170 mm) starting at 600 mm FFL stays valid (minimum-only constraint)
+    study.zones.find((z) => z.id === 'st-mid')!.heightMm = 730
+    study.zones.find((z) => z.id === 'st-desk')!.heightMm = 170
     const tallerIssues = new Set(computeLayout(study).issues.map((i) => i.id))
     expect(tallerIssues.has('zone-bottom-ffl-st-desk')).toBe(false)
     expect(tallerIssues.has('zone-min-height-st-desk')).toBe(false)
 
-    // Shorter desk (180 mm) must emit zone-min-height-st-desk; shifting knee space emits zone-bottom-ffl-st-desk
-    study.zones.find((z) => z.id === 'st-mid')!.heightMm = 720
-    study.zones.find((z) => z.id === 'st-desk')!.heightMm = 180
+    // Shorter desk (130 mm) must emit zone-min-height-st-desk; shifting knee space emits zone-bottom-ffl-st-desk
+    study.zones.find((z) => z.id === 'st-mid')!.heightMm = 770
+    study.zones.find((z) => z.id === 'st-desk')!.heightMm = 130
     expect(computeLayout(study).issues.some((i) => i.id === 'zone-min-height-st-desk')).toBe(true)
 
-    study.zones.find((z) => z.id === 'st-desk')!.heightMm = 200
+    study.zones.find((z) => z.id === 'st-desk')!.heightMm = STUDY_DESK_MIN_HEIGHT_MM
     study.zones.find((z) => z.id === 'st-knee')!.heightMm = 580
     expect(computeLayout(study).issues.some((i) => i.id === 'zone-bottom-ffl-st-desk')).toBe(true)
   })
@@ -287,8 +288,8 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(rightLayout.bayMap.get('str-b1')?.w).toBe(999) // 1.035m continuous interior
     expect(rightLayout.compartments[1].compartment.blindCorner).toEqual({ side: 'left', widthMm: 482 })
     expect(rightLayout.compartments[1].leafWidthMm).toBe(517) // single hinged door (999 - 482)
-    expect(backLayout.zoneMap.get('st-desk')?.h).toBe(200) // 600–800 mm FFL (170 mm drawers)
-    expect(backLayout.zoneMap.get('st-desk')?.y).toBe(2000)
+    expect(backLayout.zoneMap.get('st-desk')?.h).toBe(150) // 600–750 mm FFL (125 mm drawers)
+    expect(backLayout.zoneMap.get('st-desk')?.y).toBe(2050)
   })
 })
 
