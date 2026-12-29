@@ -1737,11 +1737,17 @@ export function DiagramSvg({
           const doorTopY = ELEV_Y + doorZone.y
           const topClearMm = doorZone.y
           const lightOffset = ceilingLight?.backOffsetMm
+          const originOffset = ceilingLight?.originBackOffsetMm
           const lightRadius = (ceilingLight?.widthMm ?? 0) / 2
           const lightDrop = ceilingLight?.dropMm ?? 0
           const isPendant = lightDrop > 120
           const lightCenterX = lightOffset !== undefined ? sectionRightX - lightOffset : undefined
           const lightRightEdgeX = lightCenterX !== undefined ? lightCenterX + lightRadius : undefined
+          const originX = originOffset !== undefined ? sectionRightX - originOffset : undefined
+          const originRightEdgeX = originX !== undefined ? originX + lightRadius : undefined
+          const originDoorOverlapMm = originRightEdgeX !== undefined ? originRightEdgeX - doorTipX : 0
+          const originCabOverlapMm = originRightEdgeX !== undefined ? originRightEdgeX - frontFaceX : 0
+          const hasOriginClash = originDoorOverlapMm > 0
           const lightGapMm = lightRightEdgeX !== undefined ? frontFaceX - lightRightEdgeX : 0
           const doorClearToLightMm = lightRightEdgeX !== undefined ? doorTipX - lightRightEdgeX : Infinity
           const vertClearMm = ceilingLight ? topClearMm - lightDrop : topClearMm
@@ -1819,6 +1825,74 @@ export function DiagramSvg({
                 </g>
               )}
 
+              {/* Original ceiling point & clash zone (before swag/relocation) */}
+              {ceilingLight && originX !== undefined && originRightEdgeX !== undefined && originOffset !== undefined && (
+                <g pointerEvents="none">
+                  {hasOriginClash && (
+                    <rect
+                      x={doorTipX}
+                      y={doorTopY}
+                      width={originDoorOverlapMm}
+                      height={Math.min(doorZone.h, 240)}
+                      fill="#fef2f2"
+                      fillOpacity={0.78}
+                      stroke="#b91c1c"
+                      strokeWidth={2}
+                      strokeDasharray="8 5"
+                    />
+                  )}
+                  <rect
+                    x={originX - lightRadius}
+                    y={ELEV_Y}
+                    width={ceilingLight.widthMm}
+                    height={28}
+                    rx={8}
+                    fill="#fef2f2"
+                    fillOpacity={0.92}
+                    stroke="#b91c1c"
+                    strokeWidth={2.5}
+                    strokeDasharray="8 5"
+                  />
+                  <line
+                    x1={originX}
+                    y1={ELEV_Y + 28}
+                    x2={originX}
+                    y2={ELEV_Y + Math.min(doorZone.h + 180, lightDrop * 0.45)}
+                    stroke="#b91c1c"
+                    strokeWidth={2}
+                    strokeDasharray="6 5"
+                  />
+                  {lightCenterX !== undefined && lightOffset !== undefined && (
+                    <>
+                      <line x1={originX} y1={ELEV_Y + 14} x2={lightCenterX} y2={ELEV_Y + 14} stroke="#334155" strokeWidth={2.5} strokeDasharray="8 4" />
+                      <circle cx={originX} cy={ELEV_Y + 14} r={5} fill="#b91c1c" />
+                      <text x={(originX + lightCenterX) / 2} y={ELEV_Y - 10} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#1e293b">
+                        {fmt(Math.abs(lightOffset - originOffset))} mm swag / relocate
+                      </text>
+                    </>
+                  )}
+                  <rect
+                    x={originX - 135}
+                    y={doorTopY + 86}
+                    width={270}
+                    height={46}
+                    rx={6}
+                    fill="#fef2f2"
+                    fillOpacity={0.96}
+                    stroke="#b91c1c"
+                    strokeWidth={2}
+                  />
+                  <text x={originX} y={doorTopY + 106} textAnchor="middle" fontSize={13} fontWeight={800} fill="#991b1b">
+                    ⚠ EXISTING POINT ({fmt(originOffset)} mm)
+                  </text>
+                  <text x={originX} y={doorTopY + 124} textAnchor="middle" fontSize={12} fontWeight={700} fill="#7f1d1d">
+                    {hasOriginClash
+                      ? `CLASH: ${originCabOverlapMm > 0 ? `${fmt(originCabOverlapMm)} cab · ` : ''}${fmt(originDoorOverlapMm)} door`
+                      : 'Clear of door swing'}
+                  </text>
+                </g>
+              )}
+
               {/* Door swing dashed envelope */}
               <g pointerEvents="none">
                 <line x1={doorTipX} y1={doorTopY} x2={frontFaceX} y2={doorTopY} stroke={clrColor} strokeWidth={2.5} strokeDasharray="10 6" />
@@ -1837,6 +1911,9 @@ export function DiagramSvg({
 
               {showDimensions && (
                 <>
+                  {ceilingLight && originX !== undefined && originOffset !== undefined && (
+                    <DimLineH x1={originX} x2={sectionRightX} y={148} label={`${fmt(originOffset)} mm EXISTING PT`} color="#991b1b" fontSize={14} extTop={ELEV_Y} />
+                  )}
                   {ceilingLight && lightCenterX !== undefined && lightRightEdgeX !== undefined && lightOffset !== undefined ? (
                     <>
                       <DimLineH x1={lightCenterX} x2={sectionRightX} y={190} label={`${fmt(lightOffset)} mm TO CENTER`} color="#1d4ed8" fontSize={16} extTop={ELEV_Y} />

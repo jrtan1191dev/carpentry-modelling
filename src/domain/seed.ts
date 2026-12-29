@@ -738,6 +738,7 @@ export function createDiningUnit(): Unit {
         widthMm: 250,
         dropMm: 1000,
         backOffsetMm: 1050,
+        originBackOffsetMm: 700,
         notes: 'Relocated to 1050 mm from back wall (original wire at 700 mm — use ceiling hook/swag if keeping wire); Ø250 mm canopy clears split (1)/(4) doors (+5.75 mm) and Ø150 globe clears (3) (+9 mm), ~50–100 mm past 800–900 mm table center',
         showCallout: true,
         calloutTitle: 'Dining Pendant (Ø250 mm / 3×Ø150)',

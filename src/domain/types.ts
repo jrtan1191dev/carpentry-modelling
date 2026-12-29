@@ -190,6 +190,8 @@ export interface LightingElement {
   frontGapMm?: number
   /** Distance from unit back wall in mm (used for LED strip side cross-section). */
   backOffsetMm?: number
+  /** Optional original ceiling point offset (mm from back wall) before swag/relocation. */
+  originBackOffsetMm?: number
   notes?: string
   showCallout?: boolean
   calloutTitle?: string
