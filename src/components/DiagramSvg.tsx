@@ -1166,38 +1166,47 @@ export function DiagramSvg({
                   )}
                 </>
               )}
-              {fx.kind === 'vesa' && (
-                <>
-                  <rect
-                    x={fxX}
-                    y={fxY}
-                    width={fx.widthMm}
-                    height={fx.heightMm}
-                    rx={6}
-                    fill="#0ea5e9"
-                    fillOpacity={0.18}
-                    stroke={sel ? '#2563eb' : '#38bdf8'}
-                    strokeWidth={sel ? 6 : 3}
-                    strokeDasharray="10 6"
-                  />
-                  {[
-                    [fxX + 18, fxY + 18],
-                    [fxX + fx.widthMm - 18, fxY + 18],
-                    [fxX + 18, fxY + fx.heightMm - 18],
-                    [fxX + fx.widthMm - 18, fxY + fx.heightMm - 18],
-                  ].map(([ax, ay], i) => (
-                    <circle key={i} cx={ax} cy={ay} r={7} fill="#38bdf8" stroke="#0f172a" strokeWidth={2} />
-                  ))}
-                  <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm / 2 - 4} textAnchor="middle" fontSize={17} fontWeight={800} fill="#7dd3fc">
-                    {fx.label}
-                  </text>
-                  {fx.subtitle && (
-                    <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm / 2 + 18} textAnchor="middle" fontSize={14} fontWeight={600} fill="#bae6fd">
-                      {fx.subtitle}
+              {fx.kind === 'vesa' && (() => {
+                const bw = Math.min(64, fx.widthMm / 4)
+                const holeYs = [fxY + 28, fxY + fx.heightMm / 2, fxY + fx.heightMm - 28]
+                return (
+                  <>
+                    {[
+                      { side: 'L', bx: fxX },
+                      { side: 'R', bx: fxX + fx.widthMm - bw },
+                    ].map(({ side, bx }) => (
+                      <g key={side}>
+                        <rect
+                          x={bx}
+                          y={fxY}
+                          width={bw}
+                          height={fx.heightMm}
+                          rx={6}
+                          fill="#0ea5e9"
+                          fillOpacity={0.22}
+                          stroke={sel ? '#2563eb' : '#38bdf8'}
+                          strokeWidth={sel ? 6 : 3}
+                          strokeDasharray="10 6"
+                        />
+                        {holeYs.map((hy, i) => (
+                          <circle key={i} cx={bx + bw / 2} cy={hy} r={6.5} fill="#38bdf8" stroke="#0f172a" strokeWidth={2} />
+                        ))}
+                        <text x={bx + bw / 2} y={fxY - 8} textAnchor="middle" fontSize={14} fontWeight={800} fill="#7dd3fc">
+                          {side}
+                        </text>
+                      </g>
+                    ))}
+                    <text x={fxX + fx.widthMm / 2} y={fxY - 26} textAnchor="middle" fontSize={16} fontWeight={800} fill="#7dd3fc">
+                      {fx.label}
                     </text>
-                  )}
-                </>
-              )}
+                    {fx.subtitle && (
+                      <text x={fxX + fx.widthMm / 2} y={fxY + fx.heightMm + 20} textAnchor="middle" fontSize={13} fontWeight={600} fill="#bae6fd">
+                        {fx.subtitle}
+                      </text>
+                    )}
+                  </>
+                )
+              })()}
               {fx.kind === 'batten' && (
                 <>
                   <rect
