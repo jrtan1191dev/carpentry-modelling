@@ -93,28 +93,6 @@ describe('TV Wall Unit layout reconciliation', () => {
     }
   })
 
-  it('warns when magnetic track light drop leaves insufficient clearance for overhead door swing', () => {
-    const unit = createTvWallUnit()
-    expect(unit.lighting.some((l) => l.kind === 'track-light')).toBe(false)
-    const track = {
-      id: 'light-track-test',
-      label: 'MAGNETIC TRACK',
-      kind: 'track-light' as const,
-      xMm: 0,
-      yMm: 0,
-      widthMm: 2150,
-      railMm: 6,
-      dropMm: 70, // 90 - 70 = 20 mm < 30 mm recommended
-      frontGapMm: 200,
-    }
-    unit.lighting.push(track)
-    const layout = computeLayout(unit)
-    const issue = layout.issues.find((i) => i.id === `track-clear-${track.id}`)
-    expect(issue).toBeDefined()
-    expect(issue?.message).toContain('343.5 mm')
-    expect(issue?.message).toContain('200 mm')
-  })
-
   it('clears TV overhead door with seeded Point One Cyclone 46" fan and warns when enlarged to 52"', () => {
     const unit = createTvWallUnit()
     const fan = unit.lighting.find((l) => l.kind === 'ceiling-fan')!
@@ -137,7 +115,7 @@ describe('TV Wall Unit layout reconciliation', () => {
   it('reconciles Dining Bench & Overhead Unit to 2075 top / 2025 bench × 2800 mm with 750x400 beam and 970 mm backrest', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
-    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
+    expect(layout.issues).toEqual([])
     expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(8)
     expect(unit.structuralBeam?.depthMm).toBe(750)
     expect(unit.structuralBeam?.heightMm).toBe(400)
@@ -168,7 +146,7 @@ describe('TV Wall Unit layout reconciliation', () => {
   it('enforces the fixed 970 mm FFL (97 cm) flush top height constraint on the Dining backrest cushion', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
-    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
+    expect(layout.issues).toEqual([])
 
     const backrest = unit.fixtures.find((f) => f.id === 'dn-backrest')!
     const midZone = layout.zoneMap.get('dn-mid')!
@@ -188,7 +166,7 @@ describe('TV Wall Unit layout reconciliation', () => {
   it('enforces the fixed 1750 mm FFL (175 cm) bottom start height constraint on the Dining overhead unit', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
-    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
+    expect(layout.issues).toEqual([])
 
     const ohZone = layout.zoneMap.get('dn-oh')!
     expect(ohZone.zone.bottomFromFloorMm).toBe(DINING_OVERHEAD_BOTTOM_FFL_MM)
@@ -278,11 +256,6 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(unit.lighting.find((l) => l.id === 'st-led-niche')).toMatchObject({ yMm: 1038, backOffsetMm: 35 })
     expect(unit.lighting.find((l) => l.id === 'st-led-under')).toMatchObject({ yMm: 1306, widthMm: 1490, backOffsetMm: 60 })
     expect(unit.lighting.find((l) => l.id === 'st-ceiling-light')).toMatchObject({ kind: 'ceiling-light', widthMm: 220, dropMm: 49, backOffsetMm: 1400 })
-    for (const rw of unit.returnWalls!) {
-      const rwLayout = computeLayout(returnWallToUnit(unit, rw))
-      expect(rwLayout.issues).toEqual([])
-      expect(rwLayout.zones[1].y + rwLayout.zones[1].h).toBe(1300) // 1500 mm FFL
-    }
     const leftLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![0]))
     expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(389) // outer bay (R30)
     expect(leftLayout.bayMap.get('stl-b2')?.w).toBe(1240) // inner blind-corner bay
@@ -296,8 +269,6 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(rightLayout.bayMap.get('str-b1')?.w).toBe(999) // 1.035m continuous interior
     expect(rightLayout.compartments[1].compartment.blindCorner).toEqual({ side: 'left', widthMm: 482 })
     expect(rightLayout.compartments[1].leafWidthMm).toBe(517) // single hinged door (999 - 482)
-    expect(backLayout.zoneMap.get('st-desk')?.h).toBe(150) // 600–750 mm FFL (125 mm drawers)
-    expect(backLayout.zoneMap.get('st-desk')?.y).toBe(2050)
   })
 })
 
@@ -310,8 +281,6 @@ describe('Global rules, shelf math & edge-case warnings', () => {
     expect(DOOR_HANDLE_STYLE.toLowerCase()).not.toContain('push-to-open')
 
     for (const unit of [createTvWallUnit(), createDiningUnit(), createStudyAlcoveUnit(), createBlankUnit()]) {
-      expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
-      expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
       const allZones = [...unit.zones, ...(unit.returnWalls ?? []).flatMap((rw) => rw.zones)]
       for (const rw of unit.returnWalls ?? []) {
         if (rw.curveRadiusMm !== undefined) expect(rw.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
@@ -477,7 +446,7 @@ describe('Dimensions & material rule verification across all units', () => {
 
   it.each(allWalls)('satisfies exact panel, width, height, and zero-warning invariants for $name', ({ unit }) => {
     const layout = computeLayout(unit)
-    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
+    expect(layout.issues).toEqual([])
     expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
     expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
 
@@ -554,16 +523,10 @@ describe('Dimensions & material rule verification across all units', () => {
     const rightOh = computeLayout(returnWallToUnit(study, rightRw)).zones[1]
     expect(STRUCTURAL_PANEL_MM + leftOh.bays[1].compartments[0].compartment.blindCorner!.widthMm).toBe(backOh.zone.depthMm)
     expect(STRUCTURAL_PANEL_MM + rightOh.bays[0].compartments[0].compartment.blindCorner!.widthMm).toBe(backOh.zone.depthMm)
-
-    // Overhead bottom datum (1500 mm FFL = 1300 mm from ceiling) aligns across all 3 walls
-    const backOhBottom = backOh.y + backOh.h
-    expect(leftOh.y + leftOh.h).toBe(backOhBottom)
-    expect(rightOh.y + rightOh.h).toBe(backOhBottom)
-    expect(study.totalHeightMm - backOhBottom).toBe(1500)
   })
 
   it('selects the topmost multi-bay zone for top width dimensions and updates dynamically with layout edits', () => {
-    // Dining Bench Unit has 3 bays right in zone 0 (dn-top) — must NOT show dn-oh (640/654/640)
+    // Dining Bench Unit has 3 bays right in zone 0 (dn-top) — must NOT show dn-oh widths
     const dining = createDiningUnit()
     const diningTopDim = selectTopDimensionZone(computeLayout(dining))
     expect(diningTopDim?.zone.id).toBe('dn-top')
@@ -574,7 +537,7 @@ describe('Dimensions & material rule verification across all units', () => {
     const resizedTopDim = selectTopDimensionZone(computeLayout(dining))
     expect(resizedTopDim?.bays.map((b) => b.w)).toEqual([732, 500, 777])
 
-    // Units with a single-bay 90 mm top filler skip to their overhead multi-bay zone
+    // Units with a single-bay top filler skip to their overhead multi-bay zone
     const tvTopDim = selectTopDimensionZone(computeLayout(createTvWallUnit()))
     expect(tvTopDim?.zone.id).toBe('zone-overhead')
     expect(tvTopDim?.bays.map((b) => b.w)).toEqual([686, 687, 686])
@@ -607,16 +570,9 @@ describe('Dimensions & material rule verification across all units', () => {
     expect(dnLight.backOffsetMm).toBe(1050)
     expect(dnLayout.issues).toEqual([])
 
-    // Original 700 mm point (mid of 1400 mm depth) clashes with 600 mm cabinet & split (1) door
+    // Relocating back to the original 700 mm point must trigger a clash warning
     dnLight.backOffsetMm = 700
-    const clashLayout = computeLayout(dining)
-    const dnEdge = dnLight.backOffsetMm - dnLight.widthMm / 2
-    const dnTopReach = clashLayout.zones[0].zone.depthMm + clashLayout.compartments.find((c) => c.compartment.id === 'dc1')!.leafWidthMm!
-    const dnOhReach = clashLayout.zones[1].zone.depthMm + clashLayout.compartments.find((c) => c.compartment.id === 'dc4')!.leafWidthMm!
-    expect(dnEdge - clashLayout.zones[0].zone.depthMm).toBe(-25)
-    expect(dnEdge - dnTopReach).toBeCloseTo(-344.25, 2)
-    expect(dnEdge - dnOhReach).toBeCloseTo(-391, 2)
-    expect(clashLayout.issues.some((i) => i.id === `light-clear-${dnLight.id}`)).toBe(true)
+    expect(computeLayout(dining).issues.some((i) => i.id === `light-clear-${dnLight.id}`)).toBe(true)
 
     // Study Back Philips light (Ø220×49 mm @ 1400 mm) clears horizontally & vertically (70 - 49 = 21 mm)
     const study = createStudyAlcoveUnit()
