@@ -1341,83 +1341,102 @@ export function DiagramSvg({
 
         {/* Grommets */}
         {showElectricalDetail &&
-          unit.grommets.map((g) => {
-            const gx = ELEV_X + g.xMm
-            const gy = ELEV_Y + g.yMm
-            const r = Math.max(16, g.diameterMm / 2)
-            const sel = isSelected(selection, 'grommet', g.id)
-            const isPower = g.purpose === 'power'
-            const isOpen = g.purpose === 'open'
-            const ringColor = isPower ? '#d97706' : isOpen ? '#64748b' : '#0284c7'
-            const placeAbove = g.yMm >= 1980 && g.yMm < 2100
-            const boxY = placeAbove ? gy - r - 48 : gy + r + 8
-            return (
-              <g
-                key={g.id}
-                className={interactive ? 'cursor-grab active:cursor-grabbing' : undefined}
-                onClick={(e) => {
-                  if (!interactive) return
-                  e.stopPropagation()
-                  onSelect?.({ kind: 'grommet', id: g.id })
-                }}
-                onPointerDown={(e) => {
-                  if (!interactive || !onMoveGrommet) return
-                  e.stopPropagation()
-                  const pt = clientToSvg(e)
-                  setDrag({ kind: 'grommet', id: g.id, startX: pt.x, startY: pt.y, originX: g.xMm, originY: g.yMm })
-                  onSelect?.({ kind: 'grommet', id: g.id })
-                }}
-              >
-                {isOpen ? (
-                  <>
-                    <rect
-                      x={gx - 220}
-                      y={gy - 45}
-                      width={440}
-                      height={102}
-                      rx={10}
-                      fill="none"
-                      stroke={sel ? '#2563eb' : ringColor}
-                      strokeWidth={sel ? 6 : 3}
-                      strokeDasharray="10 6"
-                    />
-                    <text
-                      x={gx + 212}
-                      y={gy - 52}
-                      textAnchor="end"
-                      fontSize={12.5}
-                      fontWeight={700}
-                      fill="#94a3b8"
-                    >
-                      {g.code}: {g.label}
-                    </text>
-                  </>
-                ) : (
-                  <>
-                    <circle
-                      cx={gx}
-                      cy={gy}
-                      r={r}
-                      fill={isPower ? '#fef3c7' : '#e0f2fe'}
-                      stroke={sel ? '#2563eb' : ringColor}
-                      strokeWidth={sel ? 6 : 4}
-                    />
-                    <line x1={gx - r + 4} y1={gy} x2={gx + r - 4} y2={gy} stroke={ringColor} strokeWidth={1.5} />
-                    <line x1={gx} y1={gy - r + 4} x2={gx} y2={gy + r - 4} stroke={ringColor} strokeWidth={1.5} />
-                    <rect x={gx - 125} y={boxY} width={250} height={42} rx={6} fill="#ffffff" fillOpacity={0.94} stroke={ringColor} strokeWidth={1.5} />
-                    <text x={gx} y={boxY + 18} textAnchor="middle" fontSize={14} fontWeight={800} fill={isPower ? '#92400e' : '#0369a1'}>
-                      {g.code}: {g.label} ({g.diameterMm}mm Ø)
-                    </text>
-                    {g.notes && (
-                      <text x={gx} y={boxY + 35} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#475569">
-                        {g.notes}
+          (() => {
+            let wallGrommetIdx = 0
+            return unit.grommets.map((g) => {
+              const gx = ELEV_X + g.xMm
+              const gy = ELEV_Y + g.yMm
+              const r = Math.max(16, g.diameterMm / 2)
+              const sel = isSelected(selection, 'grommet', g.id)
+              const isPower = g.purpose === 'power'
+              const isOpen = g.purpose === 'open'
+              const isWallHole = !isOpen && g.surface !== 'desk'
+              const dimIdx = isWallHole ? wallGrommetIdx++ : 0
+              const ringColor = isPower ? '#d97706' : isOpen ? '#64748b' : '#0284c7'
+              const placeAbove = g.yMm >= 1980 && g.yMm < 2100
+              const boxY = placeAbove ? gy - r - 48 : gy + r + 8
+              const fflMm = unit.totalHeightMm - g.yMm
+              return (
+                <g
+                  key={g.id}
+                  className={interactive ? 'cursor-grab active:cursor-grabbing' : undefined}
+                  onClick={(e) => {
+                    if (!interactive) return
+                    e.stopPropagation()
+                    onSelect?.({ kind: 'grommet', id: g.id })
+                  }}
+                  onPointerDown={(e) => {
+                    if (!interactive || !onMoveGrommet) return
+                    e.stopPropagation()
+                    const pt = clientToSvg(e)
+                    setDrag({ kind: 'grommet', id: g.id, startX: pt.x, startY: pt.y, originX: g.xMm, originY: g.yMm })
+                    onSelect?.({ kind: 'grommet', id: g.id })
+                  }}
+                >
+                  {isOpen ? (
+                    <>
+                      <rect
+                        x={gx - 220}
+                        y={gy - 45}
+                        width={440}
+                        height={102}
+                        rx={10}
+                        fill="none"
+                        stroke={sel ? '#2563eb' : ringColor}
+                        strokeWidth={sel ? 6 : 3}
+                        strokeDasharray="10 6"
+                      />
+                      <text
+                        x={gx + 212}
+                        y={gy - 52}
+                        textAnchor="end"
+                        fontSize={12.5}
+                        fontWeight={700}
+                        fill="#94a3b8"
+                      >
+                        {g.code}: {g.label}
                       </text>
-                    )}
-                  </>
-                )}
-              </g>
-            )
-          })}
+                    </>
+                  ) : (
+                    <>
+                      {showDimensions && isWallHole && (
+                        <>
+                          <DimLineH x1={ELEV_X} x2={gx} y={gy} label={`${g.code} X=${fmt(g.xMm)}`} color={ringColor} fontSize={15} />
+                          <DimLineV
+                            x={gx + 145 + dimIdx * 62}
+                            y1={gy}
+                            y2={ELEV_Y + unit.totalHeightMm}
+                            label={`${g.code} ${fmt(fflMm)} FFL`}
+                            color={ringColor}
+                            fontSize={14}
+                          />
+                        </>
+                      )}
+                      <circle
+                        cx={gx}
+                        cy={gy}
+                        r={r}
+                        fill={isPower ? '#fef3c7' : '#e0f2fe'}
+                        stroke={sel ? '#2563eb' : ringColor}
+                        strokeWidth={sel ? 6 : 4}
+                      />
+                      <line x1={gx - r + 4} y1={gy} x2={gx + r - 4} y2={gy} stroke={ringColor} strokeWidth={1.5} />
+                      <line x1={gx} y1={gy - r + 4} x2={gx} y2={gy + r - 4} stroke={ringColor} strokeWidth={1.5} />
+                      <rect x={gx - 125} y={boxY} width={250} height={42} rx={6} fill="#ffffff" fillOpacity={0.94} stroke={ringColor} strokeWidth={1.5} />
+                      <text x={gx} y={boxY + 18} textAnchor="middle" fontSize={14} fontWeight={800} fill={isPower ? '#92400e' : '#0369a1'}>
+                        {g.code}: {g.label} ({g.diameterMm}mm Ø)
+                      </text>
+                      {g.notes && (
+                        <text x={gx} y={boxY + 35} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#475569">
+                          {g.notes}
+                        </text>
+                      )}
+                    </>
+                  )}
+                </g>
+              )
+            })
+          })()}
 
         {/* Wall Points (Sockets / Switches / LAN) */}
         {showElectricalDetail &&
