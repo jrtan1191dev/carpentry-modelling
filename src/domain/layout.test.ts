@@ -520,7 +520,7 @@ describe('Dimensions & material rule verification across all units', () => {
     unit.panels.structural = 16
     unit.panels.partition = 12
     unit.zones[1].bayDividerMm = 22
-    unit.zones[1].topPanelThicknessMm = 25
+    unit.zones[1].topPanelThicknessMm = 29
     unit.zones[1].bays[1].compartments[0].shelfHeightsMm = [200, 200, 200]
     const issueIds = new Set(computeLayout(unit).issues.map((i) => i.id))
     expect(issueIds.has('panel-structural')).toBe(true)

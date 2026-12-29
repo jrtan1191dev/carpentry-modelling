@@ -822,7 +822,7 @@ export function createStudyAlcoveUnit(): Unit {
     panels: {
       structural: STRUCTURAL_PANEL_MM,
       partition: PARTITION_PANEL_MM,
-      deck: DEFAULT_DECK_PANEL_MM,
+      deck: 25,
       plinth: DEFAULT_PLINTH_PANEL_MM,
     },
     zones: [
@@ -940,26 +940,26 @@ export function createStudyAlcoveUnit(): Unit {
         bottomFromFloorMm: STUDY_DESK_BOTTOM_FFL_MM,
         minHeightMm: STUDY_DESK_MIN_HEIGHT_MM,
         depthMm: 600,
-        topPanelThicknessMm: DEFAULT_DECK_PANEL_MM,
+        topPanelThicknessMm: 25,
         topPanelLabel: 'OAK DESKTOP',
         bottomPanelThicknessMm: 0,
         useOuterPanels: true,
         showCallout: true,
         calloutTitle: 'FLOATING DESK (600 mm D)',
-        calloutDetail: '800 mm FFL · 2 deep drawers (170 mm) + wire tray',
+        calloutDetail: '800 mm FFL · 2 deep drawers (175 mm) + wire tray',
         calloutTone: 'slate',
         bays: [
           {
             id: 'st-d-l',
             name: 'Left Drawer',
             widthMm: 719.5,
-            compartments: [{ id: 'st-c3', label: 'DESK DRAWER (L)', type: 'drawer', heightMm: 170, number: 3 }],
+            compartments: [{ id: 'st-c3', label: 'DESK DRAWER (L)', type: 'drawer', heightMm: 175, number: 3 }],
           },
           {
             id: 'st-d-r',
             name: 'Right Drawer',
             widthMm: 'auto', // 719.5 mm exact
-            compartments: [{ id: 'st-c4', label: 'DESK DRAWER (R)', type: 'drawer', heightMm: 170, number: 4 }],
+            compartments: [{ id: 'st-c4', label: 'DESK DRAWER (R)', type: 'drawer', heightMm: 175, number: 4 }],
           },
         ],
       },
