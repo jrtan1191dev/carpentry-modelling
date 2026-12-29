@@ -37,6 +37,14 @@ describe('TV Wall Unit layout reconciliation', () => {
 
     // Total depth step-out: 450 upper/mid vs 500 bottom console
     expect(layout.maxDepthMm).toBe(500)
+
+    // Exactly 2 grommets (excluding open cut-out G3), both centered in TV open space (bay-mid-tv)
+    const tvGrommets = unit.grommets.filter((g) => g.purpose !== 'open')
+    const tvCenter = tvBay!.x + tvBay!.w / 2
+    expect(tvGrommets).toHaveLength(2)
+    for (const g of tvGrommets) {
+      expect(g.xMm).toBe(tvCenter)
+    }
   })
 
   it('enforces the 670 mm IKEA DRÖNA minimum width constraint consistently on TV console compartments 13, 14, 17 & 18', () => {
