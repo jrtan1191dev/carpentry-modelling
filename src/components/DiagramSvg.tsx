@@ -53,6 +53,26 @@ function isSelected(selection: SelectionTarget, kind: string, id?: string): bool
   return 'id' in selection && selection.id === id
 }
 
+function computeSlidingSpan(cz: ComputedLayout['zones'][number]) {
+  const slidingBays = cz.bays.filter(
+    (cb) => cb.compartments.length > 0 && cb.compartments.every((cc) => cc.compartment.type === 'sliding'),
+  )
+  if (slidingBays.length === 0) return null
+  const first = slidingBays[0]
+  const last = slidingBays[slidingBays.length - 1]
+  const leftTrim = first.compartments[0].compartment.blindCorner?.side === 'left'
+    ? first.compartments[0].compartment.blindCorner.widthMm
+    : 0
+  const rightTrim = last.compartments[0].compartment.blindCorner?.side === 'right'
+    ? last.compartments[0].compartment.blindCorner.widthMm
+    : 0
+  const xStart = first.x + leftTrim
+  const spanW = last.x + last.w - rightTrim - xStart
+  const topOffsetY = cz.y + cz.zone.topPanelThicknessMm
+  const panelH = cz.h - cz.zone.topPanelThicknessMm - cz.zone.bottomPanelThicknessMm
+  return { xStart, spanW, halfW: spanW / 2, topOffsetY, panelH }
+}
+
 function DimLineH({
   x1,
   x2,
@@ -1056,26 +1076,14 @@ export function DiagramSvg({
 
               {/* Shared 2-door bypass sliding overlay across contiguous sliding bays */}
               {showCarpentryDetail && (() => {
-                const slidingBays = cz.bays.filter(
-                  (cb) => cb.compartments.length > 0 && cb.compartments.every((cc) => cc.compartment.type === 'sliding'),
-                )
-                if (slidingBays.length === 0) return null
-                const first = slidingBays[0]
-                const last = slidingBays[slidingBays.length - 1]
-                const leftTrim = first.compartments[0].compartment.blindCorner?.side === 'left'
-                  ? first.compartments[0].compartment.blindCorner.widthMm
-                  : 0
-                const rightTrim = last.compartments[0].compartment.blindCorner?.side === 'right'
-                  ? last.compartments[0].compartment.blindCorner.widthMm
-                  : 0
-                const x1 = ELEV_X + first.x + leftTrim
-                const x2 = ELEV_X + last.x + last.w - rightTrim
-                const spanW = x2 - x1
-                const halfW = spanW / 2
+                const span = computeSlidingSpan(cz)
+                if (!span) return null
+                const { xStart, spanW, halfW, topOffsetY, panelH } = span
+                const x1 = ELEV_X + xStart
+                const x2 = x1 + spanW
                 const midSpanX = x1 + halfW
-                const topY = ELEV_Y + cz.y + z.topPanelThicknessMm
-                const botY = ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm
-                const panelH = botY - topY
+                const topY = ELEV_Y + topOffsetY
+                const botY = topY + panelH
                 const bannerW = Math.min(spanW - 24, 560)
                 return (
                   <g pointerEvents="none">
@@ -1777,18 +1785,24 @@ export function DiagramSvg({
                       : `${fmt(vertClearMm)} mm vertical clear`}
                   </text>
                 </g>
-              ) : (
-                overheadZone?.bays.some((b) => b.compartments.some((c) => c.compartment.type === 'sliding')) && (
+              ) : (() => {
+                const slidingSpan = overheadZone ? computeSlidingSpan(overheadZone) : null
+                if (!slidingSpan) return null
+                const labelX = (bladeTipX + frontFaceX) / 2
+                return (
                   <g opacity={0.95}>
-                    <text x={(bladeTipX + frontFaceX) / 2} y={ELEV_Y + topFillerH + 28} textAnchor="middle" fontSize={13.5} fontWeight={800} fill="#047857">
+                    <text x={labelX} y={ELEV_Y + topFillerH + 28} textAnchor="middle" fontSize={13.5} fontWeight={800} fill="#047857">
                       SLIDING (0 mm swing)
                     </text>
-                    <text x={(bladeTipX + frontFaceX) / 2} y={ELEV_Y + topFillerH + 48} textAnchor="middle" fontSize={13} fontWeight={700} fill="#047857">
+                    <text x={labelX} y={ELEV_Y + topFillerH + 48} textAnchor="middle" fontSize={13} fontWeight={700} fill="#047857">
                       {fmt(frontFaceX - bladeTipX)} mm clear to fan
+                    </text>
+                    <text x={labelX} y={ELEV_Y + topFillerH + 68} textAnchor="middle" fontSize={12.5} fontWeight={700} fill="#0369a1">
+                      2× ~{fmt(slidingSpan.halfW)} × {fmt(slidingSpan.panelH)} mm
                     </text>
                   </g>
                 )
-              )}
+              })()}
               {showDimensions && (
                 <>
                   <DimLineH x1={fanCenterX} x2={sectionRightX} y={190} label={`${fmt(ceilingFan.backOffsetMm)} mm TO ROOM CENTER`} color="#1d4ed8" fontSize={16} extTop={ELEV_Y} />
@@ -2012,6 +2026,10 @@ export function DiagramSvg({
           const prevDepth = idx > 0 ? layout.zones[idx - 1].zone.depthMm : z.depthMm
           const stepOut = z.depthMm - prevDepth
           const isFluted = /fluted/i.test(z.name)
+          const slidingSpan = computeSlidingSpan(cz)
+          const slidingDoorT = unit.panels.structural
+          const slidingGapT = 10
+          const slidingTrackD = slidingSpan ? slidingDoorT * 2 + slidingGapT : 0
           return (
             <g key={`sec-${z.id}`}>
               <rect
@@ -2073,19 +2091,65 @@ export function DiagramSvg({
                   strokeWidth={1.5}
                 />
               )}
-              {/* Internal shelf bars for multi-row zones */}
+              {/* Internal shelf bars for multi-row zones (recessed behind bypass track if sliding) */}
               {cz.bays[0]?.compartments.slice(0, -1).map((cc) => (
                 <rect
                   key={`sec-shelf-${cc.compartment.id}`}
-                  x={zx}
+                  x={zx + slidingTrackD}
                   y={ELEV_Y + cc.y + cc.h}
-                  width={z.depthMm}
+                  width={z.depthMm - slidingTrackD}
                   height={unit.panels.partition}
                   fill="#fcd34d"
                   stroke="#b45309"
                   strokeWidth={1.2}
                 />
               ))}
+              {/* 2-track bypass sliding door thickness cross-section (2×18 mm + 10 mm gap = 46 mm) */}
+              {slidingSpan && (
+                <g>
+                  <rect
+                    x={zx}
+                    y={ELEV_Y + slidingSpan.topOffsetY}
+                    width={slidingDoorT}
+                    height={slidingSpan.panelH}
+                    fill="#1d4ed8"
+                    fillOpacity={0.28}
+                    stroke="#1d4ed8"
+                    strokeWidth={2}
+                  />
+                  <rect
+                    x={zx + slidingDoorT + slidingGapT}
+                    y={ELEV_Y + slidingSpan.topOffsetY}
+                    width={slidingDoorT}
+                    height={slidingSpan.panelH}
+                    fill="#0369a1"
+                    fillOpacity={0.22}
+                    stroke="#0369a1"
+                    strokeWidth={2}
+                    strokeDasharray="10 6"
+                  />
+                  <text
+                    x={zx + slidingTrackD + (z.depthMm - slidingTrackD) / 2}
+                    y={ELEV_Y + slidingSpan.topOffsetY + 132}
+                    textAnchor="middle"
+                    fontSize={13.5}
+                    fontWeight={800}
+                    fill="#1e3a8a"
+                  >
+                    2-TRACK · {slidingTrackD} mm
+                  </text>
+                  <text
+                    x={zx + slidingTrackD + (z.depthMm - slidingTrackD) / 2}
+                    y={ELEV_Y + slidingSpan.topOffsetY + 150}
+                    textAnchor="middle"
+                    fontSize={12}
+                    fontWeight={700}
+                    fill="#475569"
+                  >
+                    2×{slidingDoorT} + {slidingGapT} gap · {fmt(z.depthMm - slidingTrackD)} net D
+                  </text>
+                </g>
+              )}
               {showDimensions && stepOut > 0 && z.id !== 'dn-bench' && (
                 <g>
                   <DimLineH
