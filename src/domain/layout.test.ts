@@ -21,14 +21,14 @@ describe('TV Wall Unit layout reconciliation', () => {
     const layout = computeLayout(unit)
 
     expect(layout.issues).toEqual([])
-    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(15)
+    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(21)
 
-    // Overhead 2 equal bypass sliding columns stopping before R75 curve: 2125 - 18*2 - 15 - 75 = 1999 -> 999.5 each
-    const ohLeft = layout.bayMap.get('bay-oh-left')
-    const ohRight = layout.bayMap.get('bay-oh-right')
-    expect(ohLeft?.w).toBe(999.5)
-    expect(ohRight?.w).toBe(1074.5) // 999.5 opening + 75 mm R75 blind corner
-    for (const id of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']) {
+    // Overhead 4 equal bypass sliding columns stopping before R75 curve: 2125 - 18*2 - 15*3 - 75 = 1969 -> 492.25 each
+    expect(layout.bayMap.get('bay-oh-1')?.w).toBe(492.25)
+    expect(layout.bayMap.get('bay-oh-2')?.w).toBe(492.25)
+    expect(layout.bayMap.get('bay-oh-3')?.w).toBe(492.25)
+    expect(layout.bayMap.get('bay-oh-4')?.w).toBe(567.25) // 492.25 opening + 75 mm R75 blind corner
+    for (const id of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10-oh', 'c11-oh', 'c12-oh']) {
       expect(layout.compartments.find((c) => c.compartment.id === id)).toMatchObject({
         compartment: { type: 'sliding' },
         leafCount: 0,
@@ -129,7 +129,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     const layout = computeLayout(unit)
     // Known 2D-only warning: left-side #3 (x=68..750) clears the pendant canopy (x=912.5..1162.5) by 162.5 mm in 3D
     expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
-    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(8)
+    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(11)
     expect(unit.structuralBeam?.depthMm).toBe(750)
     expect(unit.structuralBeam?.heightMm).toBe(400)
     expect(unit.totalWidthMm - unit.structuralBeam!.depthMm).toBe(1325)
@@ -555,7 +555,7 @@ describe('Dimensions & material rule verification across all units', () => {
     // Units with a single-bay top filler skip to their overhead multi-bay zone
     const tvTopDim = selectTopDimensionZone(computeLayout(createTvWallUnit()))
     expect(tvTopDim?.zone.id).toBe('zone-overhead')
-    expect(tvTopDim?.bays.map((b) => b.w)).toEqual([999.5, 1074.5])
+    expect(tvTopDim?.bays.map((b) => b.w)).toEqual([492.25, 492.25, 492.25, 567.25])
 
     const studyTopDim = selectTopDimensionZone(computeLayout(createStudyAlcoveUnit()))
     expect(studyTopDim?.zone.id).toBe('st-overhead')
@@ -636,18 +636,18 @@ describe('Dimensions & material rule verification across all units', () => {
       expect(computedMax, c.label).toBe(c.expectedMax)
     }
 
-    // TV fan warning dynamically reflects live door reach when switched from sliding to double-hinged (500 + 499.75 = ~999.8 mm)
+    // TV fan warning dynamically reflects live door reach when switched from sliding to double-hinged (500 + 246.125 = ~746.1 mm)
     const tv = createTvWallUnit()
     const fan = tv.lighting.find((l) => l.kind === 'ceiling-fan')!
     tv.zones.find((z) => z.id === 'zone-overhead')!.bays[0].compartments[0].type = 'double-hinged'
-    expect(computeLayout(tv).issues.find((i) => i.id === `fan-clear-${fan.id}`)?.message).toContain('~999.8 mm reach')
+    expect(computeLayout(tv).issues.find((i) => i.id === `fan-clear-${fan.id}`)?.message).toContain('~746.1 mm reach')
 
-    // Adding R75 blind corner drops live reach to 500 + (999.5 - 75)/2 = ~962.3 mm
+    // Adding R75 blind corner drops live reach to 500 + (492.25 - 75)/2 = 708.6 mm (clears 740 mm fan blade tip)
     tv.zones.find((z) => z.id === 'zone-overhead')!.bays[0].compartments[0].blindCorner = {
       side: 'right',
       widthMm: CORNER_CURVE_RADIUS_MM,
     }
-    expect(computeLayout(tv).issues.find((i) => i.id === `fan-clear-${fan.id}`)?.message).toContain('~962.3 mm reach')
+    expect(computeLayout(tv).issues.some((i) => i.id === `fan-clear-${fan.id}`)).toBe(false)
 
     // Dining pendant clash warning dynamically reflects remaining hinged #3 (600 + 341 = 941 mm reach)
     const dining = createDiningUnit()

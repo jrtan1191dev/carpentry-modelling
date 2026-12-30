@@ -75,27 +75,47 @@ export function createTvWallUnit(): Unit {
         curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         showCallout: true,
         calloutTitle: 'OVERHEAD CABINETS (SLIDING)',
-        calloutDetail: `500 mm D · 2 bypass sliding doors (3 rows) · R${CORNER_CURVE_RADIUS_MM} right corner`,
+        calloutDetail: `500 mm D · 4 equal cols × 3 rows (bypass) · R${CORNER_CURVE_RADIUS_MM} right corner`,
         calloutTone: 'slate',
         bays: [
           {
-            id: 'bay-oh-left',
-            name: 'Left Overhead (Bypass)',
-            widthMm: 999.5,
+            id: 'bay-oh-1',
+            name: 'Overhead Col 1 (Bypass)',
+            widthMm: 492.25,
             compartments: [
-              { id: 'c1', label: 'Overhead Left 1', type: 'sliding', heightMm: 245, number: 1, subtitle: 'Bypass sliding · 1 of 2 (track)', notes: 'Double-track bypass sliding door pair (left + right share 2014 mm track stopping before R75 curve); ~450 mm usable interior depth after ~50 mm track' },
-              { id: 'c3', label: 'Overhead Left 2', type: 'sliding', heightMm: 245, number: 3, subtitle: 'Bypass sliding · 1 of 2 (track)', notes: 'Double-track bypass sliding door pair (left + right share 2014 mm track stopping before R75 curve); ~450 mm usable interior depth after ~50 mm track' },
-              { id: 'c5', label: 'Overhead Left 3', type: 'sliding', heightMm: 244, number: 5, subtitle: 'Bypass sliding · 1 of 2 (track)', notes: 'Double-track bypass sliding door pair (left + right share 2014 mm track stopping before R75 curve); ~450 mm usable interior depth after ~50 mm track' },
+              { id: 'c1', label: 'OH 1-1', type: 'sliding', heightMm: 245, number: 1, subtitle: 'Bypass sliding' },
+              { id: 'c5', label: 'OH 1-2', type: 'sliding', heightMm: 245, number: 5, subtitle: 'Bypass sliding' },
+              { id: 'c9', label: 'OH 1-3', type: 'sliding', heightMm: 244, number: 9, subtitle: 'Bypass sliding' },
             ],
           },
           {
-            id: 'bay-oh-right',
-            name: 'Right Overhead (Bypass, Curved)',
-            widthMm: 'auto', // 1074.5 mm total (999.5 mm straight opening + 75 mm R75 blind corner)
+            id: 'bay-oh-2',
+            name: 'Overhead Col 2 (Bypass)',
+            widthMm: 492.25,
             compartments: [
-              { id: 'c2', label: 'Overhead Right 1', type: 'sliding', heightMm: 245, number: 2, subtitle: `Bypass sliding · R${CORNER_CURVE_RADIUS_MM} stop`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-track bypass sliding door (999.5 mm opening stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return)` },
-              { id: 'c4', label: 'Overhead Right 2', type: 'sliding', heightMm: 245, number: 4, subtitle: `Bypass sliding · R${CORNER_CURVE_RADIUS_MM} stop`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-track bypass sliding door (999.5 mm opening stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return)` },
-              { id: 'c6', label: 'Overhead Right 3', type: 'sliding', heightMm: 244, number: 6, subtitle: `Bypass sliding · R${CORNER_CURVE_RADIUS_MM} stop`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-track bypass sliding door (999.5 mm opening stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return)` },
+              { id: 'c2', label: 'OH 2-1', type: 'sliding', heightMm: 245, number: 2, subtitle: 'Bypass sliding' },
+              { id: 'c6', label: 'OH 2-2', type: 'sliding', heightMm: 245, number: 6, subtitle: 'Bypass sliding' },
+              { id: 'c10-oh', label: 'OH 2-3', type: 'sliding', heightMm: 244, number: 10, subtitle: 'Bypass sliding' },
+            ],
+          },
+          {
+            id: 'bay-oh-3',
+            name: 'Overhead Col 3 (Bypass)',
+            widthMm: 492.25,
+            compartments: [
+              { id: 'c3', label: 'OH 3-1', type: 'sliding', heightMm: 245, number: 3, subtitle: 'Bypass sliding' },
+              { id: 'c7', label: 'OH 3-2', type: 'sliding', heightMm: 245, number: 7, subtitle: 'Bypass sliding' },
+              { id: 'c11-oh', label: 'OH 3-3', type: 'sliding', heightMm: 244, number: 11, subtitle: 'Bypass sliding' },
+            ],
+          },
+          {
+            id: 'bay-oh-4',
+            name: 'Overhead Col 4 (Bypass, Curved)',
+            widthMm: 'auto', // 567.25 mm total (492.25 mm straight opening + 75 mm R75 blind corner)
+            compartments: [
+              { id: 'c4', label: 'OH 4-1', type: 'sliding', heightMm: 245, number: 4, subtitle: `Bypass · R${CORNER_CURVE_RADIUS_MM}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM } },
+              { id: 'c8', label: 'OH 4-2', type: 'sliding', heightMm: 245, number: 8, subtitle: `Bypass · R${CORNER_CURVE_RADIUS_MM}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM } },
+              { id: 'c12-oh', label: 'OH 4-3', type: 'sliding', heightMm: 244, number: 12, subtitle: `Bypass · R${CORNER_CURVE_RADIUS_MM}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM } },
             ],
           },
         ],
@@ -122,7 +142,7 @@ export function createTvWallUnit(): Unit {
                 type: 'single-hinged',
                 hingeSide: 'left',
                 heightMm: 320,
-                number: 10,
+                number: 13,
               },
               {
                 id: 'c11',
@@ -132,7 +152,7 @@ export function createTvWallUnit(): Unit {
                 hingeSide: 'left',
                 glass: true,
                 heightMm: 350,
-                number: 11,
+                number: 14,
               },
               {
                 id: 'c12',
@@ -141,7 +161,7 @@ export function createTvWallUnit(): Unit {
                 type: 'single-hinged',
                 hingeSide: 'left',
                 heightMm: 500,
-                number: 12,
+                number: 15,
               },
             ],
           },
@@ -178,8 +198,8 @@ export function createTvWallUnit(): Unit {
             widthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             minWidthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             compartments: [
-              { id: 'c13', label: 'LEFT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 13, subtitle: DOOR_HANDLE_STYLE },
-              { id: 'c14', label: 'LEFT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 14, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'c13', label: 'LEFT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 16, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'c14', label: 'LEFT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, subtitle: DOOR_HANDLE_STYLE },
             ],
           },
           {
@@ -193,7 +213,7 @@ export function createTvWallUnit(): Unit {
                 type: 'drop-down',
                 darkGlass: true,
                 heightMm: 340,
-                number: 15,
+                number: 18,
                 notes: 'Open empty cut-out (no grommet) behind drop-down flap for loose wires dropping from top cavity',
               },
               {
@@ -201,7 +221,7 @@ export function createTvWallUnit(): Unit {
                 label: 'CONSOLE DRAWER',
                 type: 'drawer',
                 heightMm: 340,
-                number: 16,
+                number: 19,
               },
             ],
           },
@@ -211,8 +231,8 @@ export function createTvWallUnit(): Unit {
             widthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             minWidthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             compartments: [
-              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} rounded right outer corner return (2×307.5 mm flat doors stopping before curve; 690 mm interior bay fits 2× DRÖNA + hinge clearance)` },
-              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 18, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} rounded right outer corner return (2×307.5 mm flat doors stopping before curve; 690 mm interior bay fits 2× DRÖNA + hinge clearance)` },
+              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 20, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} rounded right outer corner return (2×307.5 mm flat doors stopping before curve; 690 mm interior bay fits 2× DRÖNA + hinge clearance)` },
+              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 21, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} rounded right outer corner return (2×307.5 mm flat doors stopping before curve; 690 mm interior bay fits 2× DRÖNA + hinge clearance)` },
             ],
           },
         ],
@@ -547,19 +567,28 @@ export function createDiningUnit(): Unit {
             id: 'dn-oh-l',
             name: 'Overhead Left',
             widthMm: 682, // 50 left gap + 18 outer + 682 = 750 mm exact beam edge
-            compartments: [{ id: 'dc4', label: 'OVERHEAD LEFT', type: 'double-hinged', heightMm: 614, number: 3, subtitle: DOOR_HANDLE_STYLE }],
+            compartments: [
+              { id: 'dc4', label: 'OVERHEAD LEFT UPPER', type: 'double-hinged', heightMm: 300, number: 3, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'dc4-b', label: 'OVERHEAD LEFT LOWER', type: 'double-hinged', heightMm: 299, number: 6, subtitle: DOOR_HANDLE_STYLE },
+            ],
           },
           {
             id: 'dn-oh-c',
             name: 'Overhead Center',
             widthMm: 638.5, // half of 1277 mm clear in 1325 mm span after 750 mm beam
-            compartments: [{ id: 'dc5', label: 'OVERHEAD CENTER (BYPASS)', type: 'sliding', heightMm: 614, number: 4, subtitle: 'Bypass sliding · 1 of 2 (track)', notes: 'Double-track bypass sliding door pair (4 + 5 share 1217 mm straight track stopping before R75 curve); ~550 mm usable interior depth after ~50 mm track' }],
+            compartments: [
+              { id: 'dc5', label: 'OVERHEAD CENTER UPPER', type: 'sliding', heightMm: 300, number: 4, subtitle: 'Bypass sliding · 1 of 2 (track)', notes: 'Double-track bypass sliding door pair (4 + 5 share 1217 mm straight track stopping before R75 curve); ~550 mm usable interior depth after ~50 mm track' },
+              { id: 'dc5-b', label: 'OVERHEAD CENTER LOWER', type: 'sliding', heightMm: 299, number: 7, subtitle: 'Bypass sliding · 1 of 2 (track)', notes: 'Double-track bypass sliding door pair (7 + 8 share 1217 mm straight track stopping before R75 curve); ~550 mm usable interior depth after ~50 mm track' },
+            ],
           },
           {
             id: 'dn-oh-r',
             name: 'Overhead Right (Curved)',
             widthMm: 'auto', // 638.5 mm exact (matches Overhead Center)
-            compartments: [{ id: 'dc6', label: 'OVERHEAD RIGHT (BYPASS, CURVED)', type: 'sliding', heightMm: 614, number: 5, subtitle: `Bypass sliding · R${CORNER_CURVE_RADIUS_MM} stop`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-track bypass sliding door (563.5 mm opening stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return)` }],
+            compartments: [
+              { id: 'dc6', label: 'OVERHEAD RIGHT UPPER (CURVED)', type: 'sliding', heightMm: 300, number: 5, subtitle: `Bypass sliding · R${CORNER_CURVE_RADIUS_MM} stop`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-track bypass sliding door (563.5 mm opening stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return)` },
+              { id: 'dc6-b', label: 'OVERHEAD RIGHT LOWER (CURVED)', type: 'sliding', heightMm: 299, number: 8, subtitle: `Bypass sliding · R${CORNER_CURVE_RADIUS_MM} stop`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-track bypass sliding door (563.5 mm opening stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return)` },
+            ],
           },
         ],
       },
@@ -644,19 +673,19 @@ export function createDiningUnit(): Unit {
             id: 'dn-bn-l',
             name: 'Bench Left',
             widthMm: 653,
-            compartments: [{ id: 'dc7', label: 'BENCH BIN 1', type: 'open-niche', heightMm: 414, number: 6, subtitle: 'Lift-up lid (gas strut)' }],
+            compartments: [{ id: 'dc7', label: 'BENCH BIN 1', type: 'open-niche', heightMm: 414, number: 9, subtitle: 'Lift-up lid (gas strut)' }],
           },
           {
             id: 'dn-bn-c',
             name: 'Bench Center',
             widthMm: 'auto', // 653 mm exact
-            compartments: [{ id: 'dc8', label: 'BENCH BIN 2', type: 'open-niche', heightMm: 414, number: 7, subtitle: 'Lift-up lid (gas strut)' }],
+            compartments: [{ id: 'dc8', label: 'BENCH BIN 2', type: 'open-niche', heightMm: 414, number: 10, subtitle: 'Lift-up lid (gas strut)' }],
           },
           {
             id: 'dn-bn-r',
             name: 'Bench Right (Curved)',
             widthMm: 653,
-            compartments: [{ id: 'dc9', label: 'BENCH BIN 3 (CURVED)', type: 'open-niche', heightMm: 414, number: 8, subtitle: `R${CORNER_CURVE_RADIUS_MM} · Lift-up lid (gas strut)`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Lift-up lid (578 mm clear) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
+            compartments: [{ id: 'dc9', label: 'BENCH BIN 3 (CURVED)', type: 'open-niche', heightMm: 414, number: 11, subtitle: `R${CORNER_CURVE_RADIUS_MM} · Lift-up lid (gas strut)`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Lift-up lid (578 mm clear) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
           },
         ],
       },
