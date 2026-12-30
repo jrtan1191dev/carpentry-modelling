@@ -2105,51 +2105,56 @@ export function DiagramSvg({
                 />
               ))}
               {/* 2-track bypass sliding door thickness cross-section (2×18 mm + 10 mm gap = 46 mm) */}
-              {slidingSpan && (
-                <g>
-                  <rect
-                    x={zx}
-                    y={ELEV_Y + slidingSpan.topOffsetY}
-                    width={slidingDoorT}
-                    height={slidingSpan.panelH}
-                    fill="#1d4ed8"
-                    fillOpacity={0.28}
-                    stroke="#1d4ed8"
-                    strokeWidth={2}
-                  />
-                  <rect
-                    x={zx + slidingDoorT + slidingGapT}
-                    y={ELEV_Y + slidingSpan.topOffsetY}
-                    width={slidingDoorT}
-                    height={slidingSpan.panelH}
-                    fill="#0369a1"
-                    fillOpacity={0.22}
-                    stroke="#0369a1"
-                    strokeWidth={2}
-                    strokeDasharray="10 6"
-                  />
-                  <text
-                    x={zx + slidingTrackD + (z.depthMm - slidingTrackD) / 2}
-                    y={ELEV_Y + slidingSpan.topOffsetY + 132}
-                    textAnchor="middle"
-                    fontSize={13.5}
-                    fontWeight={800}
-                    fill="#1e3a8a"
-                  >
-                    2-TRACK · {slidingTrackD} mm
-                  </text>
-                  <text
-                    x={zx + slidingTrackD + (z.depthMm - slidingTrackD) / 2}
-                    y={ELEV_Y + slidingSpan.topOffsetY + 150}
-                    textAnchor="middle"
-                    fontSize={12}
-                    fontWeight={700}
-                    fill="#475569"
-                  >
-                    2×{slidingDoorT} + {slidingGapT} gap · {fmt(z.depthMm - slidingTrackD)} net D
-                  </text>
-                </g>
-              )}
+              {slidingSpan && (() => {
+                const netDepthMm = z.depthMm - slidingTrackD
+                const netX = zx + slidingTrackD
+                const midRowY = ELEV_Y + slidingSpan.topOffsetY + slidingSpan.panelH / 2
+                return (
+                  <g>
+                    <rect
+                      x={zx}
+                      y={ELEV_Y + slidingSpan.topOffsetY}
+                      width={slidingDoorT}
+                      height={slidingSpan.panelH}
+                      fill="#1d4ed8"
+                      fillOpacity={0.28}
+                      stroke="#1d4ed8"
+                      strokeWidth={2}
+                    />
+                    <rect
+                      x={zx + slidingDoorT + slidingGapT}
+                      y={ELEV_Y + slidingSpan.topOffsetY}
+                      width={slidingDoorT}
+                      height={slidingSpan.panelH}
+                      fill="#0369a1"
+                      fillOpacity={0.22}
+                      stroke="#0369a1"
+                      strokeWidth={2}
+                      strokeDasharray="10 6"
+                    />
+                    <text
+                      x={netX + netDepthMm / 2}
+                      y={midRowY - 34}
+                      textAnchor="middle"
+                      fontSize={13.5}
+                      fontWeight={800}
+                      fill="#1e3a8a"
+                    >
+                      2-TRACK · {slidingTrackD} mm (2×{slidingDoorT} + {slidingGapT} gap)
+                    </text>
+                    {showDimensions && (
+                      <DimLineH
+                        x1={netX}
+                        x2={sectionRightX}
+                        y={midRowY}
+                        label={`${fmt(netDepthMm)} mm LEFT`}
+                        color="#1e3a8a"
+                        fontSize={15}
+                      />
+                    )}
+                  </g>
+                )
+              })()}
               {showDimensions && stepOut > 0 && z.id !== 'dn-bench' && (
                 <g>
                   <DimLineH
