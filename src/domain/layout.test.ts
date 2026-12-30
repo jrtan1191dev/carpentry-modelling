@@ -392,12 +392,12 @@ describe('Global rules, shelf math & edge-case warnings', () => {
     expect(computeLayout(unit).issues).toEqual([])
   })
 
-  it('keeps Study Alcove return-wall LED callouts and 250 mm back offsets intact', () => {
+  it('keeps Study Alcove return-wall LED callouts and 100 mm back offsets intact', () => {
     const unit = createStudyAlcoveUnit()
     for (const rw of unit.returnWalls!) {
       const leds = rw.lighting.filter((l) => l.kind === 'led-strip')
       expect(leds).toHaveLength(1)
-      expect(leds[0]).toMatchObject({ backOffsetMm: 250, showCallout: true })
+      expect(leds[0]).toMatchObject({ backOffsetMm: 100, showCallout: true })
       const ceilingLights = rw.lighting.filter((l) => l.kind === 'ceiling-light')
       expect(ceilingLights).toHaveLength(1)
       expect(ceilingLights[0]).toMatchObject({ widthMm: 220, dropMm: 49, backOffsetMm: 750 })
