@@ -222,7 +222,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     }
   })
 
-  it('enforces the Study floating desk 600 mm FFL start height and 150 mm minimum combined height (750 mm FFL)', () => {
+  it('enforces the Study floating desk 600 mm FFL start height and 150 mm minimum combined height (760 mm FFL)', () => {
     const study = createStudyAlcoveUnit()
     const layout = computeLayout(study)
     expect(layout.issues).toEqual([])
@@ -230,7 +230,8 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(desk.zone.bottomFromFloorMm).toBe(STUDY_DESK_BOTTOM_FFL_MM)
     expect(desk.zone.minHeightMm).toBe(STUDY_DESK_MIN_HEIGHT_MM)
     expect(study.totalHeightMm - (desk.y + desk.h)).toBe(STUDY_DESK_BOTTOM_FFL_MM)
-    expect(study.totalHeightMm - desk.y).toBe(750)
+    expect(study.totalHeightMm - desk.y).toBe(760)
+    expect(desk.h).toBe(160)
     expect(desk.h).toBeGreaterThanOrEqual(STUDY_DESK_MIN_HEIGHT_MM)
 
     // Taller desk (170 mm) starting at 600 mm FFL stays valid (minimum-only constraint)
