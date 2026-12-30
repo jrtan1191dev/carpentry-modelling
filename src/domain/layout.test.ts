@@ -252,9 +252,10 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(backLayout.bayMap.get('st-oh-void-l')?.w).toBe(282) // +18 outer = 300 mm Left Return depth
     expect(backLayout.bayMap.get('st-oh-void-r')?.w).toBe(282) // +18 outer = 300 mm Right Return depth
     expect(backLayout.bayMap.get('st-oh-b')?.w).toBe(854) // clear center opening between 18 mm structural walls
-    expect(unit.lighting).toHaveLength(3)
-    expect(unit.lighting.find((l) => l.id === 'st-led-niche')).toMatchObject({ yMm: 1038, backOffsetMm: 35 })
-    expect(unit.lighting.find((l) => l.id === 'st-led-under')).toMatchObject({ yMm: 1306, widthMm: 1490, backOffsetMm: 60 })
+    expect(unit.lighting).toHaveLength(4)
+    expect(unit.lighting.find((l) => l.id === 'st-led-niche')).toMatchObject({ yMm: 1038, backOffsetMm: 450 })
+    expect(unit.lighting.find((l) => l.id === 'st-led-under')).toMatchObject({ yMm: 1306, widthMm: 1490, backOffsetMm: 450 })
+    expect(unit.lighting.find((l) => l.id === 'st-led-under-rear')).toMatchObject({ yMm: 1306, widthMm: 1490, backOffsetMm: 80 })
     expect(unit.lighting.find((l) => l.id === 'st-ceiling-light')).toMatchObject({ kind: 'ceiling-light', widthMm: 220, dropMm: 49, backOffsetMm: 1400 })
     const leftLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![0]))
     expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(389) // outer bay (R75)
@@ -391,12 +392,12 @@ describe('Global rules, shelf math & edge-case warnings', () => {
     expect(computeLayout(unit).issues).toEqual([])
   })
 
-  it('keeps Study Alcove return-wall LED callouts and 60 mm back offsets intact', () => {
+  it('keeps Study Alcove return-wall LED callouts and 250 mm back offsets intact', () => {
     const unit = createStudyAlcoveUnit()
     for (const rw of unit.returnWalls!) {
       const leds = rw.lighting.filter((l) => l.kind === 'led-strip')
       expect(leds).toHaveLength(1)
-      expect(leds[0]).toMatchObject({ backOffsetMm: 60, showCallout: true })
+      expect(leds[0]).toMatchObject({ backOffsetMm: 250, showCallout: true })
       const ceilingLights = rw.lighting.filter((l) => l.kind === 'ceiling-light')
       expect(ceilingLights).toHaveLength(1)
       expect(ceilingLights[0]).toMatchObject({ widthMm: 220, dropMm: 49, backOffsetMm: 750 })
