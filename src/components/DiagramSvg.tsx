@@ -547,13 +547,13 @@ export function DiagramSvg({
             strokeWidth={5}
           />
           <text
-            x={ELEV_X - leftGapW / 2}
+            x={ELEV_X - 36}
             y={ELEV_Y + unit.totalHeightMm / 2}
             textAnchor="middle"
-            fontSize={22}
+            fontSize={18}
             fontWeight={800}
             fill="#0369a1"
-            transform={`rotate(-90 ${ELEV_X - leftGapW / 2} ${ELEV_Y + unit.totalHeightMm / 2})`}
+            transform={`rotate(-90 ${ELEV_X - 36} ${ELEV_Y + unit.totalHeightMm / 2})`}
           >
             {unit.leftWallGap.label} ({fmt(leftGapW)} mm / {fmt(leftGapW / 10)} cm)
           </text>
@@ -1464,7 +1464,7 @@ export function DiagramSvg({
                         <>
                           <DimLineH x1={ELEV_X} x2={gx} y={gy} label={`${g.code} X=${fmt(g.xMm)}`} color={ringColor} fontSize={15} />
                           <DimLineV
-                            x={gx + 145 + dimIdx * 62}
+                            x={gx + 275 + dimIdx * 62}
                             y1={gy}
                             y2={ELEV_Y + unit.totalHeightMm}
                             label={`${g.code} ${fmt(fflMm)} FFL`}
@@ -1554,10 +1554,10 @@ export function DiagramSvg({
 
       {/* SIDE CROSS-SECTION (Vertically Aligned with Elevation) */}
       <g>
-        <text x={sectionRightX - maxDepth / 2} y={172} textAnchor="middle" fontSize={26} fontWeight={800} fill="#0f172a">
+        <text x={sectionRightX - maxDepth / 2} y={ceilingFan || ceilingLight?.originBackOffsetMm ? 112 : 142} textAnchor="middle" fontSize={26} fontWeight={800} fill="#0f172a">
           SIDE CROSS-SECTION
         </text>
-        <text x={sectionRightX - maxDepth / 2} y={204} textAnchor="middle" fontSize={17} fontWeight={600} fill="#64748b">
+        <text x={sectionRightX - maxDepth / 2} y={ceilingFan || ceilingLight?.originBackOffsetMm ? 136 : 168} textAnchor="middle" fontSize={17} fontWeight={600} fill="#64748b">
           (Depth Profile · Aligned External Callouts)
         </text>
 
@@ -1790,7 +1790,7 @@ export function DiagramSvg({
                 if (!slidingSpan) return null
                 const labelX = (bladeTipX + frontFaceX) / 2
                 const pillW = Math.min(Math.max(frontFaceX - bladeTipX - 12, 180), 220)
-                const pillY = ELEV_Y + topFillerH + 14
+                const pillY = fanY - 82
                 return (
                   <g>
                     <rect x={labelX - pillW / 2} y={pillY} width={pillW} height={46} rx={6} fill="#ecfdf5" stroke="#10b981" strokeWidth={1.8} />
@@ -1997,7 +1997,7 @@ export function DiagramSvg({
               {showDimensions && (
                 <>
                   {ceilingLight && originX !== undefined && originOffset !== undefined && (
-                    <DimLineH x1={originX} x2={sectionRightX} y={148} label={`${fmt(originOffset)} mm EXISTING PT`} color="#991b1b" fontSize={14} extTop={ELEV_Y} />
+                    <DimLineH x1={originX} x2={sectionRightX} y={160} label={`${fmt(originOffset)} mm EXISTING PT`} color="#991b1b" fontSize={14} extTop={ELEV_Y} />
                   )}
                   {ceilingLight && lightCenterX !== undefined && lightRightEdgeX !== undefined && lightOffset !== undefined ? (
                     <>
@@ -2114,8 +2114,9 @@ export function DiagramSvg({
                 const row3Y = topY + slidingSpan.panelH - 122
                 const cardW = 282
                 const cardH = 104
-                const cardX = zx - cardW - 24
+                const cardX = sectionRightX - maxDepth - 145 - cardW - 36
                 const cardY = row2Y - cardH / 2
+                const leaderY = row2Y - 82
                 return (
                   <g>
                     <rect
@@ -2152,9 +2153,15 @@ export function DiagramSvg({
                         <DimLineH x1={zx} x2={sectionRightX} y={row3Y} label={`${fmt(z.depthMm)} mm TOTAL`} color="#334155" fontSize={14} />
                       </>
                     )}
-                    {/* Structured spec card aligned left of the sliding track */}
-                    <line x1={cardX + cardW} y1={row2Y} x2={zx} y2={row2Y} stroke="#1d4ed8" strokeWidth={2} strokeDasharray="5 4" />
-                    <circle cx={zx} cy={row2Y} r={4} fill="#1d4ed8" />
+                    {/* Structured spec card clear of the 2800 mm TOTAL & zone-height dimension lines */}
+                    <polyline
+                      points={`${cardX + cardW},${cardY + 24} ${cardX + cardW + 18},${cardY + 24} ${cardX + cardW + 18},${leaderY} ${zx},${leaderY}`}
+                      fill="none"
+                      stroke="#1d4ed8"
+                      strokeWidth={2}
+                      strokeDasharray="5 4"
+                    />
+                    <circle cx={zx} cy={leaderY} r={4} fill="#1d4ed8" />
                     <rect x={cardX} y={cardY} width={cardW} height={cardH} rx={7} fill="#f8fafc" stroke="#1d4ed8" strokeWidth={1.8} />
                     <rect x={cardX} y={cardY} width={6} height={cardH} rx={3} fill="#1d4ed8" />
                     <text x={cardX + 18} y={cardY + 23} fontSize={12.5} fontWeight={800} fill="#1e3a8a">
@@ -2303,7 +2310,7 @@ export function DiagramSvg({
             const displayedPoints = isSidePanel ? points.filter((p) => /side/i.test(p.label)) : points
             const label = `${displayedPoints.map((p) => p.code).join(', ')} · ${ffl} FFL`
             const tagW = Math.max(100, label.length * 8 + 18)
-            const tagX = sectionRightX - maxDepth - tagW - 22
+            const tagX = sectionRightX - maxDepth - tagW - 92
             return (
               <g key={`sec-wp-${ffl}`}>
                 <line
