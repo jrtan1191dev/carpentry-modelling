@@ -2109,14 +2109,18 @@ export function DiagramSvg({
                 const netDepthMm = z.depthMm - slidingTrackD
                 const netX = zx + slidingTrackD
                 const topY = ELEV_Y + slidingSpan.topOffsetY
-                const row1Y = topY + 122
-                const row2Y = topY + slidingSpan.panelH / 2
-                const row3Y = topY + slidingSpan.panelH - 122
+                const rows = cz.bays[0]?.compartments ?? []
+                const firstRow = rows[0]
+                const lastRow = rows[rows.length - 1]
+                const row1Y = firstRow ? ELEV_Y + firstRow.y + firstRow.h / 2 : topY + 122
+                const rowNetY = rows.length >= 3 ? ELEV_Y + rows[1].y + rows[1].h / 2 : row1Y
+                const rowTotalY = lastRow ? ELEV_Y + lastRow.y + lastRow.h / 2 : topY + slidingSpan.panelH - 122
+                const trackPillY = rows.length >= 3 ? row1Y : topY + 64
                 const cardW = 282
                 const cardH = 104
                 const cardX = sectionRightX - maxDepth - 145 - cardW - 36
-                const cardY = row2Y - cardH / 2
-                const leaderY = row2Y - 82
+                const cardY = topY + slidingSpan.panelH / 2 - cardH / 2
+                const leaderY = topY + slidingSpan.panelH / 2 - 82
                 return (
                   <g>
                     <rect
@@ -2143,14 +2147,14 @@ export function DiagramSvg({
                     {showDimensions && (
                       <>
                         {/* Track thickness callout in row 1 */}
-                        <rect x={zx - 4} y={row1Y - 14} width={slidingTrackD + 8} height={24} rx={4} fill="#eff6ff" stroke="#1d4ed8" strokeWidth={1.5} />
-                        <text x={zx + slidingTrackD / 2} y={row1Y + 3} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#1e3a8a">
+                        <rect x={zx - 4} y={trackPillY - 14} width={slidingTrackD + 8} height={24} rx={4} fill="#eff6ff" stroke="#1d4ed8" strokeWidth={1.5} />
+                        <text x={zx + slidingTrackD / 2} y={trackPillY + 3} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#1e3a8a">
                           {slidingTrackD}
                         </text>
-                        {/* Remaining usable shelf depth in row 2 */}
-                        <DimLineH x1={netX} x2={sectionRightX} y={row2Y} label={`${fmt(netDepthMm)} mm NET`} color="#047857" fontSize={15} />
-                        {/* Full cabinet depth reference in row 3 */}
-                        <DimLineH x1={zx} x2={sectionRightX} y={row3Y} label={`${fmt(z.depthMm)} mm TOTAL`} color="#334155" fontSize={14} />
+                        {/* Remaining usable shelf depth (centered in row 1 for 2-row, row 2 for 3-row) */}
+                        <DimLineH x1={netX} x2={sectionRightX} y={rowNetY} label={`${fmt(netDepthMm)} mm NET`} color="#047857" fontSize={15} />
+                        {/* Full cabinet depth reference in bottom row */}
+                        <DimLineH x1={zx} x2={sectionRightX} y={rowTotalY} label={`${fmt(z.depthMm)} mm TOTAL`} color="#334155" fontSize={14} />
                       </>
                     )}
                     {/* Structured spec card clear of the 2800 mm TOTAL & zone-height dimension lines */}

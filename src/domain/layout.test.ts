@@ -21,14 +21,14 @@ describe('TV Wall Unit layout reconciliation', () => {
     const layout = computeLayout(unit)
 
     expect(layout.issues).toEqual([])
-    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(21)
+    expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(17)
 
     // Overhead 4 equal bypass sliding columns stopping before R75 curve: 2125 - 18*2 - 15*3 - 75 = 1969 -> 492.25 each
     expect(layout.bayMap.get('bay-oh-1')?.w).toBe(492.25)
     expect(layout.bayMap.get('bay-oh-2')?.w).toBe(492.25)
     expect(layout.bayMap.get('bay-oh-3')?.w).toBe(492.25)
     expect(layout.bayMap.get('bay-oh-4')?.w).toBe(567.25) // 492.25 opening + 75 mm R75 blind corner
-    for (const id of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10-oh', 'c11-oh', 'c12-oh']) {
+    for (const id of ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']) {
       expect(layout.compartments.find((c) => c.compartment.id === id)).toMatchObject({
         compartment: { type: 'sliding' },
         leafCount: 0,

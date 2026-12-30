@@ -75,7 +75,7 @@ export function createTvWallUnit(): Unit {
         curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         showCallout: true,
         calloutTitle: 'OVERHEAD CABINETS (SLIDING)',
-        calloutDetail: `500 mm D · 4 equal cols × 3 rows (bypass) · R${CORNER_CURVE_RADIUS_MM} right corner`,
+        calloutDetail: `500 mm D · 4 equal cols × 2 rows (bypass) · R${CORNER_CURVE_RADIUS_MM} right corner`,
         calloutTone: 'slate',
         bays: [
           {
@@ -83,9 +83,8 @@ export function createTvWallUnit(): Unit {
             name: 'Overhead Col 1 (Bypass)',
             widthMm: 492.25,
             compartments: [
-              { id: 'c1', label: 'OH 1-1', type: 'sliding', heightMm: 245, number: 1, subtitle: 'Bypass sliding' },
-              { id: 'c5', label: 'OH 1-2', type: 'sliding', heightMm: 245, number: 5, subtitle: 'Bypass sliding' },
-              { id: 'c9', label: 'OH 1-3', type: 'sliding', heightMm: 244, number: 9, subtitle: 'Bypass sliding' },
+              { id: 'c1', label: 'OH 1-1', type: 'sliding', heightMm: 375, number: 1, subtitle: 'Bypass sliding' },
+              { id: 'c5', label: 'OH 1-2', type: 'sliding', heightMm: 374, number: 5, subtitle: 'Bypass sliding' },
             ],
           },
           {
@@ -93,9 +92,8 @@ export function createTvWallUnit(): Unit {
             name: 'Overhead Col 2 (Bypass)',
             widthMm: 492.25,
             compartments: [
-              { id: 'c2', label: 'OH 2-1', type: 'sliding', heightMm: 245, number: 2, subtitle: 'Bypass sliding' },
-              { id: 'c6', label: 'OH 2-2', type: 'sliding', heightMm: 245, number: 6, subtitle: 'Bypass sliding' },
-              { id: 'c10-oh', label: 'OH 2-3', type: 'sliding', heightMm: 244, number: 10, subtitle: 'Bypass sliding' },
+              { id: 'c2', label: 'OH 2-1', type: 'sliding', heightMm: 375, number: 2, subtitle: 'Bypass sliding' },
+              { id: 'c6', label: 'OH 2-2', type: 'sliding', heightMm: 374, number: 6, subtitle: 'Bypass sliding' },
             ],
           },
           {
@@ -103,9 +101,8 @@ export function createTvWallUnit(): Unit {
             name: 'Overhead Col 3 (Bypass)',
             widthMm: 492.25,
             compartments: [
-              { id: 'c3', label: 'OH 3-1', type: 'sliding', heightMm: 245, number: 3, subtitle: 'Bypass sliding' },
-              { id: 'c7', label: 'OH 3-2', type: 'sliding', heightMm: 245, number: 7, subtitle: 'Bypass sliding' },
-              { id: 'c11-oh', label: 'OH 3-3', type: 'sliding', heightMm: 244, number: 11, subtitle: 'Bypass sliding' },
+              { id: 'c3', label: 'OH 3-1', type: 'sliding', heightMm: 375, number: 3, subtitle: 'Bypass sliding' },
+              { id: 'c7', label: 'OH 3-2', type: 'sliding', heightMm: 374, number: 7, subtitle: 'Bypass sliding' },
             ],
           },
           {
@@ -113,9 +110,8 @@ export function createTvWallUnit(): Unit {
             name: 'Overhead Col 4 (Bypass, Curved)',
             widthMm: 'auto', // 567.25 mm total (492.25 mm straight opening + 75 mm R75 blind corner)
             compartments: [
-              { id: 'c4', label: 'OH 4-1', type: 'sliding', heightMm: 245, number: 4, subtitle: `Bypass · R${CORNER_CURVE_RADIUS_MM}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM } },
-              { id: 'c8', label: 'OH 4-2', type: 'sliding', heightMm: 245, number: 8, subtitle: `Bypass · R${CORNER_CURVE_RADIUS_MM}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM } },
-              { id: 'c12-oh', label: 'OH 4-3', type: 'sliding', heightMm: 244, number: 12, subtitle: `Bypass · R${CORNER_CURVE_RADIUS_MM}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM } },
+              { id: 'c4', label: 'OH 4-1', type: 'sliding', heightMm: 375, number: 4, subtitle: `Bypass · R${CORNER_CURVE_RADIUS_MM}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM } },
+              { id: 'c8', label: 'OH 4-2', type: 'sliding', heightMm: 374, number: 8, subtitle: `Bypass · R${CORNER_CURVE_RADIUS_MM}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM } },
             ],
           },
         ],
@@ -142,7 +138,7 @@ export function createTvWallUnit(): Unit {
                 type: 'single-hinged',
                 hingeSide: 'left',
                 heightMm: 320,
-                number: 13,
+                number: 9,
               },
               {
                 id: 'c11',
@@ -152,7 +148,7 @@ export function createTvWallUnit(): Unit {
                 hingeSide: 'left',
                 glass: true,
                 heightMm: 350,
-                number: 14,
+                number: 10,
               },
               {
                 id: 'c12',
@@ -161,7 +157,7 @@ export function createTvWallUnit(): Unit {
                 type: 'single-hinged',
                 hingeSide: 'left',
                 heightMm: 500,
-                number: 15,
+                number: 11,
               },
             ],
           },
@@ -198,8 +194,8 @@ export function createTvWallUnit(): Unit {
             widthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             minWidthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             compartments: [
-              { id: 'c13', label: 'LEFT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 16, subtitle: DOOR_HANDLE_STYLE },
-              { id: 'c14', label: 'LEFT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'c13', label: 'LEFT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 12, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'c14', label: 'LEFT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 13, subtitle: DOOR_HANDLE_STYLE },
             ],
           },
           {
@@ -213,7 +209,7 @@ export function createTvWallUnit(): Unit {
                 type: 'drop-down',
                 darkGlass: true,
                 heightMm: 340,
-                number: 18,
+                number: 14,
                 notes: 'Open empty cut-out (no grommet) behind drop-down flap for loose wires dropping from top cavity',
               },
               {
@@ -221,7 +217,7 @@ export function createTvWallUnit(): Unit {
                 label: 'CONSOLE DRAWER',
                 type: 'drawer',
                 heightMm: 340,
-                number: 19,
+                number: 15,
               },
             ],
           },
@@ -231,8 +227,8 @@ export function createTvWallUnit(): Unit {
             widthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             minWidthMm: DRONA_DOUBLE_MIN_WIDTH_MM,
             compartments: [
-              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 20, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} rounded right outer corner return (2×307.5 mm flat doors stopping before curve; 690 mm interior bay fits 2× DRÖNA + hinge clearance)` },
-              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 21, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} rounded right outer corner return (2×307.5 mm flat doors stopping before curve; 690 mm interior bay fits 2× DRÖNA + hinge clearance)` },
+              { id: 'c17', label: 'RIGHT UPPER (L/R)', type: 'double-hinged', heightMm: 340, number: 16, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} rounded right outer corner return (2×307.5 mm flat doors stopping before curve; 690 mm interior bay fits 2× DRÖNA + hinge clearance)` },
+              { id: 'c18', label: 'RIGHT LOWER (L/R)', type: 'double-hinged', heightMm: 340, number: 17, subtitle: DOOR_HANDLE_STYLE, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `R${CORNER_CURVE_RADIUS_MM} rounded right outer corner return (2×307.5 mm flat doors stopping before curve; 690 mm interior bay fits 2× DRÖNA + hinge clearance)` },
             ],
           },
         ],
