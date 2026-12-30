@@ -1789,16 +1789,16 @@ export function DiagramSvg({
                 const slidingSpan = overheadZone ? computeSlidingSpan(overheadZone) : null
                 if (!slidingSpan) return null
                 const labelX = (bladeTipX + frontFaceX) / 2
+                const pillW = Math.min(Math.max(frontFaceX - bladeTipX - 12, 180), 220)
+                const pillY = ELEV_Y + topFillerH + 14
                 return (
-                  <g opacity={0.95}>
-                    <text x={labelX} y={ELEV_Y + topFillerH + 28} textAnchor="middle" fontSize={13.5} fontWeight={800} fill="#047857">
-                      SLIDING (0 mm swing)
+                  <g>
+                    <rect x={labelX - pillW / 2} y={pillY} width={pillW} height={46} rx={6} fill="#ecfdf5" stroke="#10b981" strokeWidth={1.8} />
+                    <text x={labelX} y={pillY + 19} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#065f46">
+                      SLIDING · 0 mm swing
                     </text>
-                    <text x={labelX} y={ELEV_Y + topFillerH + 48} textAnchor="middle" fontSize={13} fontWeight={700} fill="#047857">
+                    <text x={labelX} y={pillY + 37} textAnchor="middle" fontSize={12.5} fontWeight={700} fill="#047857">
                       {fmt(frontFaceX - bladeTipX)} mm clear to fan
-                    </text>
-                    <text x={labelX} y={ELEV_Y + topFillerH + 68} textAnchor="middle" fontSize={12.5} fontWeight={700} fill="#0369a1">
-                      2× ~{fmt(slidingSpan.halfW)} × {fmt(slidingSpan.panelH)} mm
                     </text>
                   </g>
                 )
@@ -2108,12 +2108,19 @@ export function DiagramSvg({
               {slidingSpan && (() => {
                 const netDepthMm = z.depthMm - slidingTrackD
                 const netX = zx + slidingTrackD
-                const midRowY = ELEV_Y + slidingSpan.topOffsetY + slidingSpan.panelH / 2
+                const topY = ELEV_Y + slidingSpan.topOffsetY
+                const row1Y = topY + 122
+                const row2Y = topY + slidingSpan.panelH / 2
+                const row3Y = topY + slidingSpan.panelH - 122
+                const cardW = 282
+                const cardH = 104
+                const cardX = zx - cardW - 24
+                const cardY = row2Y - cardH / 2
                 return (
                   <g>
                     <rect
                       x={zx}
-                      y={ELEV_Y + slidingSpan.topOffsetY}
+                      y={topY}
                       width={slidingDoorT}
                       height={slidingSpan.panelH}
                       fill="#1d4ed8"
@@ -2123,7 +2130,7 @@ export function DiagramSvg({
                     />
                     <rect
                       x={zx + slidingDoorT + slidingGapT}
-                      y={ELEV_Y + slidingSpan.topOffsetY}
+                      y={topY}
                       width={slidingDoorT}
                       height={slidingSpan.panelH}
                       fill="#0369a1"
@@ -2132,26 +2139,40 @@ export function DiagramSvg({
                       strokeWidth={2}
                       strokeDasharray="10 6"
                     />
-                    <text
-                      x={netX + netDepthMm / 2}
-                      y={midRowY - 34}
-                      textAnchor="middle"
-                      fontSize={13.5}
-                      fontWeight={800}
-                      fill="#1e3a8a"
-                    >
-                      2-TRACK · {slidingTrackD} mm (2×{slidingDoorT} + {slidingGapT} gap)
-                    </text>
                     {showDimensions && (
-                      <DimLineH
-                        x1={netX}
-                        x2={sectionRightX}
-                        y={midRowY}
-                        label={`${fmt(netDepthMm)} mm LEFT`}
-                        color="#1e3a8a"
-                        fontSize={15}
-                      />
+                      <>
+                        {/* Track thickness callout in row 1 */}
+                        <rect x={zx - 4} y={row1Y - 14} width={slidingTrackD + 8} height={24} rx={4} fill="#eff6ff" stroke="#1d4ed8" strokeWidth={1.5} />
+                        <text x={zx + slidingTrackD / 2} y={row1Y + 3} textAnchor="middle" fontSize={12.5} fontWeight={800} fill="#1e3a8a">
+                          {slidingTrackD}
+                        </text>
+                        {/* Remaining usable shelf depth in row 2 */}
+                        <DimLineH x1={netX} x2={sectionRightX} y={row2Y} label={`${fmt(netDepthMm)} mm NET`} color="#047857" fontSize={15} />
+                        {/* Full cabinet depth reference in row 3 */}
+                        <DimLineH x1={zx} x2={sectionRightX} y={row3Y} label={`${fmt(z.depthMm)} mm TOTAL`} color="#334155" fontSize={14} />
+                      </>
                     )}
+                    {/* Structured spec card aligned left of the sliding track */}
+                    <line x1={cardX + cardW} y1={row2Y} x2={zx} y2={row2Y} stroke="#1d4ed8" strokeWidth={2} strokeDasharray="5 4" />
+                    <circle cx={zx} cy={row2Y} r={4} fill="#1d4ed8" />
+                    <rect x={cardX} y={cardY} width={cardW} height={cardH} rx={7} fill="#f8fafc" stroke="#1d4ed8" strokeWidth={1.8} />
+                    <rect x={cardX} y={cardY} width={6} height={cardH} rx={3} fill="#1d4ed8" />
+                    <text x={cardX + 18} y={cardY + 23} fontSize={12.5} fontWeight={800} fill="#1e3a8a">
+                      BYPASS SLIDING (2 DOORS)
+                    </text>
+                    <line x1={cardX + 18} y1={cardY + 31} x2={cardX + cardW - 14} y2={cardY + 31} stroke="#cbd5e1" strokeWidth={1} />
+                    <text x={cardX + 18} y={cardY + 51} fontSize={12} fontWeight={700} fill="#475569">Panel</text>
+                    <text x={cardX + cardW - 14} y={cardY + 51} textAnchor="end" fontSize={12.5} fontWeight={800} fill="#0f172a">
+                      2× ~{fmt(slidingSpan.halfW)} × {fmt(slidingSpan.panelH)} mm
+                    </text>
+                    <text x={cardX + 18} y={cardY + 72} fontSize={12} fontWeight={700} fill="#475569">Track</text>
+                    <text x={cardX + cardW - 14} y={cardY + 72} textAnchor="end" fontSize={12.5} fontWeight={800} fill="#1e3a8a">
+                      {slidingTrackD} mm ({slidingDoorT}+{slidingGapT}+{slidingDoorT})
+                    </text>
+                    <text x={cardX + 18} y={cardY + 93} fontSize={12} fontWeight={700} fill="#475569">Net D</text>
+                    <text x={cardX + cardW - 14} y={cardY + 93} textAnchor="end" fontSize={12.5} fontWeight={800} fill="#047857">
+                      {fmt(netDepthMm)} mm (of {fmt(z.depthMm)} mm)
+                    </text>
                   </g>
                 )
               })()}
