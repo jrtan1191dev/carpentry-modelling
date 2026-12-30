@@ -732,7 +732,9 @@ export function DiagramSvg({
                             ? '#f1f5f9'
                             : isFiller
                               ? '#dbeafe'
-                              : '#ffffff'
+                              : comp.type === 'sliding'
+                                ? '#eff6ff'
+                                : '#ffffff'
 
                     return (
                       <g
@@ -855,13 +857,21 @@ export function DiagramSvg({
                           return (
                             <g>
                               {comp.type === 'sliding' ? (
-                                <g stroke="#334155" strokeWidth={2.5} opacity={0.9}>
-                                  <line x1={doorX + 6} y1={cy + 8} x2={doorX + doorW - 6} y2={cy + 8} />
-                                  <line x1={doorX + 6} y1={cy + ch - 8} x2={doorX + doorW - 6} y2={cy + ch - 8} />
-                                  <line x1={doorMidX - 42} y1={cy + ch - 20} x2={doorMidX + 42} y2={cy + ch - 20} />
-                                  <polyline points={`${doorMidX - 31},${cy + ch - 27} ${doorMidX - 42},${cy + ch - 20} ${doorMidX - 31},${cy + ch - 13}`} fill="none" />
-                                  <polyline points={`${doorMidX + 31},${cy + ch - 27} ${doorMidX + 42},${cy + ch - 20} ${doorMidX + 31},${cy + ch - 13}`} fill="none" />
-                                  <text x={doorX + doorW - 10} y={cy + 26} textAnchor="end" fontSize={12.5} fontWeight={800} fill="#1e40af" stroke="none">
+                                <g>
+                                  {/* Double bypass tracks (top & bottom) */}
+                                  <line x1={doorX + 6} y1={cy + 7} x2={doorX + doorW - 6} y2={cy + 7} stroke="#1d4ed8" strokeWidth={3.5} />
+                                  <line x1={doorX + 6} y1={cy + 14} x2={doorX + doorW - 6} y2={cy + 14} stroke="#60a5fa" strokeWidth={2} strokeDasharray="10 6" />
+                                  <line x1={doorX + 6} y1={cy + ch - 7} x2={doorX + doorW - 6} y2={cy + ch - 7} stroke="#1d4ed8" strokeWidth={3.5} />
+                                  <line x1={doorX + 6} y1={cy + ch - 14} x2={doorX + doorW - 6} y2={cy + ch - 14} stroke="#60a5fa" strokeWidth={2} strokeDasharray="10 6" />
+                                  {/* Prominent bidirectional slide arrow */}
+                                  <g stroke="#1d4ed8" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1={doorMidX - 70} y1={cy + ch - 28} x2={doorMidX + 70} y2={cy + ch - 28} />
+                                    <polyline points={`${doorMidX - 54},${cy + ch - 36} ${doorMidX - 70},${cy + ch - 28} ${doorMidX - 54},${cy + ch - 20}`} fill="none" />
+                                    <polyline points={`${doorMidX + 54},${cy + ch - 36} ${doorMidX + 70},${cy + ch - 28} ${doorMidX + 54},${cy + ch - 20}`} fill="none" />
+                                  </g>
+                                  {/* High-contrast SLIDING pill badge (non-color-only indicator) */}
+                                  <rect x={doorX + doorW - 114} y={cy + 20} width={104} height={26} rx={5} fill="#1d4ed8" />
+                                  <text x={doorX + doorW - 62} y={cy + 38} textAnchor="middle" fontSize={14} fontWeight={800} fill="#ffffff">
                                     SLIDING ↔
                                   </text>
                                 </g>
