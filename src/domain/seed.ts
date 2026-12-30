@@ -497,6 +497,8 @@ export function createDiningUnit(): Unit {
         id: 'dn-top',
         name: 'Top Overhead Row',
         heightMm: 400,
+        widthMm: 2025,
+        xOffsetMm: 50,
         depthMm: 600,
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
         bottomPanelThicknessMm: STRUCTURAL_PANEL_MM,
@@ -504,13 +506,13 @@ export function createDiningUnit(): Unit {
         curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         showCallout: true,
         calloutTitle: 'TOP OVERHEAD (400 mm)',
-        calloutDetail: `600 mm D (flush with beam) · R${CORNER_CURVE_RADIUS_MM} right corner (minimal)`,
+        calloutDetail: `600 mm D (flush with beam) · 50 mm left gap · R${CORNER_CURVE_RADIUS_MM} right corner`,
         calloutTone: 'blue',
         bays: [
           {
             id: 'dn-top-beam',
             name: 'Beam Clearance (Avoid)',
-            widthMm: 732, // 18 outer + 732 = 750 mm exact beam edge
+            widthMm: 682, // 50 left gap + 18 outer + 682 = 750 mm exact beam edge
             compartments: [
               {
                 id: 'dn-beam-filler',
@@ -538,6 +540,8 @@ export function createDiningUnit(): Unit {
         id: 'dn-oh',
         name: 'Main Overhead Cabinets',
         heightMm: 650,
+        widthMm: 2025,
+        xOffsetMm: 50,
         bottomFromFloorMm: DINING_OVERHEAD_BOTTOM_FFL_MM,
         depthMm: 600,
         topPanelThicknessMm: STRUCTURAL_PANEL_MM,
@@ -546,13 +550,13 @@ export function createDiningUnit(): Unit {
         curveRadiusMm: CORNER_CURVE_RADIUS_MM,
         showCallout: true,
         calloutTitle: 'MAIN OVERHEAD (650 mm)',
-        calloutDetail: `600 mm D · 1750–2400 mm FFL · R${CORNER_CURVE_RADIUS_MM} right corner (minimal)`,
+        calloutDetail: `600 mm D · 1750–2400 mm FFL · 50 mm left gap · R${CORNER_CURVE_RADIUS_MM} right corner`,
         calloutTone: 'slate',
         bays: [
           {
             id: 'dn-oh-l',
             name: 'Overhead Left',
-            widthMm: 732, // 18 outer + 732 = 750 mm exact beam edge
+            widthMm: 682, // 50 left gap + 18 outer + 682 = 750 mm exact beam edge
             compartments: [{ id: 'dc4', label: 'OVERHEAD LEFT', type: 'double-hinged', heightMm: 614, number: 3, subtitle: DOOR_HANDLE_STYLE }],
           },
           {
@@ -573,13 +577,15 @@ export function createDiningUnit(): Unit {
         id: 'dn-fluted',
         name: 'Fluted Timber Panel',
         heightMm: 780,
+        widthMm: 2025,
+        xOffsetMm: 50,
         depthMm: 45,
         topPanelThicknessMm: 0,
         bottomPanelThicknessMm: 0,
         useOuterPanels: false,
         showCallout: true,
         calloutTitle: 'FLUTED TIMBER PANEL (780 mm H)',
-        calloutDetail: 'Lined, light brown · 45 mm slats · 970–1750 mm FFL',
+        calloutDetail: 'Lined, light brown · 45 mm slats · 50 mm left gap · 970–1750 mm FFL',
         calloutTone: 'amber',
         bays: [
           {
@@ -721,9 +727,9 @@ export function createDiningUnit(): Unit {
         id: 'dn-led',
         label: 'WARM LED STRIP (UNDER OVERHEAD — FLUTED PANEL WASH)',
         kind: 'led-strip',
-        xMm: 0,
+        xMm: 50,
         yMm: 1056,
-        widthMm: 2075,
+        widthMm: 2025,
         backOffsetMm: 80,
         notes: '3000K · recessed aluminium channel + frosted diffuser · 80 mm from back wall (35 mm clear of 45 mm fluted slats)',
         showCallout: true,
@@ -1025,20 +1031,7 @@ export function createStudyAlcoveUnit(): Unit {
       },
       {
         id: 'st-led-under',
-        label: 'UNDER-UNIT LED STRIP — TASK (FRONT)',
-        kind: 'led-strip',
-        xMm: 0,
-        yMm: 1306,
-        widthMm: 1490,
-        backOffsetMm: 450,
-        notes: '3000K · recessed aluminium channel + frosted diffuser · 450 mm from back wall (50 mm from front edge of 500 mm overhead)',
-        showCallout: true,
-        calloutTitle: 'Desk Task LED (3000K Front)',
-        calloutDetail: '450 mm from wall (50 mm from front)',
-      },
-      {
-        id: 'st-led-under-rear',
-        label: 'UNDER-UNIT LED STRIP — FLUTED WASH (REAR)',
+        label: 'UNDER-UNIT LED STRIP — FLUTED WASH',
         kind: 'led-strip',
         xMm: 0,
         yMm: 1306,
@@ -1046,7 +1039,7 @@ export function createStudyAlcoveUnit(): Unit {
         backOffsetMm: 80,
         notes: '3000K · recessed aluminium channel + frosted diffuser · 80 mm from back wall (35 mm clear of 45 mm fluted slats)',
         showCallout: true,
-        calloutTitle: 'Fluted Wash LED (3000K Rear)',
+        calloutTitle: 'Fluted Wash LED (3000K)',
         calloutDetail: '80 mm from back wall · frosted diffuser',
       },
       {

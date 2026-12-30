@@ -123,7 +123,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(layout.bayMap.get('dn-top-l')?.x).toBe(765) // right of 750 mm beam + 15 mm partition
     expect(layout.bayMap.get('dn-top-l')?.w).toBe(638.5)
     expect(layout.bayMap.get('dn-top-r')?.w).toBe(638.5)
-    expect(layout.bayMap.get('dn-oh-l')?.w).toBe(732) // 18 outer + 732 = 750 mm exact beam edge
+    expect(layout.bayMap.get('dn-oh-l')?.w).toBe(682) // 50 left gap + 18 outer + 682 = 750 mm exact beam edge
     expect(layout.bayMap.get('dn-oh-c')?.x).toBe(765) // flush with dn-top-l divider
     expect(layout.bayMap.get('dn-oh-c')?.w).toBe(638.5)
     expect(layout.bayMap.get('dn-oh-r')?.w).toBe(638.5)
@@ -131,9 +131,10 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(layout.zoneMap.get('dn-fluted')?.h).toBe(780) // 970–1750 mm FFL
     expect(layout.zoneMap.get('dn-mid')?.h).toBe(520) // 450–970 mm FFL
     expect(unit.fixtures.find((f) => f.id === 'dn-backrest')?.heightMm).toBe(440)
-    expect(layout.bayMap.get('dn-fluted-bay')?.w).toBe(2075) // above 970 mm FFL
-    expect(unit.zones.find((z) => z.id === 'dn-mid')).toMatchObject({ widthMm: 2025, xOffsetMm: 50 })
-    expect(unit.zones.find((z) => z.id === 'dn-bench')).toMatchObject({ widthMm: 2025, xOffsetMm: 50 })
+    expect(layout.bayMap.get('dn-fluted-bay')?.w).toBe(2025)
+    for (const z of unit.zones) {
+      expect(z, z.id).toMatchObject({ widthMm: 2025, xOffsetMm: 50 })
+    }
     expect(layout.bayMap.get('dn-bn-l')?.x).toBe(68) // 50 mm left gap + 18 mm structural panel
     expect(layout.bayMap.get('dn-bn-c')?.w).toBe(653)
     expect(unit.zones.find((z) => z.id === 'dn-bench')?.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
@@ -252,10 +253,9 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(backLayout.bayMap.get('st-oh-void-l')?.w).toBe(282) // +18 outer = 300 mm Left Return depth
     expect(backLayout.bayMap.get('st-oh-void-r')?.w).toBe(282) // +18 outer = 300 mm Right Return depth
     expect(backLayout.bayMap.get('st-oh-b')?.w).toBe(854) // clear center opening between 18 mm structural walls
-    expect(unit.lighting).toHaveLength(4)
+    expect(unit.lighting).toHaveLength(3)
     expect(unit.lighting.find((l) => l.id === 'st-led-niche')).toMatchObject({ yMm: 1038, backOffsetMm: 450 })
-    expect(unit.lighting.find((l) => l.id === 'st-led-under')).toMatchObject({ yMm: 1306, widthMm: 1490, backOffsetMm: 450 })
-    expect(unit.lighting.find((l) => l.id === 'st-led-under-rear')).toMatchObject({ yMm: 1306, widthMm: 1490, backOffsetMm: 80 })
+    expect(unit.lighting.find((l) => l.id === 'st-led-under')).toMatchObject({ yMm: 1306, widthMm: 1490, backOffsetMm: 80 })
     expect(unit.lighting.find((l) => l.id === 'st-ceiling-light')).toMatchObject({ kind: 'ceiling-light', widthMm: 220, dropMm: 49, backOffsetMm: 1400 })
     const leftLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![0]))
     expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(389) // outer bay (R75)
@@ -531,12 +531,12 @@ describe('Dimensions & material rule verification across all units', () => {
     const dining = createDiningUnit()
     const diningTopDim = selectTopDimensionZone(computeLayout(dining))
     expect(diningTopDim?.zone.id).toBe('dn-top')
-    expect(diningTopDim?.bays.map((b) => b.w)).toEqual([732, 638.5, 638.5])
+    expect(diningTopDim?.bays.map((b) => b.w)).toEqual([682, 638.5, 638.5])
 
     // Resizing a top compartment bay must propagate straight into the top dimension values
     dining.zones[0].bays[1].widthMm = 500
     const resizedTopDim = selectTopDimensionZone(computeLayout(dining))
-    expect(resizedTopDim?.bays.map((b) => b.w)).toEqual([732, 500, 777])
+    expect(resizedTopDim?.bays.map((b) => b.w)).toEqual([682, 500, 777])
 
     // Units with a single-bay top filler skip to their overhead multi-bay zone
     const tvTopDim = selectTopDimensionZone(computeLayout(createTvWallUnit()))
@@ -557,6 +557,7 @@ describe('Dimensions & material rule verification across all units', () => {
     const outerSide = topZone!.zone.useOuterPanels ? STRUCTURAL_PANEL_MM : 0
     const dividerT = topZone!.zone.bayDividerMm ?? PARTITION_PANEL_MM
     const sum =
+      (topZone!.zone.xOffsetMm ?? 0) +
       outerSide * 2 +
       topZone!.bays.reduce((acc, b) => acc + b.w, 0) +
       Math.max(0, topZone!.bays.length - 1) * dividerT
