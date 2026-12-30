@@ -57,8 +57,8 @@ describe('TV Wall Unit layout reconciliation', () => {
       const cc = layout.compartments.find((c) => c.compartment.id === id)
       expect(cc?.w).toBe(DRONA_DOUBLE_MIN_WIDTH_MM)
     }
-    expect(layout.compartments.find((c) => c.compartment.id === 'c17')?.leafWidthMm).toBe(320)
-    expect(layout.compartments.find((c) => c.compartment.id === 'c18')?.leafWidthMm).toBe(320)
+    expect(layout.compartments.find((c) => c.compartment.id === 'c17')?.leafWidthMm).toBe(297.5)
+    expect(layout.compartments.find((c) => c.compartment.id === 'c18')?.leafWidthMm).toBe(297.5)
 
     // Shrinking either bay below 670 mm must emit a bay-min-width warning
     const consoleZone = unit.zones.find((z) => z.id === 'zone-console')!
@@ -257,7 +257,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(unit.lighting.find((l) => l.id === 'st-led-under')).toMatchObject({ yMm: 1306, widthMm: 1490, backOffsetMm: 60 })
     expect(unit.lighting.find((l) => l.id === 'st-ceiling-light')).toMatchObject({ kind: 'ceiling-light', widthMm: 220, dropMm: 49, backOffsetMm: 1400 })
     const leftLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![0]))
-    expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(389) // outer bay (R30)
+    expect(leftLayout.bayMap.get('stl-b1')?.w).toBe(389) // outer bay (R75)
     expect(leftLayout.bayMap.get('stl-b2')?.w).toBe(1240) // inner blind-corner bay
     const leftCorner = leftLayout.compartments.find((c) => c.compartment.id === 'stl-c2')
     expect(leftCorner?.compartment.blindCorner).toEqual({
@@ -276,7 +276,7 @@ describe('Global rules, shelf math & edge-case warnings', () => {
   it('enforces global 18 mm structural, 15 mm partition, and handleless groove door constants across all seed units', () => {
     expect(STRUCTURAL_PANEL_MM).toBe(18)
     expect(PARTITION_PANEL_MM).toBe(15)
-    expect(CORNER_CURVE_RADIUS_MM).toBe(30)
+    expect(CORNER_CURVE_RADIUS_MM).toBe(75)
     expect(DOOR_HANDLE_STYLE.toLowerCase()).toContain('handleless')
     expect(DOOR_HANDLE_STYLE.toLowerCase()).not.toContain('push-to-open')
 
@@ -323,8 +323,8 @@ describe('Global rules, shelf math & edge-case warnings', () => {
     })
     const diningLayout = computeLayout(dining)
     expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc1')?.leafWidthMm).toBe(319.25)
-    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc2')?.leafWidthMm).toBe(304.25)
-    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBe(304.25)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc2')?.leafWidthMm).toBe(281.75)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBe(281.75)
   })
 
   it('reconciles every shelfHeightsMm spec against its compartment height using 15 mm partition shelves', () => {

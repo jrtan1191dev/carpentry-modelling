@@ -32,8 +32,8 @@ export const DEFAULT_PLINTH_PANEL_MM = 35
 export const CEILING_HEIGHT_MM = 2800
 /** Global door/drawer hardware rule reused across all units (not push-to-open). */
 export const DOOR_HANDLE_STYLE = 'Handleless (bottom groove)'
-/** Global minimal rounded outer corner radius (mm) shared across TV, Dining & Study. */
-export const CORNER_CURVE_RADIUS_MM = 30
+/** Global rounded outer corner radius (mm) shared across TV, Dining & Study. */
+export const CORNER_CURVE_RADIUS_MM = 75
 /** Shared magnetic ceiling track light defaults and clearance threshold (mm). */
 export const DEFAULT_TRACK_GAP_MM = 200
 export const DEFAULT_TRACK_DROP_MM = 50

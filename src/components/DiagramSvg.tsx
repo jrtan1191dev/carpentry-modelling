@@ -616,9 +616,9 @@ export function DiagramSvg({
               {z.curveRadiusMm && z.curveRadiusMm > 0 && (
                 <g pointerEvents="none">
                   <rect
-                    x={ELEV_X + zoneX + zoneW - Math.min(z.curveRadiusMm, 70)}
+                    x={ELEV_X + zoneX + zoneW - z.curveRadiusMm}
                     y={ELEV_Y + cz.y}
-                    width={Math.min(z.curveRadiusMm, 70)}
+                    width={z.curveRadiusMm}
                     height={cz.h}
                     fill="#94a3b8"
                     fillOpacity={0.18}
