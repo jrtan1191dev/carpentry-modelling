@@ -855,12 +855,15 @@ export function DiagramSvg({
                           return (
                             <g>
                               {comp.type === 'sliding' ? (
-                                <g stroke="#64748b" strokeWidth={2.5} opacity={0.75}>
+                                <g stroke="#334155" strokeWidth={2.5} opacity={0.9}>
                                   <line x1={doorX + 6} y1={cy + 8} x2={doorX + doorW - 6} y2={cy + 8} />
                                   <line x1={doorX + 6} y1={cy + ch - 8} x2={doorX + doorW - 6} y2={cy + ch - 8} />
-                                  <line x1={doorMidX - 42} y1={midY} x2={doorMidX + 42} y2={midY} />
-                                  <polyline points={`${doorMidX - 30},${midY - 9} ${doorMidX - 42},${midY} ${doorMidX - 30},${midY + 9}`} fill="none" />
-                                  <polyline points={`${doorMidX + 30},${midY - 9} ${doorMidX + 42},${midY} ${doorMidX + 30},${midY + 9}`} fill="none" />
+                                  <line x1={doorMidX - 42} y1={cy + ch - 20} x2={doorMidX + 42} y2={cy + ch - 20} />
+                                  <polyline points={`${doorMidX - 31},${cy + ch - 27} ${doorMidX - 42},${cy + ch - 20} ${doorMidX - 31},${cy + ch - 13}`} fill="none" />
+                                  <polyline points={`${doorMidX + 31},${cy + ch - 27} ${doorMidX + 42},${cy + ch - 20} ${doorMidX + 31},${cy + ch - 13}`} fill="none" />
+                                  <text x={doorX + doorW - 10} y={cy + 26} textAnchor="end" fontSize={12.5} fontWeight={800} fill="#1e40af" stroke="none">
+                                    SLIDING ↔
+                                  </text>
                                 </g>
                               ) : comp.type === 'double-hinged' ? (
                                 <line x1={doorMidX} y1={cy} x2={doorMidX} y2={cy + ch} stroke="#64748b" strokeWidth={2} opacity={0.55} />
@@ -1720,8 +1723,8 @@ export function DiagramSvg({
               <text x={fanCenterX} y={fanY + 54} textAnchor="middle" fontSize={13} fontWeight={600} fill="#475569">
                 Ø{fmt(ceilingFan.widthMm)} mm ({fmt(fanRadius)} radius) · {fmt(ceilingFan.dropMm)} mm drop
               </text>
-              {/* Door swing dashed envelope */}
-              {maxDoorLeafMm > 0 && (
+              {/* Door swing dashed envelope (or zero-swing sliding note) */}
+              {maxDoorLeafMm > 0 ? (
                 <g opacity={0.9}>
                   <line x1={doorTipX} y1={ELEV_Y + topFillerH} x2={frontFaceX} y2={ELEV_Y + topFillerH} stroke={clrColor} strokeWidth={2.5} strokeDasharray="10 6" />
                   <line x1={doorTipX} y1={ELEV_Y + topFillerH} x2={doorTipX} y2={fanY + 6} stroke={clrColor} strokeWidth={2} strokeDasharray="6 4" />
@@ -1734,6 +1737,17 @@ export function DiagramSvg({
                       : `${fmt(vertClearMm)} mm vertical clear`}
                   </text>
                 </g>
+              ) : (
+                overheadZone?.bays.some((b) => b.compartments.some((c) => c.compartment.type === 'sliding')) && (
+                  <g opacity={0.95}>
+                    <text x={(bladeTipX + frontFaceX) / 2} y={ELEV_Y + topFillerH + 28} textAnchor="middle" fontSize={13.5} fontWeight={800} fill="#047857">
+                      SLIDING (0 mm swing)
+                    </text>
+                    <text x={(bladeTipX + frontFaceX) / 2} y={ELEV_Y + topFillerH + 48} textAnchor="middle" fontSize={13} fontWeight={700} fill="#047857">
+                      {fmt(frontFaceX - bladeTipX)} mm clear to fan
+                    </text>
+                  </g>
+                )
               )}
               {showDimensions && (
                 <>
