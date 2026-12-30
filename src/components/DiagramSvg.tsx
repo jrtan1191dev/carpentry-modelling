@@ -847,8 +847,8 @@ export function DiagramSvg({
                           )
                         })()}
 
-                        {/* Door graphics */}
-                        {(comp.type === 'double-hinged' || comp.type === 'single-hinged' || comp.type === 'sliding') && showCarpentryDetail && (() => {
+                        {/* Door graphics (sliding doors render as a shared zone-level bypass overlay) */}
+                        {(comp.type === 'double-hinged' || comp.type === 'single-hinged') && showCarpentryDetail && (() => {
                           const bc = comp.blindCorner
                           const doorX = bc?.side === 'left' ? cx + bc.widthMm : cx
                           const doorW = bc ? Math.max(0, cc.w - bc.widthMm) : cc.w
@@ -856,26 +856,7 @@ export function DiagramSvg({
                           const dimY = cy + cc.h - 46
                           return (
                             <g>
-                              {comp.type === 'sliding' ? (
-                                <g>
-                                  {/* Double bypass tracks (top & bottom) */}
-                                  <line x1={doorX + 6} y1={cy + 7} x2={doorX + doorW - 6} y2={cy + 7} stroke="#1d4ed8" strokeWidth={3.5} />
-                                  <line x1={doorX + 6} y1={cy + 14} x2={doorX + doorW - 6} y2={cy + 14} stroke="#60a5fa" strokeWidth={2} strokeDasharray="10 6" />
-                                  <line x1={doorX + 6} y1={cy + ch - 7} x2={doorX + doorW - 6} y2={cy + ch - 7} stroke="#1d4ed8" strokeWidth={3.5} />
-                                  <line x1={doorX + 6} y1={cy + ch - 14} x2={doorX + doorW - 6} y2={cy + ch - 14} stroke="#60a5fa" strokeWidth={2} strokeDasharray="10 6" />
-                                  {/* Prominent bidirectional slide arrow */}
-                                  <g stroke="#1d4ed8" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
-                                    <line x1={doorMidX - 70} y1={cy + ch - 28} x2={doorMidX + 70} y2={cy + ch - 28} />
-                                    <polyline points={`${doorMidX - 54},${cy + ch - 36} ${doorMidX - 70},${cy + ch - 28} ${doorMidX - 54},${cy + ch - 20}`} fill="none" />
-                                    <polyline points={`${doorMidX + 54},${cy + ch - 36} ${doorMidX + 70},${cy + ch - 28} ${doorMidX + 54},${cy + ch - 20}`} fill="none" />
-                                  </g>
-                                  {/* High-contrast SLIDING pill badge (non-color-only indicator) */}
-                                  <rect x={doorX + doorW - 114} y={cy + 20} width={104} height={26} rx={5} fill="#1d4ed8" />
-                                  <text x={doorX + doorW - 62} y={cy + 38} textAnchor="middle" fontSize={14} fontWeight={800} fill="#ffffff">
-                                    SLIDING ↔
-                                  </text>
-                                </g>
-                              ) : comp.type === 'double-hinged' ? (
+                              {comp.type === 'double-hinged' ? (
                                 <line x1={doorMidX} y1={cy} x2={doorMidX} y2={cy + ch} stroke="#64748b" strokeWidth={2} opacity={0.55} />
                               ) : (
                                 <polyline
@@ -891,18 +872,16 @@ export function DiagramSvg({
                                   opacity={0.7}
                                 />
                               )}
-                              {/* Handleless bottom groove indicator (hinged doors only) */}
-                              {comp.type !== 'sliding' && (
-                                <rect
-                                  x={doorX + 8}
-                                  y={cy + ch - 11}
-                                  width={Math.max(0, doorW - 16)}
-                                  height={6}
-                                  rx={2}
-                                  fill="#334155"
-                                  opacity={0.75}
-                                />
-                              )}
+                              {/* Handleless bottom groove indicator */}
+                              <rect
+                                x={doorX + 8}
+                                y={cy + ch - 11}
+                                width={Math.max(0, doorW - 16)}
+                                height={6}
+                                rx={2}
+                                fill="#334155"
+                                opacity={0.75}
+                              />
                               {showDimensions && cc.h >= 200 && (
                                 comp.type === 'double-hinged' ? (
                                   <>
@@ -1074,6 +1053,57 @@ export function DiagramSvg({
                   })}
                 </g>
               ))}
+
+              {/* Shared 2-door bypass sliding overlay across contiguous sliding bays */}
+              {showCarpentryDetail && (() => {
+                const slidingBays = cz.bays.filter(
+                  (cb) => cb.compartments.length > 0 && cb.compartments.every((cc) => cc.compartment.type === 'sliding'),
+                )
+                if (slidingBays.length === 0) return null
+                const first = slidingBays[0]
+                const last = slidingBays[slidingBays.length - 1]
+                const leftTrim = first.compartments[0].compartment.blindCorner?.side === 'left'
+                  ? first.compartments[0].compartment.blindCorner.widthMm
+                  : 0
+                const rightTrim = last.compartments[0].compartment.blindCorner?.side === 'right'
+                  ? last.compartments[0].compartment.blindCorner.widthMm
+                  : 0
+                const x1 = ELEV_X + first.x + leftTrim
+                const x2 = ELEV_X + last.x + last.w - rightTrim
+                const spanW = x2 - x1
+                const halfW = spanW / 2
+                const midSpanX = x1 + halfW
+                const topY = ELEV_Y + cz.y + z.topPanelThicknessMm
+                const botY = ELEV_Y + cz.y + cz.h - z.bottomPanelThicknessMm
+                const panelH = botY - topY
+                const bannerW = Math.min(spanW - 24, 560)
+                return (
+                  <g pointerEvents="none">
+                    {/* Door 1 (left half, front track — solid border) */}
+                    <rect x={x1 + 3} y={topY + 4} width={halfW - 4} height={panelH - 8} fill="#1d4ed8" fillOpacity={0.05} stroke="#1d4ed8" strokeWidth={5} rx={3} />
+                    {/* Door 2 (right half, rear track — dashed border) */}
+                    <rect x={midSpanX + 1} y={topY + 4} width={halfW - 4} height={panelH - 8} fill="#0369a1" fillOpacity={0.05} stroke="#0369a1" strokeWidth={5} strokeDasharray="18 10" rx={3} />
+                    {/* Continuous shared double track */}
+                    <line x1={x1} y1={topY + 8} x2={x2} y2={topY + 8} stroke="#1d4ed8" strokeWidth={4} />
+                    <line x1={x1} y1={botY - 8} x2={x2} y2={botY - 8} stroke="#1d4ed8" strokeWidth={4} />
+                    {/* Door 1 pill badge */}
+                    <rect x={x1 + halfW / 2 - 118} y={topY + 14} width={236} height={28} rx={6} fill="#1d4ed8" />
+                    <text x={x1 + halfW / 2} y={topY + 34} textAnchor="middle" fontSize={15} fontWeight={800} fill="#ffffff">
+                      DOOR 1 · FRONT →
+                    </text>
+                    {/* Door 2 pill badge */}
+                    <rect x={midSpanX + halfW / 2 - 118} y={topY + 14} width={236} height={28} rx={6} fill="#0369a1" />
+                    <text x={midSpanX + halfW / 2} y={topY + 34} textAnchor="middle" fontSize={15} fontWeight={800} fill="#ffffff">
+                      ← DOOR 2 · REAR
+                    </text>
+                    {/* Bottom summary banner */}
+                    <rect x={midSpanX - bannerW / 2} y={botY - 34} width={bannerW} height={26} rx={5} fill="#0f172a" fillOpacity={0.92} stroke="#38bdf8" strokeWidth={1.5} />
+                    <text x={midSpanX} y={botY - 16} textAnchor="middle" fontSize={13.5} fontWeight={800} fill="#f8fafc">
+                      2 BYPASS DOORS · ~{fmt(halfW)} × {fmt(panelH)} mm EACH ({fmt(spanW)} mm TRACK)
+                    </text>
+                  </g>
+                )
+              })()}
             </g>
           )
         })}
