@@ -334,6 +334,7 @@ function CompartmentForm({ unit, zoneId, bayId, compId }: { unit: Unit; zoneId: 
             >
               <option value="double-hinged">Double Hinged (L/R)</option>
               <option value="single-hinged">Single Hinged</option>
+              <option value="sliding">Sliding (Bypass)</option>
               <option value="drop-down">Drop-Down Flap</option>
               <option value="drawer">Drawer</option>
               <option value="open-niche">Open Display Niche</option>

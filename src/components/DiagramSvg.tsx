@@ -846,7 +846,7 @@ export function DiagramSvg({
                         })()}
 
                         {/* Door graphics */}
-                        {(comp.type === 'double-hinged' || comp.type === 'single-hinged') && showCarpentryDetail && (() => {
+                        {(comp.type === 'double-hinged' || comp.type === 'single-hinged' || comp.type === 'sliding') && showCarpentryDetail && (() => {
                           const bc = comp.blindCorner
                           const doorX = bc?.side === 'left' ? cx + bc.widthMm : cx
                           const doorW = bc ? Math.max(0, cc.w - bc.widthMm) : cc.w
@@ -854,7 +854,15 @@ export function DiagramSvg({
                           const dimY = cy + cc.h - 46
                           return (
                             <g>
-                              {comp.type === 'double-hinged' ? (
+                              {comp.type === 'sliding' ? (
+                                <g stroke="#64748b" strokeWidth={2.5} opacity={0.75}>
+                                  <line x1={doorX + 6} y1={cy + 8} x2={doorX + doorW - 6} y2={cy + 8} />
+                                  <line x1={doorX + 6} y1={cy + ch - 8} x2={doorX + doorW - 6} y2={cy + ch - 8} />
+                                  <line x1={doorMidX - 42} y1={midY} x2={doorMidX + 42} y2={midY} />
+                                  <polyline points={`${doorMidX - 30},${midY - 9} ${doorMidX - 42},${midY} ${doorMidX - 30},${midY + 9}`} fill="none" />
+                                  <polyline points={`${doorMidX + 30},${midY - 9} ${doorMidX + 42},${midY} ${doorMidX + 30},${midY + 9}`} fill="none" />
+                                </g>
+                              ) : comp.type === 'double-hinged' ? (
                                 <line x1={doorMidX} y1={cy} x2={doorMidX} y2={cy + ch} stroke="#64748b" strokeWidth={2} opacity={0.55} />
                               ) : (
                                 <polyline
@@ -870,16 +878,18 @@ export function DiagramSvg({
                                   opacity={0.7}
                                 />
                               )}
-                              {/* Handleless bottom groove indicator */}
-                              <rect
-                                x={doorX + 8}
-                                y={cy + ch - 11}
-                                width={Math.max(0, doorW - 16)}
-                                height={6}
-                                rx={2}
-                                fill="#334155"
-                                opacity={0.75}
-                              />
+                              {/* Handleless bottom groove indicator (hinged doors only) */}
+                              {comp.type !== 'sliding' && (
+                                <rect
+                                  x={doorX + 8}
+                                  y={cy + ch - 11}
+                                  width={Math.max(0, doorW - 16)}
+                                  height={6}
+                                  rx={2}
+                                  fill="#334155"
+                                  opacity={0.75}
+                                />
+                              )}
                               {showDimensions && cc.h >= 200 && (
                                 comp.type === 'double-hinged' ? (
                                   <>

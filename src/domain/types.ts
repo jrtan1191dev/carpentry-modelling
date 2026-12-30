@@ -5,6 +5,7 @@ export type Sizing = number | 'auto'
 export type CompartmentType =
   | 'double-hinged'
   | 'single-hinged'
+  | 'sliding'
   | 'drop-down'
   | 'drawer'
   | 'open-niche'
