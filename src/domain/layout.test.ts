@@ -599,4 +599,44 @@ describe('Dimensions & material rule verification across all units', () => {
       expect(hasClash).toBe(reachesLight)
     }
   })
+
+  it('derives worst-case door swing clearances from computed leafWidthMm across TV, Dining, and Study', () => {
+    const study = createStudyAlcoveUnit()
+    const cases = [
+      { label: 'TV Wall', unit: createTvWallUnit(), zoneId: 'zone-overhead', expectedMax: 343.5, curvedId: 'c3', expectedCurved: 305.5 },
+      { label: 'Dining', unit: createDiningUnit(), zoneId: 'dn-top', expectedMax: 319.25, curvedId: 'dc2', expectedCurved: 281.75 },
+      { label: 'Study Back', unit: study, zoneId: 'st-overhead', expectedMax: 427 },
+      { label: 'Study Left', unit: returnWallToUnit(study, study.returnWalls![0]), zoneId: 'stl-oh', expectedMax: 379 },
+      { label: 'Study Right', unit: returnWallToUnit(study, study.returnWalls![1]), zoneId: 'str-oh', expectedMax: 517 },
+    ]
+
+    for (const c of cases) {
+      const layout = computeLayout(c.unit)
+      const z = layout.zoneMap.get(c.zoneId)!
+      const computedMax = Math.max(...z.bays.flatMap((b) => b.compartments.map((cc) => cc.leafWidthMm ?? 0)))
+      expect(computedMax, c.label).toBe(c.expectedMax)
+      if (c.curvedId) {
+        expect(layout.compartments.find((cc) => cc.compartment.id === c.curvedId)?.leafWidthMm, c.curvedId).toBe(c.expectedCurved)
+      }
+    }
+
+    // TV fan warning dynamically reflects live door reach (450 + maxLeaf), not a hardcoded value
+    const tv = createTvWallUnit()
+    const fan = tv.lighting.find((l) => l.kind === 'ceiling-fan')!
+    fan.widthMm = 1320 // 52" fan overlaps 793.5 mm door reach (blade tip at 740 mm)
+    expect(computeLayout(tv).issues.find((i) => i.id === `fan-clear-${fan.id}`)?.message).toContain('~793.5 mm reach')
+
+    // Adding R75 blind corners to center overhead doors drops worst-case swing to 343 mm (from #1/#4/#7)
+    for (const comp of tv.zones.find((z) => z.id === 'zone-overhead')!.bays[1].compartments) {
+      comp.blindCorner = { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }
+    }
+    expect(computeLayout(tv).issues.find((i) => i.id === `fan-clear-${fan.id}`)?.message).toContain('~793 mm reach')
+
+    // Dining pendant clash warning dynamically reflects live door reach (600 + 319.25 = 919.25 mm)
+    const dining = createDiningUnit()
+    const dnLight = dining.lighting.find((l) => l.kind === 'ceiling-light')!
+    dnLight.backOffsetMm = 700
+    expect(computeLayout(dining).issues.find((i) => i.id === `light-clear-${dnLight.id}`)?.message).toContain('~919.3 mm reach')
+  })
 })
+
