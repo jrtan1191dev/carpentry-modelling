@@ -1674,7 +1674,9 @@ export function DiagramSvg({
             ? Math.max(0, ...overheadZone.bays.flatMap((b) => b.compartments.map((c) => c.leafWidthMm ?? 0)))
             : 0
           const doorTipX = frontFaceX - maxDoorLeafMm
-          const isOverlap = maxDoorLeafMm > 0 && doorTipX < bladeTipX && topFillerH - ceilingFan.dropMm < TRACK_LIGHT_MIN_CLEAR_MM
+          const doorClearToFanMm = doorTipX - bladeTipX
+          const vertClearMm = topFillerH - ceilingFan.dropMm
+          const isOverlap = maxDoorLeafMm > 0 && doorClearToFanMm < 0 && vertClearMm < TRACK_LIGHT_MIN_CLEAR_MM
           const clrColor = isOverlap ? '#dc2626' : '#047857'
           const sel = isSelected(selection, 'lighting', ceilingFan.id)
           return (
@@ -1714,7 +1716,12 @@ export function DiagramSvg({
                   <line x1={doorTipX} y1={ELEV_Y + topFillerH} x2={frontFaceX} y2={ELEV_Y + topFillerH} stroke={clrColor} strokeWidth={2.5} strokeDasharray="10 6" />
                   <line x1={doorTipX} y1={ELEV_Y + topFillerH} x2={doorTipX} y2={fanY + 6} stroke={clrColor} strokeWidth={2} strokeDasharray="6 4" />
                   <text x={frontFaceX - maxDoorLeafMm / 2} y={ELEV_Y + topFillerH + 28} textAnchor="middle" fontSize={13.5} fontWeight={800} fill={clrColor}>
-                    {isOverlap ? `OVERLAP ${fmt(bladeTipX - doorTipX)} mm` : `~${fmt(maxDoorLeafMm)} mm door`}
+                    {isOverlap ? `OVERLAP ${fmt(-doorClearToFanMm)} mm` : `~${fmt(maxDoorLeafMm)} mm door swing`}
+                  </text>
+                  <text x={frontFaceX - maxDoorLeafMm / 2} y={ELEV_Y + topFillerH + 48} textAnchor="middle" fontSize={13} fontWeight={700} fill={clrColor}>
+                    {doorClearToFanMm >= 0
+                      ? `${fmt(doorClearToFanMm)} mm clear to fan`
+                      : `${fmt(vertClearMm)} mm vertical clear`}
                   </text>
                 </g>
               )}
