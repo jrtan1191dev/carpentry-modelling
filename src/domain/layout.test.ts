@@ -31,9 +31,9 @@ describe('TV Wall Unit layout reconciliation', () => {
     const tvBay = layout.bayMap.get('bay-mid-tv')
     expect(tvBay?.w).toBe(1674)
 
-    // Console center bay auto-width: 2125 - 18*2 - 670*2 - 15*2 = 719
+    // Console center bay auto-width: 2125 - 18*2 - 690*2 - 15*2 = 679
     const conCenter = layout.bayMap.get('bay-con-center')
-    expect(conCenter?.w).toBe(719)
+    expect(conCenter?.w).toBe(679)
 
     // Total depth step-out: 450 upper/mid vs 500 bottom console
     expect(layout.maxDepthMm).toBe(500)
@@ -47,7 +47,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     }
   })
 
-  it('enforces the 670 mm IKEA DRÖNA minimum width constraint consistently on TV console compartments 13, 14, 17 & 18', () => {
+  it('enforces the 690 mm IKEA DRÖNA + hinge clearance minimum width constraint consistently on TV console compartments 13, 14, 17 & 18', () => {
     const unit = createTvWallUnit()
     const layout = computeLayout(unit)
     expect(layout.issues).toEqual([])
@@ -57,13 +57,13 @@ describe('TV Wall Unit layout reconciliation', () => {
       const cc = layout.compartments.find((c) => c.compartment.id === id)
       expect(cc?.w).toBe(DRONA_DOUBLE_MIN_WIDTH_MM)
     }
-    expect(layout.compartments.find((c) => c.compartment.id === 'c17')?.leafWidthMm).toBe(297.5)
-    expect(layout.compartments.find((c) => c.compartment.id === 'c18')?.leafWidthMm).toBe(297.5)
+    expect(layout.compartments.find((c) => c.compartment.id === 'c17')?.leafWidthMm).toBe(307.5)
+    expect(layout.compartments.find((c) => c.compartment.id === 'c18')?.leafWidthMm).toBe(307.5)
 
-    // Shrinking either bay below 670 mm must emit a bay-min-width warning
+    // Shrinking either bay below 690 mm must emit a bay-min-width warning
     const consoleZone = unit.zones.find((z) => z.id === 'zone-console')!
-    consoleZone.bays.find((b) => b.id === 'bay-con-left')!.widthMm = 660
-    consoleZone.bays.find((b) => b.id === 'bay-con-right')!.widthMm = 660
+    consoleZone.bays.find((b) => b.id === 'bay-con-left')!.widthMm = 680
+    consoleZone.bays.find((b) => b.id === 'bay-con-right')!.widthMm = 680
     const issueIds = new Set(computeLayout(unit).issues.map((i) => i.id))
     expect(issueIds.has('bay-min-width-bay-con-left')).toBe(true)
     expect(issueIds.has('bay-min-width-bay-con-right')).toBe(true)
@@ -130,7 +130,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     expect(layout.zoneMap.get('dn-fluted')?.y).toBe(1050) // top unit: 1750–2800 mm FFL
     expect(layout.zoneMap.get('dn-fluted')?.h).toBe(780) // 970–1750 mm FFL
     expect(layout.zoneMap.get('dn-mid')?.h).toBe(520) // 450–970 mm FFL
-    expect(unit.fixtures.find((f) => f.id === 'dn-backrest')?.heightMm).toBe(460)
+    expect(unit.fixtures.find((f) => f.id === 'dn-backrest')?.heightMm).toBe(440)
     expect(layout.bayMap.get('dn-fluted-bay')?.w).toBe(2075) // above 970 mm FFL
     expect(unit.zones.find((z) => z.id === 'dn-mid')).toMatchObject({ widthMm: 2025, xOffsetMm: 50 })
     expect(unit.zones.find((z) => z.id === 'dn-bench')).toMatchObject({ widthMm: 2025, xOffsetMm: 50 })

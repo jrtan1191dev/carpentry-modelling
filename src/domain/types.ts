@@ -39,8 +39,8 @@ export const DEFAULT_TRACK_GAP_MM = 200
 export const DEFAULT_TRACK_DROP_MM = 50
 export const DEFAULT_TRACK_RAIL_MM = 6
 export const TRACK_LIGHT_MIN_CLEAR_MM = 30
-/** Minimum clear width (mm) for bays holding 2× IKEA DRÖNA boxes (330×380×330 mm) side-by-side. */
-export const DRONA_DOUBLE_MIN_WIDTH_MM = 670
+/** Minimum clear width (mm) for bays holding 2× IKEA DRÖNA boxes (330×380×330 mm) side-by-side + hinge clearance on both sides. */
+export const DRONA_DOUBLE_MIN_WIDTH_MM = 690
 /** Fixed flush top height (mm FFL) for the Dining backrest cushion (97 cm). */
 export const DINING_BACKREST_TOP_FFL_MM = 970
 /** Fixed bottom start height (mm FFL) for the Dining overhead unit (175 cm). */
