@@ -536,13 +536,13 @@ export function createDiningUnit(): Unit {
             id: 'dn-top-l',
             name: 'Top Left',
             widthMm: 638.5,
-            compartments: [{ id: 'dc1', label: 'TOP LEFT (BYPASS)', type: 'sliding', heightMm: 364, number: 1, subtitle: 'Bypass sliding · 1 of 2 (track)', notes: 'Double-track bypass sliding door pair (1 + 2 share 1217 mm straight track stopping before R75 curve); ~550 mm usable interior depth after ~50 mm track' }],
+            compartments: [{ id: 'dc1', label: 'TOP LEFT', type: 'double-hinged', heightMm: 364, number: 1, subtitle: `2×319.25 mm · ${DOOR_HANDLE_STYLE}` }],
           },
           {
             id: 'dn-top-r',
             name: 'Top Right (Combined, Curved)',
             widthMm: 'auto', // 638.5 mm exact (half of 1277 mm clear in 1325 mm span after 750 mm beam)
-            compartments: [{ id: 'dc2', label: 'TOP RIGHT (BYPASS, CURVED)', type: 'sliding', heightMm: 364, number: 2, subtitle: `Bypass sliding · R${CORNER_CURVE_RADIUS_MM} stop`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Combined bay (638.5 mm clear, no center divider); double-track bypass sliding door (563.5 mm opening stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return)` }],
+            compartments: [{ id: 'dc2', label: 'TOP RIGHT (COMBINED, CURVED)', type: 'double-hinged', heightMm: 364, number: 2, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×281.75 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Combined bay (638.5 mm clear, no center divider); double-hinged flat doors (2×281.75 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return` }],
           },
         ],
       },
@@ -577,8 +577,8 @@ export function createDiningUnit(): Unit {
             name: 'Overhead Center',
             widthMm: 638.5, // half of 1277 mm clear in 1325 mm span after 750 mm beam
             compartments: [
-              { id: 'dc5', label: 'OVERHEAD CENTER UPPER', type: 'sliding', heightMm: 300, number: 4, subtitle: 'Bypass sliding · 1 of 2 (track)', notes: 'Double-track bypass sliding door pair (4 + 5 share 1217 mm straight track stopping before R75 curve); ~550 mm usable interior depth after ~50 mm track' },
-              { id: 'dc5-b', label: 'OVERHEAD CENTER LOWER', type: 'sliding', heightMm: 299, number: 7, subtitle: 'Bypass sliding · 1 of 2 (track)', notes: 'Double-track bypass sliding door pair (7 + 8 share 1217 mm straight track stopping before R75 curve); ~550 mm usable interior depth after ~50 mm track' },
+              { id: 'dc5', label: 'OVERHEAD CENTER UPPER', type: 'double-hinged', heightMm: 300, number: 4, subtitle: DOOR_HANDLE_STYLE },
+              { id: 'dc5-b', label: 'OVERHEAD CENTER LOWER', type: 'double-hinged', heightMm: 299, number: 7, subtitle: DOOR_HANDLE_STYLE },
             ],
           },
           {
@@ -586,8 +586,8 @@ export function createDiningUnit(): Unit {
             name: 'Overhead Right (Curved)',
             widthMm: 'auto', // 638.5 mm exact (matches Overhead Center)
             compartments: [
-              { id: 'dc6', label: 'OVERHEAD RIGHT UPPER (CURVED)', type: 'sliding', heightMm: 300, number: 5, subtitle: `Bypass sliding · R${CORNER_CURVE_RADIUS_MM} stop`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-track bypass sliding door (563.5 mm opening stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return)` },
-              { id: 'dc6-b', label: 'OVERHEAD RIGHT LOWER (CURVED)', type: 'sliding', heightMm: 299, number: 8, subtitle: `Bypass sliding · R${CORNER_CURVE_RADIUS_MM} stop`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-track bypass sliding door (563.5 mm opening stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return)` },
+              { id: 'dc6', label: 'OVERHEAD RIGHT UPPER (CURVED)', type: 'double-hinged', heightMm: 300, number: 5, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×281.75 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-hinged flat doors (2×281.75 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return; right hinge mounts on straight square stile behind curve` },
+              { id: 'dc6-b', label: 'OVERHEAD RIGHT LOWER (CURVED)', type: 'double-hinged', heightMm: 299, number: 8, subtitle: `R${CORNER_CURVE_RADIUS_MM} · 2×281.75 mm · ${DOOR_HANDLE_STYLE}`, curveRadiusMm: CORNER_CURVE_RADIUS_MM, blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM }, notes: `Double-hinged flat doors (2×281.75 mm) stopping before R${CORNER_CURVE_RADIUS_MM} right outer corner return; right hinge mounts on straight square stile behind curve` },
             ],
           },
         ],

@@ -127,8 +127,7 @@ describe('TV Wall Unit layout reconciliation', () => {
   it('reconciles Dining Bench & Overhead Unit to 2075 top / 2025 bench × 2800 mm with 750x400 beam and 970 mm backrest', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
-    // Known 2D-only warning: left-side #3 (x=68..750) clears the pendant canopy (x=912.5..1162.5) by 162.5 mm in 3D
-    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
+    expect(layout.issues).toEqual([])
     expect(layout.compartments.filter((c) => c.number > 0)).toHaveLength(11)
     expect(unit.structuralBeam?.depthMm).toBe(750)
     expect(unit.structuralBeam?.heightMm).toBe(400)
@@ -160,7 +159,7 @@ describe('TV Wall Unit layout reconciliation', () => {
   it('enforces the fixed 970 mm FFL (97 cm) flush top height constraint on the Dining backrest cushion', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
-    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
+    expect(layout.issues).toEqual([])
 
     const backrest = unit.fixtures.find((f) => f.id === 'dn-backrest')!
     const midZone = layout.zoneMap.get('dn-mid')!
@@ -180,7 +179,7 @@ describe('TV Wall Unit layout reconciliation', () => {
   it('enforces the fixed 1750 mm FFL (175 cm) bottom start height constraint on the Dining overhead unit', () => {
     const unit = createDiningUnit()
     const layout = computeLayout(unit)
-    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
+    expect(layout.issues).toEqual([])
 
     const ohZone = layout.zoneMap.get('dn-oh')!
     expect(ohZone.zone.bottomFromFloorMm).toBe(DINING_OVERHEAD_BOTTOM_FFL_MM)
@@ -322,24 +321,24 @@ describe('Global rules, shelf math & edge-case warnings', () => {
     expect(diningTop.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
     expect(diningOh.curveRadiusMm).toBe(CORNER_CURVE_RADIUS_MM)
     expect(diningTop.bays.find((b) => b.id === 'dn-top-l')!.compartments[0]).toMatchObject({
-      type: 'sliding',
-      subtitle: expect.stringContaining('Bypass sliding'),
+      type: 'double-hinged',
+      subtitle: expect.stringContaining('2×319.25 mm'),
     })
     expect(diningTop.bays.find((b) => b.id === 'dn-top-r')!.compartments[0]).toMatchObject({
-      type: 'sliding',
+      type: 'double-hinged',
       curveRadiusMm: CORNER_CURVE_RADIUS_MM,
       blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM },
     })
     expect(diningOh.bays.find((b) => b.id === 'dn-oh-r')!.compartments[0]).toMatchObject({
-      type: 'sliding',
+      type: 'double-hinged',
       curveRadiusMm: CORNER_CURVE_RADIUS_MM,
       blindCorner: { side: 'right', widthMm: CORNER_CURVE_RADIUS_MM },
     })
     const diningLayout = computeLayout(dining)
-    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc1')?.leafWidthMm).toBeNull()
-    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc2')?.leafWidthMm).toBeNull()
-    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc5')?.leafWidthMm).toBeNull()
-    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBeNull()
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc1')?.leafWidthMm).toBe(319.25)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc2')?.leafWidthMm).toBe(281.75)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc5')?.leafWidthMm).toBe(319.25)
+    expect(diningLayout.compartments.find((c) => c.compartment.id === 'dc6')?.leafWidthMm).toBe(281.75)
   })
 
   it('reconciles every shelfHeightsMm spec against its compartment height using 15 mm partition shelves', () => {
@@ -461,7 +460,7 @@ describe('Dimensions & material rule verification across all units', () => {
 
   it.each(allWalls)('satisfies exact panel, width, height, and zero-warning invariants for $name', ({ unit }) => {
     const layout = computeLayout(unit)
-    expect(layout.issues.filter((i) => i.id !== 'light-clear-dn-ceiling-light')).toEqual([])
+    expect(layout.issues).toEqual([])
     expect(unit.panels.structural).toBe(STRUCTURAL_PANEL_MM)
     expect(unit.panels.partition).toBe(PARTITION_PANEL_MM)
 
@@ -579,18 +578,16 @@ describe('Dimensions & material rule verification across all units', () => {
   })
 
   it('clears Dining pendant at 1050 mm, flags clash at 700 mm, and clears Study ceiling lights', () => {
-    // Dining pendant (Ø250 mm @ 1050 mm from wall) clears split (1) door swing
+    // Dining pendant (Ø250 mm @ 1050 mm from wall) clears double-hinged (1) door swing (600 + 319.25 = 919.25 mm vs 925 mm edge)
     const dining = createDiningUnit()
     const dnLayout = computeLayout(dining)
     const dnLight = dining.lighting.find((l) => l.kind === 'ceiling-light')!
-    // At 1050 mm, sliding (1,2)/(4,5) clear by +325 mm; only left-side #3 triggers a 16 mm 2D-only warning (clears sideways in 3D)
     expect(dnLight.backOffsetMm).toBe(1050)
-    expect(dnLayout.issues.filter((i) => i.id !== `light-clear-${dnLight.id}`)).toEqual([])
-    expect(dnLayout.issues.find((i) => i.id === `light-clear-${dnLight.id}`)?.message).toContain('by 16 mm')
+    expect(dnLayout.issues).toEqual([])
 
-    // Relocating back to the original 700 mm point triggers a much larger 366 mm clash warning
+    // Relocating back to the original 700 mm point triggers a 344.3 mm clash warning
     dnLight.backOffsetMm = 700
-    expect(computeLayout(dining).issues.find((i) => i.id === `light-clear-${dnLight.id}`)?.message).toContain('by 366 mm')
+    expect(computeLayout(dining).issues.find((i) => i.id === `light-clear-${dnLight.id}`)?.message).toContain('by 344.3 mm')
 
     // Study Back Philips light (Ø220×49 mm @ 1400 mm) clears horizontally & vertically (70 - 49 = 21 mm)
     const study = createStudyAlcoveUnit()
@@ -622,7 +619,7 @@ describe('Dimensions & material rule verification across all units', () => {
     const study = createStudyAlcoveUnit()
     const cases = [
       { label: 'TV Wall', unit: createTvWallUnit(), zoneId: 'zone-overhead', expectedMax: 0 },
-      { label: 'Dining Top', unit: createDiningUnit(), zoneId: 'dn-top', expectedMax: 0 },
+      { label: 'Dining Top', unit: createDiningUnit(), zoneId: 'dn-top', expectedMax: 319.25 },
       { label: 'Dining Overhead', unit: createDiningUnit(), zoneId: 'dn-oh', expectedMax: 341 },
       { label: 'Study Back', unit: study, zoneId: 'st-overhead', expectedMax: 427 },
       { label: 'Study Left', unit: returnWallToUnit(study, study.returnWalls![0]), zoneId: 'stl-oh', expectedMax: 379 },
@@ -649,11 +646,11 @@ describe('Dimensions & material rule verification across all units', () => {
     }
     expect(computeLayout(tv).issues.some((i) => i.id === `fan-clear-${fan.id}`)).toBe(false)
 
-    // Dining pendant clash warning dynamically reflects remaining hinged #3 (600 + 341 = 941 mm reach)
+    // Dining pendant clash warning dynamically reflects double-hinged #1 (600 + 319.25 = 919.25 mm reach)
     const dining = createDiningUnit()
     const dnLight = dining.lighting.find((l) => l.kind === 'ceiling-light')!
     dnLight.backOffsetMm = 700
-    expect(computeLayout(dining).issues.find((i) => i.id === `light-clear-${dnLight.id}`)?.message).toContain('~941 mm reach')
+    expect(computeLayout(dining).issues.find((i) => i.id === `light-clear-${dnLight.id}`)?.message).toContain('~919.3 mm reach')
   })
 })
 
