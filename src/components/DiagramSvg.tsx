@@ -1472,7 +1472,8 @@ export function DiagramSvg({
                     <>
                       {showDimensions && isWallHole && (
                         <>
-                          <DimLineH x1={ELEV_X} x2={gx} y={gy} label={`${g.code} X=${fmt(g.xMm)}`} color={ringColor} fontSize={15} />
+                          <DimLineH x1={ELEV_X} x2={gx} y={gy} label={`${g.code} L=${fmt(g.xMm)}`} color={ringColor} fontSize={15} />
+                          <DimLineH x1={gx} x2={ELEV_X + unit.totalWidthMm} y={gy} label={`${g.code} R=${fmt(unit.totalWidthMm - g.xMm)}`} color={ringColor} fontSize={15} />
                           <DimLineV
                             x={gx + 275 + dimIdx * 62}
                             y1={gy}
