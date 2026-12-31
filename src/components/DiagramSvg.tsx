@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import { computeCallouts, LED_BACK_OFFSET_MM, selectTopDimensionZone } from '../domain/layout'
+import { computeCallouts, getCompartmentTrims, LED_BACK_OFFSET_MM, selectTopDimensionZone } from '../domain/layout'
 import {
   DEFAULT_TRACK_DROP_MM,
   DEFAULT_TRACK_GAP_MM,
@@ -843,44 +843,47 @@ export function DiagramSvg({
                           )
                         })()}
 
-                        {/* Blind corner / rounded return overlay (any compartment type) */}
-                        {comp.blindCorner && showCarpentryDetail && (() => {
-                          const bc = comp.blindCorner
-                          const doorW = Math.max(0, cc.w - bc.widthMm)
-                          const bcX = bc.side === 'left' ? cx : cx + doorW
+                        {/* Blind corner / rounded return overlay(s) (any compartment type) */}
+                        {showCarpentryDetail && (() => {
+                          const { leftTrimMm, rightTrimMm } = getCompartmentTrims(comp)
+                          const strips: Array<{ x: number; w: number; isVoid: boolean }> = []
+                          if (leftTrimMm > 0) strips.push({ x: cx, w: leftTrimMm, isVoid: !comp.curveRadiusMm || leftTrimMm > comp.curveRadiusMm })
+                          if (rightTrimMm > 0) strips.push({ x: cx + cc.w - rightTrimMm, w: rightTrimMm, isVoid: !comp.curveRadiusMm || rightTrimMm > comp.curveRadiusMm })
+                          if (strips.length === 0) return null
                           const dimY = cy + cc.h - 46
-                          const isVoidCorner = !comp.curveRadiusMm || bc.widthMm > comp.curveRadiusMm
-                          const bcFill = isVoidCorner ? '#ddd6fe' : '#a7f3d0'
-                          const bcStroke = isVoidCorner ? '#6d28d9' : '#047857'
-                          const bcTitle = isVoidCorner ? '#5b21b6' : '#065f46'
-                          return (
-                            <g>
-                              <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill={bcFill} fillOpacity={0.35} stroke={bcStroke} strokeWidth={2} strokeDasharray="8 6" />
-                              <rect x={bcX} y={cy} width={bc.widthMm} height={cc.h} fill="url(#cavity-hatch)" opacity={0.3} />
-                              <text x={bcX + bc.widthMm / 2} y={cy + 114} textAnchor="middle" fontSize={13} fontWeight={800} fill={bcTitle}>
-                                BLIND CORNER
-                              </text>
-                              <text x={bcX + bc.widthMm / 2} y={cy + 134} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={bcStroke}>
-                                {fmt(bc.widthMm)} × {fmt(ch)} mm
-                              </text>
-                              <text x={bcX + bc.widthMm / 2} y={cy + 152} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={bcStroke}>
-                                NO DOOR
-                              </text>
-                              <text x={bcX + bc.widthMm / 2} y={cy + 168} textAnchor="middle" fontSize={11} fontWeight={600} fill={bcStroke}>
-                                (open inside)
-                              </text>
-                              {showDimensions && cc.h >= 200 && (
-                                <DimLineH x1={bcX} x2={bcX + bc.widthMm} y={dimY} label={`${fmt(bc.widthMm)}`} color={bcStroke} fontSize={15} />
-                              )}
-                            </g>
-                          )
+                          return strips.map((s) => {
+                            const bcFill = s.isVoid ? '#ddd6fe' : '#a7f3d0'
+                            const bcStroke = s.isVoid ? '#6d28d9' : '#047857'
+                            const bcTitle = s.isVoid ? '#5b21b6' : '#065f46'
+                            return (
+                              <g key={`${comp.id}-trim-${s.x}`}>
+                                <rect x={s.x} y={cy} width={s.w} height={cc.h} fill={bcFill} fillOpacity={0.35} stroke={bcStroke} strokeWidth={2} strokeDasharray="8 6" />
+                                <rect x={s.x} y={cy} width={s.w} height={cc.h} fill="url(#cavity-hatch)" opacity={0.3} />
+                                <text x={s.x + s.w / 2} y={cy + 114} textAnchor="middle" fontSize={13} fontWeight={800} fill={bcTitle}>
+                                  {s.isVoid ? 'BLIND CORNER' : `R${comp.curveRadiusMm}`}
+                                </text>
+                                <text x={s.x + s.w / 2} y={cy + 134} textAnchor="middle" fontSize={12.5} fontWeight={700} fill={bcStroke}>
+                                  {s.isVoid ? `${fmt(s.w)} × ${fmt(ch)} mm` : `${fmt(s.w)} mm`}
+                                </text>
+                                <text x={s.x + s.w / 2} y={cy + 152} textAnchor="middle" fontSize={11.5} fontWeight={700} fill={bcStroke}>
+                                  NO DOOR
+                                </text>
+                                <text x={s.x + s.w / 2} y={cy + 168} textAnchor="middle" fontSize={11} fontWeight={600} fill={bcStroke}>
+                                  {s.isVoid ? '(open inside)' : '(curve)'}
+                                </text>
+                                {showDimensions && cc.h >= 200 && (
+                                  <DimLineH x1={s.x} x2={s.x + s.w} y={dimY} label={`${fmt(s.w)}`} color={bcStroke} fontSize={15} />
+                                )}
+                              </g>
+                            )
+                          })
                         })()}
 
                         {/* Door graphics (sliding doors render as a shared zone-level bypass overlay) */}
                         {(comp.type === 'double-hinged' || comp.type === 'single-hinged') && showCarpentryDetail && (() => {
-                          const bc = comp.blindCorner
-                          const doorX = bc?.side === 'left' ? cx + bc.widthMm : cx
-                          const doorW = bc ? Math.max(0, cc.w - bc.widthMm) : cc.w
+                          const { leftTrimMm, rightTrimMm } = getCompartmentTrims(comp)
+                          const doorX = cx + leftTrimMm
+                          const doorW = Math.max(0, cc.w - leftTrimMm - rightTrimMm)
                           const doorMidX = doorX + doorW / 2
                           const dimY = cy + cc.h - 46
                           return (
@@ -971,11 +974,9 @@ export function DiagramSvg({
 
                         {/* Number badge + internal dimension labels */}
                         {!isFiller && !isCavity && showCarpentryDetail && (() => {
-                          const bc = comp.blindCorner
-                          const doorW = bc ? Math.max(0, cc.w - bc.widthMm) : cc.w
-                          const textMidX = bc
-                            ? (bc.side === 'left' ? cx + bc.widthMm : cx) + doorW / 2
-                            : midX
+                          const { leftTrimMm, rightTrimMm } = getCompartmentTrims(comp)
+                          const doorW = Math.max(0, cc.w - leftTrimMm - rightTrimMm)
+                          const textMidX = cx + leftTrimMm + doorW / 2
                           const isCompact = doorW < 450
                           const isMedium = doorW < 700
                           const hasLedTop = isNiche && comp.led

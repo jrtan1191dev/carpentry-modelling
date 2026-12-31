@@ -4,6 +4,7 @@ import {
   STRUCTURAL_PANEL_MM,
   TRACK_LIGHT_MIN_CLEAR_MM,
   type CalloutItem,
+  type Compartment,
   type ComputedBay,
   type ComputedCompartment,
   type ComputedLayout,
@@ -14,6 +15,18 @@ import {
   type Unit,
   type ValidationIssue,
 } from './types'
+
+/** Returns non-door left/right trim widths (blind corner + opposite R-curve return). */
+export function getCompartmentTrims(comp: Compartment): { leftTrimMm: number; rightTrimMm: number } {
+  const bc = comp.blindCorner
+  const leftTrimMm = bc?.side === 'left' ? bc.widthMm : 0
+  const oppositeRightCurve =
+    bc?.side === 'left' && comp.curveRadiusMm && bc.widthMm > comp.curveRadiusMm
+      ? comp.curveRadiusMm
+      : 0
+  const rightTrimMm = bc?.side === 'right' ? bc.widthMm : oppositeRightCurve
+  return { leftTrimMm, rightTrimMm }
+}
 
 /** Adapts a ReturnWall into a Unit-shaped slice so DiagramSvg renders it unchanged. */
 export function returnWallToUnit(parent: Unit, wall: ReturnWall): Unit {
@@ -213,7 +226,8 @@ export function computeLayout(unit: Unit): ComputedLayout {
         const isNumbered = comp.type !== 'filler' && comp.type !== 'cavity'
         const assignedNumber = comp.number ?? (isNumbered ? nextNumber++ : 0)
         const leafCount = comp.type === 'double-hinged' ? 2 : comp.type === 'single-hinged' ? 1 : 0
-        const doorOpeningW = Math.max(0, bayW - (comp.blindCorner?.widthMm ?? 0))
+        const { leftTrimMm, rightTrimMm } = getCompartmentTrims(comp)
+        const doorOpeningW = Math.max(0, bayW - leftTrimMm - rightTrimMm)
         const leafWidthMm = leafCount > 0 ? doorOpeningW / leafCount : null
 
         const cc: ComputedCompartment = {

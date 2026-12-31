@@ -282,7 +282,7 @@ describe('TV Wall Unit layout reconciliation', () => {
     const rightLayout = computeLayout(returnWallToUnit(unit, unit.returnWalls![1]))
     expect(rightLayout.bayMap.get('str-b1')?.w).toBe(999) // 1.035m continuous interior
     expect(rightLayout.compartments[1].compartment.blindCorner).toEqual({ side: 'left', widthMm: 482 })
-    expect(rightLayout.compartments[1].leafWidthMm).toBe(517) // single hinged door (999 - 482)
+    expect(rightLayout.compartments[1].leafWidthMm).toBe(442) // single hinged door (999 - 482 - 75 R75 curve)
   })
 })
 
@@ -624,7 +624,7 @@ describe('Dimensions & material rule verification across all units', () => {
       { label: 'Dining Overhead', unit: createDiningUnit(), zoneId: 'dn-oh', expectedMax: 341 },
       { label: 'Study Back', unit: study, zoneId: 'st-overhead', expectedMax: 427 },
       { label: 'Study Left', unit: returnWallToUnit(study, study.returnWalls![0]), zoneId: 'stl-oh', expectedMax: 379 },
-      { label: 'Study Right', unit: returnWallToUnit(study, study.returnWalls![1]), zoneId: 'str-oh', expectedMax: 517 },
+      { label: 'Study Right', unit: returnWallToUnit(study, study.returnWalls![1]), zoneId: 'str-oh', expectedMax: 442 },
     ]
 
     for (const c of cases) {
