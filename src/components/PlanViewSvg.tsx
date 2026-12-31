@@ -243,12 +243,19 @@ export function PlanViewSvg({ unit, tradeView, showDimensions, selection, onSele
       {/* Horizontal Desk Grommets */}
       {showElec &&
         deskGrommets.map((g) => {
+          const distBack = g.depthFromBackMm ?? 95
+          const isRight = g.xMm > unit.totalWidthMm / 2
+          const distSide = isRight ? unit.totalWidthMm - g.xMm : g.xMm
+          const sideWallX = isRight ? ox + unit.totalWidthMm : ox
           const gx = ox + g.xMm
-          const gy = oy + (g.depthFromBackMm ?? 95)
+          const gy = oy + distBack
           const r = Math.max(18, g.diameterMm / 2)
           const isPower = g.purpose === 'power'
           const color = isPower ? '#d97706' : '#0284c7'
           const sel = selection?.kind === 'grommet' && selection.id === g.id
+          const boxW = 190
+          const boxX = Math.min(Math.max(gx - boxW / 2, ox + 12), ox + unit.totalWidthMm - boxW - 12)
+          const backLabelX = isRight ? gx - r - 18 : gx + r + 18
           return (
             <g
               key={g.id}
@@ -258,14 +265,33 @@ export function PlanViewSvg({ unit, tradeView, showDimensions, selection, onSele
                 onSelect?.({ kind: 'grommet', id: g.id })
               }}
             >
+              {showDimensions && (
+                <g pointerEvents="none">
+                  {/* X dimension: nearest side wall → grommet center */}
+                  <line x1={sideWallX} y1={gy} x2={gx} y2={gy} stroke={color} strokeWidth={2.5} strokeDasharray="5 4" />
+                  <circle cx={sideWallX} cy={gy} r={4} fill={color} />
+                  <rect x={(sideWallX + gx) / 2 - 20} y={gy - 22} width={40} height={18} rx={4} fill="#ffffff" fillOpacity={0.95} stroke={color} strokeWidth={1.2} />
+                  <text x={(sideWallX + gx) / 2} y={gy - 9} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={color}>
+                    {fmt(distSide)}
+                  </text>
+                  {/* Y dimension: back wall → grommet center */}
+                  <line x1={gx} y1={oy} x2={gx} y2={gy} stroke={color} strokeWidth={2.5} strokeDasharray="5 4" />
+                  <circle cx={gx} cy={oy} r={4} fill={color} />
+                  <line x1={gx} y1={(oy + gy) / 2} x2={backLabelX} y2={(oy + gy) / 2} stroke={color} strokeWidth={1.2} opacity={0.7} />
+                  <rect x={backLabelX - (isRight ? 40 : 0)} y={(oy + gy) / 2 - 9} width={40} height={18} rx={4} fill="#ffffff" fillOpacity={0.95} stroke={color} strokeWidth={1.2} />
+                  <text x={backLabelX + (isRight ? -20 : 20)} y={(oy + gy) / 2 + 4} textAnchor="middle" fontSize={11.5} fontWeight={800} fill={color}>
+                    {fmt(distBack)}
+                  </text>
+                </g>
+              )}
               <circle cx={gx} cy={gy} r={r} fill={isPower ? '#fef3c7' : '#e0f2fe'} stroke={sel ? '#2563eb' : color} strokeWidth={sel ? 6 : 4} />
               <circle cx={gx} cy={gy} r={r * 0.45} fill="#0f172a" />
-              <rect x={gx - 95} y={gy + r + 8} width={190} height={38} rx={6} fill="#ffffff" fillOpacity={0.95} stroke={color} strokeWidth={1.5} />
-              <text x={gx} y={gy + r + 24} textAnchor="middle" fontSize={13.5} fontWeight={800} fill={color}>
+              <rect x={boxX} y={gy + r + 8} width={boxW} height={38} rx={6} fill="#ffffff" fillOpacity={0.95} stroke={color} strokeWidth={1.5} />
+              <text x={boxX + boxW / 2} y={gy + r + 24} textAnchor="middle" fontSize={13.5} fontWeight={800} fill={color}>
                 {g.code}: {g.diameterMm}mm Ø
               </text>
-              <text x={gx} y={gy + r + 40} textAnchor="middle" fontSize={11.5} fontWeight={600} fill="#475569">
-                X {fmt(g.xMm)} · {fmt(g.depthFromBackMm ?? 95)} from wall
+              <text x={boxX + boxW / 2} y={gy + r + 40} textAnchor="middle" fontSize={11.5} fontWeight={600} fill="#475569">
+                {fmt(distSide)} from {isRight ? 'R' : 'L'} · {fmt(distBack)} from wall
               </text>
             </g>
           )

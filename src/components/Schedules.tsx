@@ -278,7 +278,7 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
         label: g.label,
         spec: `${g.diameterMm} mm Ø`,
         location: isDesk
-          ? `X ${fmt(g.xMm)} · ${fmt(g.depthFromBackMm ?? 0)} wall`
+          ? `${g.xMm > unit.totalWidthMm / 2 ? `${fmt(unit.totalWidthMm - g.xMm)} from R` : `${fmt(g.xMm)} from L`} · ${fmt(g.depthFromBackMm ?? 0)} wall`
           : `X ${fmt(g.xMm)} · FFL ${fmt(unit.totalHeightMm - g.yMm)}`,
         notes: g.notes ?? '—',
       })
