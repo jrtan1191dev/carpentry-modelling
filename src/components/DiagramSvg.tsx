@@ -738,23 +738,26 @@ export function DiagramSvg({
                     const midY = cy + ch / 2
                     const sel = isSelected(selection, 'compartment', comp.id)
                     const isDark = comp.type === 'drop-down' && comp.darkGlass
+                    const isGlass = Boolean(comp.glass)
                     const isNiche = comp.type === 'open-niche'
                     const isCavity = comp.type === 'cavity'
                     const isFiller = comp.type === 'filler'
 
                     const fill = isDark
                       ? '#1e293b'
-                      : /fluted/i.test(comp.label)
-                        ? 'url(#fluted-oak)'
-                        : isNiche
-                          ? '#fef3c7'
-                          : isCavity
-                            ? '#f1f5f9'
-                            : isFiller
-                              ? '#dbeafe'
-                              : comp.type === 'sliding'
-                                ? '#eff6ff'
-                                : '#ffffff'
+                      : isGlass
+                        ? '#cffafe'
+                        : /fluted/i.test(comp.label)
+                          ? 'url(#fluted-oak)'
+                          : isNiche
+                            ? '#fef3c7'
+                            : isCavity
+                              ? '#f1f5f9'
+                              : isFiller
+                                ? '#dbeafe'
+                                : comp.type === 'sliding'
+                                  ? '#eff6ff'
+                                  : '#ffffff'
 
                     return (
                       <g
@@ -772,9 +775,15 @@ export function DiagramSvg({
                           width={cw}
                           height={ch}
                           fill={fill}
-                          stroke={sel ? '#2563eb' : isFiller ? '#60a5fa' : '#475569'}
-                          strokeWidth={sel ? 6 : 2}
+                          stroke={sel ? '#2563eb' : isGlass ? '#0891b2' : isFiller ? '#60a5fa' : '#475569'}
+                          strokeWidth={sel ? 6 : isGlass ? 3 : 2}
                         />
+                        {isGlass && (
+                          <g pointerEvents="none" opacity={0.75}>
+                            <line x1={cx + cw * 0.16} y1={cy + ch * 0.72} x2={cx + cw * 0.56} y2={cy + ch * 0.14} stroke="#ffffff" strokeWidth={10} strokeLinecap="round" />
+                            <line x1={cx + cw * 0.34} y1={cy + ch * 0.8} x2={cx + cw * 0.74} y2={cy + ch * 0.22} stroke="#ffffff" strokeWidth={5} strokeLinecap="round" />
+                          </g>
+                        )}
 
                         {/* Optional internal adjustable shelves (separated by unit.panels.partition) */}
                         {showCarpentryDetail && comp.shelfHeightsMm && comp.shelfHeightsMm.length > 1 && (() => {
@@ -886,10 +895,10 @@ export function DiagramSvg({
                                       : `${doorX + doorW},${cy} ${doorX},${midY} ${doorX + doorW},${cy + cc.h}`
                                   }
                                   fill="none"
-                                  stroke="#64748b"
+                                  stroke={isGlass ? '#0e7490' : '#64748b'}
                                   strokeWidth={2}
                                   strokeDasharray="10 8"
-                                  opacity={0.7}
+                                  opacity={isGlass ? 0.85 : 0.7}
                                 />
                               )}
                               {/* Handleless bottom groove indicator */}
