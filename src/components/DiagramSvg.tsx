@@ -2028,8 +2028,7 @@ export function DiagramSvg({
           const isFluted = /fluted/i.test(z.name)
           const slidingSpan = computeSlidingSpan(cz)
           const slidingDoorT = unit.panels.structural
-          const slidingGapT = 10
-          const slidingTrackD = slidingSpan ? slidingDoorT * 2 + slidingGapT : 0
+          const slidingTrackD = slidingSpan ? 65 : 0
           return (
             <g key={`sec-${z.id}`}>
               <rect
@@ -2104,7 +2103,7 @@ export function DiagramSvg({
                   strokeWidth={1.2}
                 />
               ))}
-              {/* 2-track bypass sliding door thickness cross-section (2×18 mm + 10 mm gap = 46 mm) */}
+              {/* 2-track bypass sliding door thickness cross-section (65 mm total) */}
               {slidingSpan && (() => {
                 const netDepthMm = z.depthMm - slidingTrackD
                 const netX = zx + slidingTrackD
@@ -2134,7 +2133,7 @@ export function DiagramSvg({
                       strokeWidth={2}
                     />
                     <rect
-                      x={zx + slidingDoorT + slidingGapT}
+                      x={zx + slidingTrackD - slidingDoorT}
                       y={topY}
                       width={slidingDoorT}
                       height={slidingSpan.panelH}
@@ -2178,7 +2177,7 @@ export function DiagramSvg({
                     </text>
                     <text x={cardX + 18} y={cardY + 72} fontSize={12} fontWeight={700} fill="#475569">Track</text>
                     <text x={cardX + cardW - 14} y={cardY + 72} textAnchor="end" fontSize={12.5} fontWeight={800} fill="#1e3a8a">
-                      {slidingTrackD} mm ({slidingDoorT}+{slidingGapT}+{slidingDoorT})
+                      {slidingTrackD} mm total
                     </text>
                     <text x={cardX + 18} y={cardY + 93} fontSize={12} fontWeight={700} fill="#475569">Net D</text>
                     <text x={cardX + cardW - 14} y={cardY + 93} textAnchor="end" fontSize={12.5} fontWeight={800} fill="#047857">
