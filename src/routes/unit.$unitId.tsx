@@ -401,7 +401,7 @@ export function UnitEditorPage() {
               {scheduleOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
             </button>
             {scheduleOpen && (
-              <div className="max-h-60 overflow-y-auto px-2 pb-3 sm:px-4 sm:pb-4">
+              <div className="max-h-80 overflow-y-auto px-2 pb-3 sm:px-4 sm:pb-4">
                 <Schedules unit={unit} layout={layout} tradeView={tradeView} />
               </div>
             )}

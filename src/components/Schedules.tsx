@@ -4,13 +4,14 @@ import {
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { useId, useMemo } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { computeLayout, returnWallToUnit } from '../domain/layout'
 import {
   DEFAULT_TRACK_DROP_MM,
   DEFAULT_TRACK_GAP_MM,
   DEFAULT_TRACK_RAIL_MM,
   DOOR_HANDLE_STYLE,
+  type Compartment,
   type ComputedLayout,
   type TradeView,
   type Unit,
@@ -30,13 +31,13 @@ interface CarpentryRow {
   dims: string
   door: string
   leaves: string
+  tags: string[]
   notes: string
 }
 
 interface ElectricalRow {
   wall: string
   code: string
-  kind: string
   label: string
   spec: string
   location: string
@@ -46,54 +47,81 @@ interface ElectricalRow {
 const carpCol = createColumnHelper<CarpentryRow>()
 const elecCol = createColumnHelper<ElectricalRow>()
 
-const CARPENTRY_COLUMNS = [
-  carpCol.accessor('wall', { header: 'Wall' }),
-  carpCol.accessor('num', { header: '#' }),
-  carpCol.accessor('label', { header: 'Compartment' }),
-  carpCol.accessor('zone', { header: 'Zone' }),
-  carpCol.accessor('dims', { header: 'Internal W×H×D (mm)' }),
-  carpCol.accessor('door', { header: 'Type' }),
-  carpCol.accessor('leaves', { header: 'Leaf Width' }),
-  carpCol.accessor('notes', { header: 'Notes' }),
-]
-
-const ELECTRICAL_COLUMNS = [
-  elecCol.accessor('wall', { header: 'Wall' }),
-  elecCol.accessor('code', { header: 'Code' }),
-  elecCol.accessor('kind', { header: 'Type' }),
-  elecCol.accessor('label', { header: 'Description' }),
-  elecCol.accessor('spec', { header: 'Spec' }),
-  elecCol.accessor('location', { header: 'Position (mm)' }),
-  elecCol.accessor('notes', { header: 'Wiring / Slack Notes' }),
-]
-
 function fmt(n: number) {
   return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '')
 }
 
-function DataTable<T>({ data, columns, title }: { data: T[]; columns: any[]; title: string }) {
+function formatDoorType(c: Compartment): string {
+  switch (c.type) {
+    case 'double-hinged':
+      return 'Double'
+    case 'single-hinged':
+      return c.hingeSide === 'left' ? 'Single (L)' : 'Single (R)'
+    case 'sliding':
+      return 'Sliding'
+    case 'drop-down':
+      return 'Drop-down'
+    case 'drawer':
+      return 'Drawer'
+    case 'open-niche':
+      return 'Open niche'
+    default:
+      return c.type
+  }
+}
+
+function buildTags(c: Compartment): string[] {
+  const tags: string[] = []
+  if (c.curveRadiusMm) tags.push(`R${c.curveRadiusMm}`)
+  if (c.blindCorner && (!c.curveRadiusMm || c.blindCorner.widthMm > c.curveRadiusMm)) {
+    tags.push(`Blind ${fmt(c.blindCorner.widthMm)}`)
+  }
+  if (c.glass) tags.push('Glass')
+  if (c.darkGlass) tags.push('Dark glass')
+  if (c.led) tags.push('LED')
+  if (c.shelfHeightsMm?.length) {
+    const is18 = /18\s*mm/i.test(c.subtitle ?? '')
+    tags.push(`${c.shelfHeightsMm.length - 1}×${is18 ? 18 : 15}mm shelf`)
+  }
+  return tags
+}
+
+function DataTable<T>({
+  data,
+  columns,
+  title,
+  subtitle,
+  showNotes,
+}: {
+  data: T[]
+  columns: any[]
+  title: string
+  subtitle?: string
+  showNotes?: boolean
+}) {
   const headingId = useId()
-  const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() })
+  const visibleCols = showNotes ? columns : columns.filter((c) => c.id !== 'notes' && c.accessorKey !== 'notes')
+  const table = useReactTable({ data, columns: visibleCols, getCoreRowModel: getCoreRowModel() })
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-      <h3
-        id={headingId}
-        className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold tracking-wide text-slate-700 uppercase"
-      >
-        {title} ({data.length})
-      </h3>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5">
+        <h3 id={headingId} className="text-xs font-bold tracking-wide text-slate-700 uppercase">
+          {title} ({data.length})
+        </h3>
+        {subtitle && <p className="text-[11px] font-medium text-slate-500">{subtitle}</p>}
+      </div>
       <div
         tabIndex={0}
         role="region"
         aria-labelledby={headingId}
         className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600"
       >
-        <table className="w-full text-left text-xs">
-          <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 text-slate-600">
+        <table className="w-full border-collapse text-left text-xs">
+          <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 text-[11px] text-slate-500 uppercase">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((h) => (
-                  <th key={h.id} scope="col" className="px-3 py-2 font-semibold whitespace-nowrap">
+                  <th key={h.id} scope="col" className="px-2.5 py-1.5 font-semibold whitespace-nowrap">
                     {flexRender(h.column.columnDef.header, h.getContext())}
                   </th>
                 ))}
@@ -103,18 +131,30 @@ function DataTable<T>({ data, columns, title }: { data: T[]; columns: any[]; tit
           <tbody className="divide-y divide-slate-100">
             {table.getRowModel().rows.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-3 py-4 text-center text-slate-400">
+                <td colSpan={visibleCols.length} className="px-3 py-4 text-center text-slate-400">
                   No items recorded yet.
                 </td>
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50">
-                  {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-3 py-2 font-mono-num text-slate-700">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
+                <tr key={row.id} className="hover:bg-slate-50/80">
+                  {row.getVisibleCells().map((cell, ci) => {
+                    const isRowHeader = ci === 0
+                    const content = flexRender(cell.column.columnDef.cell, cell.getContext())
+                    return isRowHeader ? (
+                      <th
+                        key={cell.id}
+                        scope="row"
+                        className="sticky left-0 bg-white px-2.5 py-1.5 font-mono-num font-bold whitespace-nowrap text-slate-900"
+                      >
+                        {content}
+                      </th>
+                    ) : (
+                      <td key={cell.id} className="px-2.5 py-1.5 font-mono-num align-top text-slate-700">
+                        {content}
+                      </td>
+                    )
+                  })}
                 </tr>
               ))
             )}
@@ -125,11 +165,86 @@ function DataTable<T>({ data, columns, title }: { data: T[]; columns: any[]; tit
   )
 }
 
+const CARPENTRY_COLUMNS = [
+  carpCol.accessor('num', { header: '#' }),
+  carpCol.accessor('wall', {
+    header: 'Wall',
+    cell: (info) => (
+      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 uppercase">
+        {info.getValue()}
+      </span>
+    ),
+  }),
+  carpCol.accessor('label', {
+    header: 'Compartment',
+    cell: (info) => {
+      const row = info.row.original
+      return (
+        <div className="min-w-[140px]">
+          <div className="font-semibold text-slate-800">{row.label}</div>
+          <div className="text-[10px] text-slate-400">{row.zone}</div>
+        </div>
+      )
+    },
+  }),
+  carpCol.accessor('dims', { header: 'W × H × D (mm)', cell: (i) => <span className="whitespace-nowrap">{i.getValue()}</span> }),
+  carpCol.accessor('door', { header: 'Door', cell: (i) => <span className="whitespace-nowrap">{i.getValue()}</span> }),
+  carpCol.accessor('leaves', { header: 'Leaf', cell: (i) => <span className="whitespace-nowrap text-slate-600">{i.getValue()}</span> }),
+  carpCol.accessor('tags', {
+    header: 'Specs',
+    cell: (info) => {
+      const tags = info.getValue()
+      return tags.length === 0 ? (
+        <span className="text-slate-300">—</span>
+      ) : (
+        <div className="flex flex-wrap gap-1">
+          {tags.map((t) => (
+            <span
+              key={t}
+              className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-slate-600"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+      )
+    },
+  }),
+  carpCol.accessor('notes', {
+    header: 'Notes',
+    cell: (i) => <span className="block max-w-[260px] text-[11px] leading-snug text-slate-500">{i.getValue()}</span>,
+  }),
+]
+
+const ELECTRICAL_COLUMNS = [
+  elecCol.accessor('code', { header: 'Code' }),
+  elecCol.accessor('wall', {
+    header: 'Wall',
+    cell: (info) => (
+      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 uppercase">
+        {info.getValue()}
+      </span>
+    ),
+  }),
+  elecCol.accessor('label', {
+    header: 'Item',
+    cell: (i) => <span className="font-medium text-slate-800">{i.getValue()}</span>,
+  }),
+  elecCol.accessor('spec', { header: 'Spec', cell: (i) => <span className="whitespace-nowrap">{i.getValue()}</span> }),
+  elecCol.accessor('location', { header: 'Position (mm)', cell: (i) => <span className="whitespace-nowrap">{i.getValue()}</span> }),
+  elecCol.accessor('notes', {
+    header: 'Notes',
+    cell: (i) => <span className="block max-w-[280px] text-[11px] leading-snug text-slate-500">{i.getValue()}</span>,
+  }),
+]
+
 /**
- * Renders the Carpentry Schedule and Electrical Schedule using TanStack Table,
- * including all Return Walls when present and filtered by active Trade View.
+ * Renders scannable Carpentry and Electrical schedules with deduplicated specs,
+ * sticky row/column headers, and an optional toggle for verbose carpenter notes.
  */
 export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
+  const [showNotes, setShowNotes] = useState(false)
+
   const carpentryRows = useMemo<CarpentryRow[]>(() => {
     const mapComp = (wallLabel: string, l: ComputedLayout): CarpentryRow[] =>
       l.compartments
@@ -140,18 +255,10 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
           label: cc.compartment.label,
           zone: cc.zoneName,
           dims: `${fmt(cc.w)} × ${fmt(cc.h)} × ${fmt(cc.depthMm)}`,
-          door: cc.compartment.type === 'open-niche' ? cc.compartment.type : `${cc.compartment.type} · ${DOOR_HANDLE_STYLE}`,
-          leaves: cc.leafWidthMm !== null ? `${cc.leafCount}× ~${fmt(cc.leafWidthMm)} mm` : '—',
-          notes:
-            [
-              cc.compartment.curveRadiusMm ? `R${cc.compartment.curveRadiusMm} curve` : '',
-              cc.compartment.darkGlass ? 'Dark glass' : '',
-              cc.compartment.glass ? 'Glass' : '',
-              cc.compartment.led ? 'LED' : '',
-              cc.compartment.notes ?? '',
-            ]
-              .filter(Boolean)
-              .join(' · ') || '—',
+          door: formatDoorType(cc.compartment),
+          leaves: cc.leafWidthMm !== null ? `${cc.leafCount}× ${fmt(cc.leafWidthMm)}` : '—',
+          tags: buildTags(cc.compartment),
+          notes: cc.compartment.notes ?? '—',
         }))
 
     const rows = mapComp('Back', layout)
@@ -168,11 +275,10 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
       rows.push({
         wall: isDesk ? 'Desk' : 'Back',
         code: g.code,
-        kind: g.purpose === 'power' ? 'Grommet (Power)' : g.purpose === 'open' ? 'Open Cut-Out' : 'Grommet (AV)',
         label: g.label,
         spec: `${g.diameterMm} mm Ø`,
         location: isDesk
-          ? `X ${fmt(g.xMm)} · ${fmt(g.depthFromBackMm ?? 0)} from wall`
+          ? `X ${fmt(g.xMm)} · ${fmt(g.depthFromBackMm ?? 0)} wall`
           : `X ${fmt(g.xMm)} · FFL ${fmt(unit.totalHeightMm - g.yMm)}`,
         notes: g.notes ?? '—',
       })
@@ -181,31 +287,29 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
       rows.push({
         wall: 'Back',
         code: 'TRUNK',
-        kind: 'Wire Trunk',
         label: wt.label,
-        spec: `Channel Y ${fmt(wt.channelYMm)}`,
-        location: `${wt.fromGrommetIds.length} inputs → 1 output`,
+        spec: `Ch. Y ${fmt(wt.channelYMm)}`,
+        location: `${wt.fromGrommetIds.length} in → 1 out`,
         notes: wt.notes ?? '—',
       })
     }
     for (const l of unit.lighting) {
       rows.push({
         wall: 'Back',
-        code: l.kind === 'track-light' ? 'TRACK' : l.kind === 'ceiling-fan' ? 'FAN' : 'LED',
-        kind: l.kind === 'track-light' ? 'Track Light' : l.kind === 'ceiling-fan' ? 'Ceiling Fan' : 'LED Strip',
+        code: l.kind === 'track-light' ? 'TRACK' : l.kind === 'ceiling-fan' ? 'FAN' : l.kind === 'ceiling-light' ? 'LIGHT' : 'LED',
         label: l.label,
         spec:
           l.kind === 'track-light'
-            ? `${l.railMm ?? DEFAULT_TRACK_RAIL_MM} mm rail · ${l.dropMm ?? DEFAULT_TRACK_DROP_MM} mm drop`
-            : l.kind === 'ceiling-fan'
-              ? `Ø${l.widthMm} mm (${Math.round(l.widthMm / 25.4)}") · ${l.dropMm ?? 0} mm drop`
-              : `${l.widthMm} mm run`,
+            ? `${l.railMm ?? DEFAULT_TRACK_RAIL_MM} rail · ${l.dropMm ?? DEFAULT_TRACK_DROP_MM} drop`
+            : l.kind === 'ceiling-fan' || l.kind === 'ceiling-light'
+              ? `Ø${l.widthMm} · ${l.dropMm ?? 0} drop`
+              : `${l.widthMm} mm`,
         location:
           l.kind === 'track-light'
-            ? `Gap ${l.frontGapMm ?? DEFAULT_TRACK_GAP_MM} mm`
-            : l.kind === 'ceiling-fan'
-              ? `Center ${l.backOffsetMm ?? 0} mm from wall`
-              : `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} mm from wall` : ''}`,
+            ? `Gap ${l.frontGapMm ?? DEFAULT_TRACK_GAP_MM}`
+            : l.kind === 'ceiling-fan' || l.kind === 'ceiling-light'
+              ? `${l.backOffsetMm ?? 0} from wall`
+              : `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} wall` : ''}`,
         notes: l.notes ?? '—',
       })
     }
@@ -213,9 +317,8 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
       rows.push({
         wall: 'Back',
         code: wp.code,
-        kind: `Wall (${wp.kind})`,
         label: wp.label,
-        spec: `${wp.gangs}-gang${wp.status ? ` · ${wp.status}` : ''}`,
+        spec: `${wp.gangs}G${wp.status ? ` · ${wp.status}` : ''}`,
         location: `X ${fmt(wp.xMm)} · FFL ${fmt(wp.heightFromFloorMm)}`,
         notes: wp.notes ?? '—',
       })
@@ -225,11 +328,13 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
       for (const l of rw.lighting) {
         rows.push({
           wall: label,
-          code: 'LED',
-          kind: 'LED Strip',
+          code: l.kind === 'ceiling-light' ? 'LIGHT' : 'LED',
           label: l.label,
-          spec: `${l.widthMm} mm run`,
-          location: `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} mm from wall` : ''}`,
+          spec: l.kind === 'ceiling-light' ? `Ø${l.widthMm} · ${l.dropMm ?? 0} drop` : `${l.widthMm} mm`,
+          location:
+            l.kind === 'ceiling-light'
+              ? `${l.backOffsetMm ?? 0} from wall`
+              : `FFL ${fmt(unit.totalHeightMm - l.yMm)}${l.backOffsetMm !== undefined ? ` · ${l.backOffsetMm} wall` : ''}`,
           notes: l.notes ?? '—',
         })
       }
@@ -237,9 +342,8 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
         rows.push({
           wall: label,
           code: wp.code,
-          kind: `Wall (${wp.kind})`,
           label: wp.label,
-          spec: `${wp.gangs}-gang`,
+          spec: `${wp.gangs}G`,
           location: `X ${fmt(wp.xMm)} · FFL ${fmt(wp.heightFromFloorMm)}`,
           notes: wp.notes ?? '—',
         })
@@ -249,16 +353,31 @@ export function Schedules({ unit, layout, tradeView }: SchedulesProps) {
   }, [unit])
 
   const hasReturnWalls = Boolean(unit.returnWalls?.length)
-  const carpCols = hasReturnWalls ? CARPENTRY_COLUMNS : CARPENTRY_COLUMNS.slice(1)
-  const elecCols = hasReturnWalls ? ELECTRICAL_COLUMNS : ELECTRICAL_COLUMNS.slice(1)
+  const carpCols = hasReturnWalls ? CARPENTRY_COLUMNS : CARPENTRY_COLUMNS.filter((c) => c.accessorKey !== 'wall')
+  const elecCols = hasReturnWalls ? ELECTRICAL_COLUMNS : ELECTRICAL_COLUMNS.filter((c) => c.accessorKey !== 'wall')
+  const globalSpec = `${unit.panels.structural} mm structural · ${unit.panels.partition} mm shelf · ${DOOR_HANDLE_STYLE}`
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
+      <div className="flex items-center justify-end print:hidden">
+        <button
+          type="button"
+          aria-pressed={showNotes}
+          onClick={() => setShowNotes((v) => !v)}
+          className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+            showNotes
+              ? 'border-sky-600 bg-sky-50 text-sky-900'
+              : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          {showNotes ? 'Hide detailed notes' : 'Show detailed notes'}
+        </button>
+      </div>
       {tradeView !== 'electrical' && (
-        <DataTable title="Carpentry Schedule" data={carpentryRows} columns={carpCols} />
+        <DataTable title="Carpentry Schedule" subtitle={globalSpec} data={carpentryRows} columns={carpCols} showNotes={showNotes} />
       )}
       {tradeView !== 'carpentry' && (
-        <DataTable title="Electrical & Lighting Schedule" data={electricalRows} columns={elecCols} />
+        <DataTable title="Electrical & Lighting Schedule" data={electricalRows} columns={elecCols} showNotes={showNotes} />
       )}
     </div>
   )
